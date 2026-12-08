@@ -8,7 +8,7 @@ Where [Get post analytics](/public-api/analytics/post) asks the network about on
 
 - `date` picks posts **by publish date**: the last 1 to 90 days, 30 by default.
 - The numbers are each post's latest lifetime totals, not growth inside the range. `null` means the network does not report that metric, not zero.
-- Only networks with post metrics are included: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube and Pinterest. Facebook reports no comments, and Pinterest no reactions or comments. None of the networks Available on PostQueen today is among them.
+- Only the networks whose post metrics PostQueen stores are included: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube and Pinterest. Facebook reports no comments, and Pinterest no reactions or comments. Posts on Bluesky, Mastodon, Lemmy, Hashnode, DEV, VK, Tumblr, Listmonk and Farcaster are not stored here: read them one at a time with [Get post analytics](/public-api/analytics/post).
 - Stored numbers older than an hour start a refresh in the background. The answer still comes at once, with `syncing: true`: ask again a little later for newer numbers.
 - X is the exception. Its post numbers are read only when someone chooses **Refresh** in [Analytics](/using/analytics#good-to-know), and only for posts from the last 7 days, so X posts never start a background refresh.
 
