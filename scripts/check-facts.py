@@ -19,7 +19,8 @@
    give (Terms section 9, owner 2026-10-21): a full refund of any charge, yearly
    charges treated like monthly ones, or a refund that leaves the plan running.
    Accounts created before the current Terms keep their earlier promise (a full
-   refund within 30 days), so a sentence with "Accounts created before" may say it.
+   refund within 30 days) for charges made up to 14 January 2027, so a sentence
+   with "Accounts created before" may say it.
 
 Checks 3 to 6 run on every page without an OVERHAUL-TODO marker (check 3 also
 on the snippets and on SKILL.md); pages still marked, and openapi.json while it carries
@@ -89,7 +90,8 @@ REVIEW_NOTE_RE = re.compile(
     r"(?<!week )\bin review\b|\btesters?\b|\buntil (?:Meta|TikTok|Google)\b|\bSelf only until\b|\bopens soon\b"
     r"|\bcannot (?:be )?connect(?:ed)? (?:on PostQueen )?yet\b|\bapproves PostQueen'?s app\b", re.I)
 STATUS_TAG_RE = re.compile(r'^tag: "(?:Soon|In review)"', re.M)
-# Accounts created before the current Terms keep their earlier refund promise (owner, 2026-10-21).
+# Accounts created before the current Terms keep their earlier refund promise (owner, 2026-10-21)
+# for charges made up to 14 January 2027 (owner, 2026-12-08).
 LEGACY_ACCOUNTS_RE = re.compile(r"\baccounts? created before\b", re.I)
 
 
