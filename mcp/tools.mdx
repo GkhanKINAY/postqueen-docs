@@ -23,7 +23,7 @@ keywords:
 import { ChannelStatus } from '/snippets/status-badge.mdx';
 import NextStepsAgent from '/snippets/next-steps-agent.mdx';
 
-These are the tool names your agent sees when it connects, so you can match them to what it shows in a session. You never call them yourself: you ask in plain words and the agent picks the tools.
+These are the tool names your agent sees when it connects, so you can match them to what it shows in a session. You never call them yourself: you say what you want and the agent picks the tools.
 
 | Address | Tools |
 |---|---|
@@ -101,7 +101,7 @@ Returns a network's rules and the settings a post to it needs. The agent calls i
 
 | Field | What it is |
 |---|---|
-| `rules` | The network's posting rules, in plain words |
+| `rules` | The network's posting rules, written out as text |
 | `maxLength` | The character limit of a post or comment |
 | `settings` | The settings schema, or `No additional settings required` |
 | `tools` | Helpers `triggerTool` can run for this network, each with a `methodName`, a `description` and the inputs it takes (`dataSchema`) |
@@ -503,7 +503,7 @@ Used by the **Video Clipping** panel itself, not by your agent. It gets a short-
 
 ### `ask_postqueen`
 
-Sends a request in plain words to PostQueen's own agent, which picks and runs the other tools itself. Before it schedules a new post, it writes out the draft and waits for a yes. It is on the key address and the Bearer header only.
+Hands a request to PostQueen's own agent, which picks and runs the other tools itself. Before it schedules a new post, it writes out the draft and waits for a yes. It is on the key address and the Bearer header only.
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
