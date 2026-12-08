@@ -1,0 +1,138 @@
+---
+title: "How PostQueen works"
+sidebarTitle: "How it works"
+description: "The ideas behind PostQueen: workspaces, channels, customers, posts and their versions, post states, time slots, the preview link, credits, and the three ways an outside app gets in."
+icon: "workflow"
+keywords:
+  - concepts
+  - glossary
+  - workspace
+  - channel
+  - integration
+  - post state
+  - draft
+  - credits
+---
+
+import NextStepsGuide from '/snippets/next-steps-guide.mdx';
+
+**Where:** everywhere in the app. Read this once, and the rest of the Guide reads faster.
+
+PostQueen keeps a calendar of posts for a set of network accounts, and publishes each post at its minute. The same posts are there whether you made them in the app, with an AI agent, with the CLI or through the API. This page names the parts.
+
+## Follow one post through
+
+<Steps>
+  <Step title="Connect a channel">
+    A channel is one account on one network. [Connect a channel](/using/connect-a-channel).
+  </Step>
+  <Step title="Write the post">
+    Pick one or more channels and write once. Each channel can keep the shared text or get its own version, and fills in its network's settings.
+  </Step>
+  <Step title="Schedule it">
+    **Schedule** puts it on the calendar at its time. **Save as draft** keeps it there without publishing it.
+  </Step>
+  <Step title="PostQueen publishes it">
+    At its minute, PostQueen sends it to the network and marks it published, or marks it failed and says why.
+  </Step>
+</Steps>
+
+```mermaid
+flowchart TD
+    W["A post from the app, an agent, the CLI or the API"] --> D["Draft"]
+    W --> S["Scheduled"]
+    D -->|Schedule| S
+    S -->|its minute comes| P["Publishing"]
+    P -->|confirmed| OK["Published"]
+    P -->|refused| F["Failed"]
+    P -->|no answer| U["Sent, not confirmed"]
+    F -->|fix it, send it again| S
+    U -->|check the network first| S
+    OK -.->|a repeating post| P
+```
+
+## Workspace
+
+What a team shares: channels, posts, media, the plan, the credits balance and the API key. Each member has a role: **Super Admin** (the owner), **Admin** or **User**. One account can belong to several workspaces and switches between them at the bottom of the left rail. See [Invite your team](/using/team).
+
+## Channel
+
+One connected account, page or chat on a network, such as a Bluesky profile, a Facebook Page or a Telegram channel. The API, MCP and the CLI call it an **integration**, and **Copy channel ID** on a channel's page copies the ID they use. A channel is connected, **Needs reconnecting** (its sign-in expired, or its setup was not finished), or disabled. Only a connected, enabled channel publishes. See [Manage a channel](/using/manage-a-channel).
+
+## Customer
+
+A name that groups channels for one client or brand. Once your channels are in more than one customer, the calendar and Create Post can be narrowed to one of them. The API calls a customer a **group**. See [Customers](/using/customers).
+
+## Post and post group
+
+A post is what one channel publishes. When you write for three channels at once, PostQueen saves three posts, which open together in the composer, each with its own version and its own time. A post's thread parts or comments belong to it: together they are its **post group**, and deleting the post deletes its group. The copies on your other channels stay. See [Comments and threads](/using/comments-and-threads).
+
+## Shared post and own versions
+
+The composer opens on **All channels**: the shared post, which goes to every picked channel. **Write a separate version** on a channel's tab gives that channel its own copy, and from then on edits there reach only that channel. See [Give a channel its own version](/using/own-versions).
+
+## Network settings
+
+Some networks need more than text: a title, a post type, a board, a privacy level. These are the channel's settings, one card per picked channel under the editor. A draft saves without them, and scheduling checks them. The API sends them as `settings`. See [Why a post will not save](/using/post-checks).
+
+## Post states
+
+| State | What you see | In the API | What happens next |
+|---|---|---|---|
+| Draft | A **Draft** label, and the **Drafts** tab | `DRAFT` | Nothing publishes it until you schedule it. |
+| Scheduled | The post at its time, and the **Scheduled** tab | `QUEUE` | PostQueen publishes it at that minute. |
+| Publishing | **Publishing**, once its time has passed | `QUEUE` | PostQueen waits for the network to confirm it. Some networks publish a while later. |
+| Published | The **Posted** tab, and **Go to post** | `PUBLISHED` | Statistics, on networks that report them. A repeating post goes out again after its interval. |
+| Failed | A red **!**, and **Error** in the Posts list | `ERROR` | Nothing sends it again once PostQueen stops trying. Fix the cause and send it again. |
+| Sent, not confirmed | Failed, with "Your post was sent to" and the network's name as its reason | `ERROR` | It may be live. Check the network before you send it again. |
+
+**Retries.** PostQueen makes up to 5 attempts at one post when the channel's sign-in was renewed or an attempt could not start. It stops at once when the network refused the content, when the channel needs reconnecting, or when the post was sent without an answer. A post is marked failed after its first failed attempt, and turns into a published one if a later attempt works. Details: [A post did not go out](/troubleshooting/post-failed#how-postqueen-retries).
+
+## Time slots
+
+Each channel keeps a short list of times of day. **New post** on a channel's page, **AI post** and RSS Auto Post start a post at the next slot no post in the workspace uses. **Create Post** in the header starts at the first free quarter hour, one to four hours ahead. See [Posting times](/using/posting-times).
+
+## Sets, signatures and tags
+
+A **Social Set** saves channels, their settings and starting text to begin a post from. A **signature** is a sign-off you add to posts, or to every new post on its own. A **tag** colors a post on the calendar. See [Sets, signatures and tags](/using/sets-signatures-and-tags).
+
+## Preview link and comments
+
+Every post has a preview page, whether it is a draft, scheduled or published. Anyone with its link can read the post and comment after typing a name. Your team resolves and deletes comments. A comment never holds or approves a post. See [Get a client's approval](/using/client-approval).
+
+## Auto-Plugs
+
+An Auto-Plug watches what a Bluesky, X, Threads or LinkedIn Page channel publishes. When a post reaches the number of likes you set, PostQueen reposts it or adds your follow-up under it. See [Auto-Plugs](/using/auto-plugs).
+
+## Credits
+
+One balance per workspace. Credits pay for AI images and video, the AI Copilot and the other AI features, AI agents that use PostQueen's own agent over MCP, and X, which charges PostQueen for posts and reads. Each plan adds credits, and packs add more. A post to X sets its credits aside when you schedule it, and work that fails gives its credits back. See [Credits](/cloud/credits).
+
+## API key, OAuth app and MCP sign-in
+
+Three ways for something outside the app to act on a workspace:
+
+| | Who it is for | How it gets in |
+|---|---|---|
+| **API key** | You, automating your own workspace: the CLI, scripts, n8n, an agent with the key in its MCP address | One key per workspace, under **Connections > API key**. Only Admins and Super Admins can reveal or rotate it. |
+| **OAuth app** | A product that other PostQueen workspaces connect to | People approve the app on a PostQueen consent screen. The app gets a token for their workspace and never sees a key. |
+| **MCP sign-in** | An agent that signs in with PostQueen instead of using a key | A workspace admin approves it once. It gets {{mcpToolsOauth}} of the {{mcpToolsKey}} tools. |
+
+See [Connections](/using/connections), [OAuth apps](/public-api/oauth) and [MCP server](/mcp/introduction).
+
+## Good to know
+
+- The app says channel and customer. The API, MCP and the CLI say integration and group. Both name the same things.
+- Times in the app show in the time zone under **Settings > Account**. The API and MCP take and return UTC. See [Where things live](/using/app-at-a-glance#times-and-dates).
+- An agent, the CLI and the API create the same posts as the app. They show on the calendar and follow the same states.
+
+## If something goes wrong
+
+| What you see | Read |
+|---|---|
+| A post with a red **!** | [A post did not go out](/troubleshooting/post-failed) |
+| “Refresh channel needed” or **Needs reconnecting** | [The channel needs reconnecting](/troubleshooting/post-failed#the-channel-needs-reconnecting) |
+| “Your post should have at least one character or one image.” | [Why a post will not save](/using/post-checks) |
+| “Not enough credits: this costs N and the balance is N.” | [Credits](/cloud/credits) |
+
+<NextStepsGuide />

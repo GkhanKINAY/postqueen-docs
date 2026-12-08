@@ -435,6 +435,50 @@ pre *,
   line-height: 1.6;
   color: var(--pq-muted);
 }
+/* Pick your path: four short cards above the four ways, one per reader (use,
+   self-host, build, contribute). Same panel as the topic lists. */
+.pq-paths {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+.pq-path,
+#content .pq-home a.pq-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--pq-line);
+  border-radius: 20px;
+  background: var(--pq-surface);
+  color: var(--pq-ink) !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pq-path:hover,
+#content .pq-home a.pq-path:hover {
+  border-color: var(--pq-violet-300);
+  box-shadow: var(--pq-shadow);
+}
+.pq-path-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--pq-ink);
+}
+.pq-path-text {
+  flex-grow: 1;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--pq-ink-2);
+}
+.pq-path-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--pq-accent);
+}
 .pq-ways {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -756,7 +800,8 @@ pre *,
   .pq-top-inner {
     padding-top: 3.5rem;
   }
-  .pq-topics {
+  .pq-topics,
+  .pq-paths {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -776,6 +821,7 @@ pre *,
     padding: 3rem 1rem 0;
   }
   .pq-topics,
+  .pq-paths,
   .pq-ai {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -796,6 +842,7 @@ pre *,
 }
 @media (prefers-reduced-motion: reduce) {
   .pq-way,
+  .pq-path,
   .pq-search,
   .pq-popular a,
   .pq-channels a {
