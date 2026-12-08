@@ -22,7 +22,7 @@ The public API does what the app does with posts: schedule and publish them on y
 | | |
 |---|---|
 | Base URL | `{{apiBase}}` |
-| Authentication | Your API key in the `Authorization` header, as it is, with no `Bearer` prefix |
+| Authentication | Your API key in the `Authorization` header, as it is or after `Bearer ` |
 | Format | JSON in and out. Uploads are multipart form data |
 | Who can use it | Any workspace with a subscription. The free trial counts |
 
@@ -91,9 +91,9 @@ Every request to `/public/v1` carries one header:
 Authorization: YOUR_API_KEY
 ```
 
-The value is the key itself. Adding `Bearer ` in front makes it an invalid key. The key belongs to the whole workspace and has no expiry: it works until an admin rotates it under **Connections > API key**, which ends the old key at once. Treat it as a password.
+The value is the key itself. A `Bearer ` prefix works too, the way most HTTP clients and API tools send a token, so `Authorization: Bearer YOUR_API_KEY` is the same request. The key belongs to the whole workspace and has no expiry: it works until an admin rotates it under **Connections > API key**, which ends the old key at once. Treat it as a password.
 
-If you are building a product that other PostQueen users connect to, do not ask them for their key. Register an [OAuth app](/public-api/oauth): they approve it on a consent screen, and you get a `pos_` token that goes in the same header, also with no prefix.
+If you are building a product that other PostQueen users connect to, do not ask them for their key. Register an [OAuth app](/public-api/oauth): they approve it on a consent screen, and you get a `pos_` token that goes in the same header, the same way.
 
 | | API key | OAuth token |
 |---|---|---|

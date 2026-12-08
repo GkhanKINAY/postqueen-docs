@@ -77,13 +77,15 @@ Gives you a link to connect a new channel. The link opens a PostQueen page that 
 |---|---|---|---|
 | `platform` | string | Yes | The network's identifier, such as `youtube`, `linkedin-page` or `instagram-standalone` |
 | `redirectUrl` | string | No | An `http` or `https` address the confirmation offers as a button once the channel is connected, with `added`, `focus` and `msg` added to its query string. The agent passes one only when you, or the app you are in, gave an address to return to |
+| `allowMultiple` | boolean | No | Lets you pick several pages, accounts or locations with one sign-in, up to the channels left on your plan, on the networks that list them after the sign-in. Without it you pick one. Other networks ignore it |
 
 **Returns** `output.url`, or `output.errors` with the reason, such as `This platform cannot be connected with a link, add it from the PostQueen app instead` or, during the free trial, `X unlocks when your free trial ends. End the trial to connect it now.`
 
-- The link works for one hour and for one channel. A sign-in that was cancelled can be tried again with the same link.
+- The link works for one hour and for one sign-in. A sign-in that was cancelled can be tried again with the same link.
+- Facebook, Instagram, LinkedIn Page, Google Business Profile, YouTube and Tumblr list your pages, accounts or locations after the sign-in. Ask for several and the agent sets `allowMultiple`; afterwards `integrationList` shows which were added. See [One page or several](/public-api/integrations/connect-link#one-page-or-several).
 - It cannot reconnect a channel you already have. Reconnect it in the app.
 - It is for the networks that sign in on their own consent page, listed under [Create a connect link](/public-api/integrations/connect-link#which-networks-it-is-for). The others connect with a handle, key, password, server address, bot code, wallet or the browser extension, from **Add Channel** in the app.
-- The plan's channel limit is checked when the person continues from the page. When the plan has no channel left, the page says so and nothing is connected.
+- The plan's channel limit is checked when the person continues from the page, and again when the channels are saved. When the plan has no channel left, the page says so and nothing is connected.
 - Once the sign-in is done, the new channel is listed by `integrationList`.
 
 ### `integrationSchema`
@@ -267,7 +269,17 @@ A channel's own numbers, one value a day, such as followers, impressions and eng
 | `id` | string | Yes | The channel's `id` from `integrationList` |
 | `days` | number | No | How many days to look back, 1 to 90. Default `7` |
 
-**Returns** `output.analytics`, one entry per metric, each with a `label`, a `percentageChange` and `data`, a list of `total` and `date`. The metrics depend on the network, and [reading the numbers](/public-api/analytics/platform#reading-the-numbers) explains them. An empty list means the network has no channel numbers in PostQueen or returned none for the window. A channel that is not found or needs to be reconnected returns `output.errors`.
+**Returns** `output.analytics`, one entry per metric, each with a `label`, a `percentageChange`, `data` (a list of `total` and `date`) and `total`, the value for the whole window. Some entries also carry:
+
+| Field | What it is |
+|---|---|
+| `average`, `unit` | The value for the window is the average of the days, not their sum. `unit` is `percent`, `seconds` or `count` |
+| `aggregation` | `latest` on a level such as followers: the value for the window is the latest point |
+| `notDaily` | The points are not one a day: read `total` |
+| `previous` | The same metric over the window just before, with `total`, `from` and `to`. Facebook Page, Threads, YouTube and LinkedIn Page only, for a window the app offers for them |
+| `breakdowns` | The metric split by one dimension, such as content type, each with a `label` and `values` |
+
+The metrics depend on the network, and [reading the numbers](/public-api/analytics/platform#reading-the-numbers) explains them. An empty list means the network has no channel numbers in PostQueen or returned none for the window. A channel that is not found or needs to be reconnected returns `output.errors`.
 
 - The numbers are read from the network and kept for up to an hour, so asking again within the hour returns the same numbers.
 - The tool never reads X itself, since X charges for every read. It returns what the last **Refresh** under [Analytics](/using/analytics#good-to-know) loaded, and an empty list until someone chooses it.

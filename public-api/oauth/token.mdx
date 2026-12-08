@@ -1,6 +1,6 @@
 ---
 title: "Get an access token"
-description: "Exchange the code from your callback for a pos_ access token."
+description: "Exchange the code from your callback for a pos_ access token, or refresh the token of an OAuth app."
 openapi: "POST /oauth/token"
 ---
 
@@ -10,4 +10,6 @@ The code works once, for 10 minutes: the exchange spends it. Run the same reques
 
 A client that registered itself with `token_endpoint_auth_method: none` sends no secret. It sends the PKCE `code_verifier` and the `redirect_uri` it used on the consent URL instead.
 
-Send the token on `/public/v1` as `Authorization: pos_...`, with no prefix, even though `token_type` says `bearer`. When it stops working is on [OAuth apps](/public-api/oauth#how-long-a-token-lasts).
+An app made under **Connections > OAuth apps** also gets `refresh_token` and `expires_in`. The refresh token is the access token itself, and a request with `grant_type: refresh_token`, that token and the same client credentials hands it back. A client that registered itself gets neither, and its refresh answers `400 unsupported_grant_type`.
+
+Send the token on `/public/v1` as `Authorization: pos_...`, as it is or after `Bearer `. When it stops working is on [OAuth apps](/public-api/oauth#how-long-a-token-lasts).

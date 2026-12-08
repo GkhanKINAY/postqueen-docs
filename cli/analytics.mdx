@@ -15,7 +15,7 @@ Two commands read analytics: `analytics:platform` for a channel, such as its fol
 
 ## Which networks report numbers
 
-Nine networks send analytics to PostQueen. Every other channel answers with an empty list, `[]`.
+Nine networks send channel analytics to PostQueen. Every other channel answers `analytics:platform` with an empty list, `[]`.
 
 | Network | Channel windows | One post's numbers | Followers |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Nine networks send analytics to PostQueen. Every other channel answers with an e
 | Pinterest | 7, 30, 90 days | Yes | No |
 | Google Business Profile | 7, 30, 90 days | No | No |
 
-The other networks, such as Bluesky, WordPress and DEV, report no analytics.
+The other networks have no channel numbers. Bluesky, Mastodon, Lemmy, Hashnode, DEV, VK, Tumblr, Listmonk and Farcaster still give one post's numbers with `analytics:post`.
 
 ## A channel's numbers
 
@@ -54,7 +54,7 @@ postqueen analytics:platform <channel-id> -d 30    # the last 30 days
 ]
 ```
 
-The labels depend on the network. PostQueen keeps a channel's answer for an hour, so asking again within the hour returns the same numbers.
+The labels depend on the network. Each metric also carries `total`, its value for the whole window, and on Facebook Page, Threads, YouTube and LinkedIn Page `previous`, the same value for the window before: [reading the numbers](/public-api/analytics/platform#reading-the-numbers) explains both. PostQueen keeps a channel's answer for an hour, so asking again within the hour returns the same numbers.
 
 ## One post's numbers
 

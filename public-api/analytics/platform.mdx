@@ -17,7 +17,24 @@ Nine networks return channel metrics: Instagram, TikTok, YouTube, Facebook Page,
 
 ## Reading the numbers
 
-Each series has one value per day. For the whole range, add the days up, unless the series has `average: true`: then take their average, and `unit` says whether it is a percentage, seconds or a count. Engagement and click rates, average view duration and average daily reach are averaged, since adding up a rate or a daily unique count gives a number that means nothing. Series labelled **New Followers** count the followers won each day, so their sum is the followers won in the range, not the account's total. `percentageChange` is not computed today: each network sends a fixed `0` or `5`.
+Each series has one value per day, and `total` is already worked out for the whole range. It adds the days up, unless the series has `average: true`: then it is their average, and `unit` says whether it is a percentage, seconds or a count. Engagement and click rates, average view duration and average daily reach are averaged, since adding up a rate or a daily unique count gives a number that means nothing. A series with `aggregation: "latest"` is a level read now, such as TikTok's followers, so `total` is its latest value. A series with `notDaily: true`, such as X's totals, has no point per day: read `total`. Series labelled **New Followers** count the followers won each day, so their sum is the followers won in the range, not the account's total. `percentageChange` is not computed today: each network sends a fixed `0` or `5`.
+
+## Compare with the period before
+
+Facebook Page, Threads, YouTube and LinkedIn Page also load the same range one period earlier, when `date` is a range the app offers for them: 7, 30 or 90 days, and 7 or 30 on Threads. Each metric then carries `previous`, with the earlier `total` and the first and last day compared (`from` and `to`). When a network reports its latest days late, both periods are compared over the same number of days. YouTube's **Subscribers Lost** has `lowerIsBetter: true`, since a rise there is bad news.
+
+One metric of a Facebook Page over 7 days, with its seven `data` points left out:
+
+```json
+{
+  "label": "Posts Engagement",
+  "percentageChange": 5,
+  "total": "910",
+  "previous": { "total": "760", "from": "2026-11-17", "to": "2026-11-23" }
+}
+```
+
+Instagram splits some metrics by content type and by followers and non-followers, in `breakdowns`: a list of `label` (what it is split by) and `values`, each with a `label` and a `total`.
 
 ## If it fails
 
