@@ -17,7 +17,7 @@ A post that could not be published is marked with a red **!** on the calendar, a
 | What you see | Go to |
 |---|---|
 | A red **!** on a post | [Read why it failed](#read-why-it-failed) |
-| “We couldn't confirm your post on ...” | [Sent, but not confirmed](#sent-but-not-confirmed) |
+| “Your post was sent to ..., but we couldn't confirm it was published.” | [Sent, but not confirmed](#sent-but-not-confirmed) |
 | “Could not refresh your ... channel” | [The channel needs reconnecting](#the-channel-needs-reconnecting) |
 | A post that still says **Publishing** | [Not failed yet](#not-failed-yet) |
 | You fixed the cause | [Send the post again](#send-the-post-again) |
@@ -50,14 +50,14 @@ Anything else came from the network. Its page lists the rules PostQueen checks b
 
 ## How PostQueen retries
 
-PostQueen makes up to 5 attempts at one post. It tries again when the channel's sign-in had expired and was renewed, or when an attempt could not start. It stops at once when:
+PostQueen makes up to 5 attempts at one post. It tries again after most errors: when the channel's sign-in had expired and was renewed, when an attempt could not start, and after an error it cannot tell apart from a passing one. It stops at once when:
 
 - the network refused the content, for example its length or its media;
 - the channel's sign-in could not be renewed, so the channel [needs reconnecting](#the-channel-needs-reconnecting);
 - the post was sent but no answer came back, so it may be live: [Sent, but not confirmed](#sent-but-not-confirmed).
 
 <Note>
-A post is marked failed after its first failed attempt, not its last. If a later attempt works, the same post turns into a published one. Give a fresh failure a few minutes before you send it again.
+A post is marked failed after its first failed attempt, not its last. If a later attempt works, the same post turns into a published one. If all 5 attempts fail, the post is marked [sent, but not confirmed](#sent-but-not-confirmed), because one of them may have gone through. Give a fresh failure a few minutes before you send it again.
 </Note>
 
 ## Sent, but not confirmed

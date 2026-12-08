@@ -14,9 +14,7 @@ keywords:
   - credits
 ---
 
-import NextStepsGuide from '/snippets/next-steps-guide.mdx';
-
-**Where:** everywhere in the app. Read this once, and the rest of the Guide reads faster.
+**Where:** everywhere in the app. Each part below links to the page that covers it.
 
 PostQueen keeps a calendar of posts for a set of network accounts, and publishes each post at its minute. The same posts are there whether you made them in the app, with an AI agent, with the CLI or through the API. This page names the parts.
 
@@ -86,7 +84,7 @@ Some networks need more than text: a title, a post type, a board, a privacy leve
 | Failed | A red **!**, and **Error** in the Posts list | `ERROR` | Nothing sends it again once PostQueen stops trying. Fix the cause and send it again. |
 | Sent, not confirmed | Failed, with "Your post was sent to" and the network's name as its reason | `ERROR` | It may be live. Check the network before you send it again. |
 
-**Retries.** PostQueen makes up to 5 attempts at one post when the channel's sign-in was renewed or an attempt could not start. It stops at once when the network refused the content, when the channel needs reconnecting, or when the post was sent without an answer. A post is marked failed after its first failed attempt, and turns into a published one if a later attempt works. Details: [A post did not go out](/troubleshooting/post-failed#how-postqueen-retries).
+**Retries.** PostQueen makes up to 5 attempts at one post, and tries again after most errors. It stops at once when the network refused the content, when the channel needs reconnecting, or when the post was sent without an answer. A post is marked failed after its first failed attempt, and turns into a published one if a later attempt works. If all 5 fail, it is marked sent, not confirmed. Details: [A post did not go out](/troubleshooting/post-failed#how-postqueen-retries).
 
 ## Time slots
 
@@ -120,9 +118,20 @@ Three ways for something outside the app to act on a workspace:
 
 See [Connections](/using/connections), [OAuth apps](/public-api/oauth) and [MCP server](/mcp/introduction).
 
+## Words in the app and in the API
+
+| In the app | In the API, MCP and the CLI |
+|---|---|
+| Workspace | organization |
+| Channel | integration |
+| Customer | group, and `customer` where posts are filtered by one |
+| Post group | group, a post's `group` field |
+| Draft | `draft` when you create a post, and the state `DRAFT` |
+
+The API uses "group" for two things: a customer, from [List groups](/public-api/integrations/groups), and a post group, the `group` field of a post.
+
 ## Good to know
 
-- The app says channel and customer. The API, MCP and the CLI say integration and group. Both name the same things.
 - Times in the app show in the time zone under **Settings > Account**. The API and MCP take and return UTC. See [Where things live](/using/app-at-a-glance#times-and-dates).
 - An agent, the CLI and the API create the same posts as the app. They show on the calendar and follow the same states.
 
@@ -135,4 +144,19 @@ See [Connections](/using/connections), [OAuth apps](/public-api/oauth) and [MCP 
 | “Your post should have at least one character or one image.” | [Why a post will not save](/using/post-checks) |
 | “Not enough credits: this costs N and the balance is N.” | [Credits](/cloud/credits) |
 
-<NextStepsGuide />
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Start the trial, connect a channel and schedule a post.
+  </Card>
+  <Card title="Where things live" icon="layout-dashboard" href="/using/app-at-a-glance">
+    Every screen, and the way in.
+  </Card>
+  <Card title="Create a post" icon="square-pen" href="/using/create-a-post">
+    The composer, part by part.
+  </Card>
+  <Card title="A post did not go out" icon="triangle-alert" href="/troubleshooting/post-failed">
+    Why a post failed, and how to send it again.
+  </Card>
+</CardGroup>

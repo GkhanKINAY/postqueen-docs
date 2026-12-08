@@ -2,7 +2,7 @@
 title: "Get a client's approval"
 sidebarTitle: "Client approval"
 description: "Send a client a post's preview link, collect their comments without an account, and schedule the post once they are happy."
-icon: "badge-check"
+icon: "send"
 keywords:
   - client approval
   - share a post
@@ -11,8 +11,6 @@ keywords:
   - agency
   - review
 ---
-
-import NextStepsGuide from '/snippets/next-steps-guide.mdx';
 
 **Where:** **Preview Post** on a post, on the **Calendar** or in the **Posts** list.
 
@@ -81,6 +79,23 @@ The **Comments** panel sits beside the post.
 | Message | What to do |
 |---|---|
 | “Post not found” | The post was deleted. Send the link of the post that replaced it. |
-| The client cannot comment | Ask them to try again in a while: comments from people without an account are rate limited. |
+| `ThrottlerException: Too Many Requests` | Too many comments came from the client's network in an hour. Ask them to try again later. |
+| “Captcha verification failed” | The check that they are a person did not pass. Reload the page and comment again. |
+| “Could not post the comment” | Reload the page and comment again. |
 
-<NextStepsGuide />
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Customers" icon="building-2" href="/using/customers">
+    Group channels by client.
+  </Card>
+  <Card title="Post actions" icon="mouse-pointer-click" href="/using/post-actions">
+    Duplicate, preview, statistics and delete.
+  </Card>
+  <Card title="Schedule, draft or post now" icon="calendar-clock" href="/using/schedule-a-post">
+    Pick the time, give each channel its own, or repeat the post.
+  </Card>
+  <Card title="Invite your team" icon="users" href="/using/team">
+    Members, roles and handing the workspace over.
+  </Card>
+</CardGroup>

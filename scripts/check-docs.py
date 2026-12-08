@@ -34,7 +34,7 @@ ERRORS: list[str] = []
 
 SELF_HOST_TAB = "Self-hosting"
 MARKER = "OVERHAUL-TODO"
-# The docs home carries the fork line and the one link to Self-hosting (plan 3.1).
+# The docs home carries the fork line and the Pick your path links to Self-hosting (plan 3.1).
 # The "Agents you run" pages describe the agent's own install (Docker, its .env,
 # its self-hosted server); the server-variable ban still applies to them.
 SELF_HOST_WORDS_ALLOWED = {
