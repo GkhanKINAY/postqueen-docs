@@ -78,18 +78,28 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
   `docs.json` variables (`{{trialDays}}`, `{{refundWindowDays}}`, `{{withdrawalDays}}`, `{{priceCreator}}`,
   `{{mcpToolsKey}}`, `{{mcpToolsOauth}}`, `{{mcpKeyUrl}}`, `{{mcpBearerUrl}}`, `{{apiBase}}` ...), or the page links
   to the page that owns the fact.
+- One tariff for everyone from 15 January 2027 (owner, 2026-12-08): from that day every account is on the current
+  Terms and every subscription on the current credits and prices. The older arrangements below hold until
+  14 January 2027, so a sentence about one says so and says what applies from 15 January 2027: it must stay true on
+  both sides of the date. Both dates are in `facts/facts.json` (`credits.legacyUntil` and `credits.oneTariffFrom`,
+  repeated in `refund`) and follow the app's `oneTariffFrom`. If the app's date moves, every such sentence moves with
+  it.
 - The current Terms of Service apply to accounts created from their publish day; older accounts stay on the earlier
-  Terms (owner, 2026-10-21). For new accounts, a refund is at most one month's plan fee per account within the refund
-  window, with no yearly charges under that rule. Older accounts keep the earlier promise, and only a sentence that
-  says "Accounts created before" may state it: any charge is refunded in full if you ask within 30 days of it. The
-  right of withdrawal for consumers in the EU, the EEA and the UK applies to every account. Credits follow the same
-  split: a yearly plan bought from the publish day adds its credits once a month, and one bought before keeps getting
-  the whole year's credits at the start of each yearly period.
-- Credits have two price lists (owner, 2026-10-23). Subscriptions started from 23 October 2026 get the current one:
-  the plans' monthly credits and what images, video, X and the AI features cost. Pages state only that list, and one
-  sentence covers the rest: "Subscriptions started before 23 October 2026 keep the credits and prices they started
-  with." Credit packs cost the same for everyone. The plans' credits are in `facts/facts.json` (`monthlyCredits`),
-  generated from `PLAN_MONTHLY_CREDITS` in the app's `pricing.ts`, which holds every other price too.
+  Terms (owner, 2026-10-21) until 14 January 2027. For new accounts, and for every account from 15 January 2027, a
+  refund is at most one month's plan fee per account within the refund window, with no yearly charges under that
+  rule. Older accounts keep the earlier promise until 14 January 2027, and only a sentence that says "Accounts created
+  before" may state it: any charge is refunded in full if you ask within 30 days of it. The right of withdrawal for
+  consumers in the EU, the EEA and the UK applies to every account. Credits follow the same split: a yearly plan bought
+  from the publish day adds its credits once a month, and one bought before keeps getting the whole year's credits at
+  the start of each yearly period until 14 January 2027. From its first yearly period that starts on or after
+  15 January 2027 it adds them once a month too, and credits already added stay.
+- Credits have two price lists (owner, 2026-10-23) until 14 January 2027. Subscriptions started from 23 October 2026
+  get the current one: the plans' monthly credits and what images, video, X and the AI features cost. Pages state only
+  that list, and two sentences cover the rest: "Subscriptions started before 23 October 2026 keep the credits and
+  prices they started with until 14 January 2027. From 15 January 2027 every subscription is on the current credits
+  and prices, and credits already added stay." Credit packs cost the same for everyone. The plans' credits are in
+  `facts/facts.json` (`monthlyCredits`), generated from `PLAN_MONTHLY_CREDITS` in the app's `pricing.ts`, which holds
+  every other price too.
 - Channel and agent pages carry no status line. `check:facts` fails a page with a `ChannelStatus` line, a review
   note ("In review", "testers", "until Meta approves" ...) or an agent test status.
 - Examples may use any network. Bluesky, WordPress, DEV and Nostr need no sign-in page, so they are the easiest to
