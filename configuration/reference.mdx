@@ -229,6 +229,10 @@ Details: [MCP on your server](/configuration/mcp).
 |---|---|
 | `OPENAI_API_KEY` | Turns on the AI Copilot, AI images, the AI rewrite in the composer and the other OpenAI-backed features. Without it the Copilot answers "AI features are not configured on this installation." |
 | `TAVILY_API_KEY` | Gives the Copilot a web search tool. Optional. |
+| `EVOLINK_API_KEY` | Turns on the **Seedance 2.0 (Audio + Video)** video type, made through [EvoLink](https://evolink.ai). This key is all it needs. |
+| `ELEVENSLABS_API_KEY`, `FAL_KEY` | Together with `OPENAI_API_KEY`, they turn on the **Image Text Slides** video type: OpenAI writes the slides, [fal](https://fal.ai) draws a picture for each and [ElevenLabs](https://elevenlabs.io) reads them aloud. It also needs ffmpeg, which the image ships. Note the spelling `ELEVENSLABS`. |
+
+A video type is offered only when its keys are set, and the keys are read when the container starts. With neither type set up, **AI Video** in the composer still opens the **Generate video** window, which reads "Video providers are not configured".
 
 ## Billing
 
