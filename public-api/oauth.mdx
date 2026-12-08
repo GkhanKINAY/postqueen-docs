@@ -6,7 +6,7 @@ icon: "key-round"
 
 If you are automating your own workspace, use its [API key](/public-api/introduction#authentication). If you are building a product that other PostQueen users connect to, use OAuth: they approve your app on a PostQueen consent screen, and you get a `pos_` token that acts on their workspace. Nobody hands you their API key.
 
-A `pos_` token works on every [public API](/public-api/introduction) endpoint, sent the same way as a key: `Authorization: pos_...`, with no prefix. It also works on the MCP server. Send a `pos_` token as `Authorization: Bearer pos_...` on `https://api.postqueen.ai/mcp`. Do not put it in the URL, where it can end up in logs.
+A `pos_` token works on every [public API](/public-api/introduction) endpoint, sent the same way as a key: `Authorization: pos_...`, as it is or after `Bearer `. It also works on the MCP server. Send a `pos_` token as `Authorization: Bearer pos_...` on `https://api.postqueen.ai/mcp`. Do not put it in the URL, where it can end up in logs.
 
 ## How it works
 
@@ -37,7 +37,9 @@ sequenceDiagram
     | **App Name** | Shown to people on the consent screen |
     | **Description** | Optional. Shown on the consent screen |
     | **Profile Picture** | Optional. Shown on the consent screen |
-    | **Redirect URL** | Where PostQueen sends people after they choose **Authorize** or **Deny** |
+    | **Redirect URL** | Where PostQueen sends people after they choose **Authorize** or **Deny**. A full address starting with `https://` or `http://` |
+
+    Any other **Redirect URL** is refused when you save, with "The Redirect URL must be a full address starting with https:// or http://".
 
     You get a **Client ID** (`pca_...`) and a **Client Secret** (`pcs_...`). A workspace has one OAuth app, and only a workspace Admin or Super Admin can create, edit or delete it.
 
@@ -57,7 +59,7 @@ sequenceDiagram
     | `response_type` | Always `code`. Required |
     | `state` | A random value you check on the way back, against forged callbacks. Recommended |
 
-    The person signs in if they need to, sees your app's name, description and picture, and chooses **Authorize** or **Deny**.
+    The person signs in if they need to, sees your app's name, description and picture, and chooses **Authorize** or **Deny**. The page also names the workspace the access goes to. Someone in more than one workspace switches to the right one in PostQueen first, then opens the page again.
 
     <Note>
     Only a workspace Admin or Super Admin can authorize an app. The token acts with full rights on the workspace, like its API key, so a regular member cannot hand one out.
@@ -88,7 +90,7 @@ sequenceDiagram
       }'
     ```
 
-    You can also send the Client ID and Secret as HTTP Basic credentials in `Authorization` and leave them out of the body. The answer is `201`:
+    You can also send the Client ID and Secret as HTTP Basic credentials in `Authorization` and leave them out of the body. The answer is `200`:
 
     ```json
     {
@@ -96,11 +98,13 @@ sequenceDiagram
       "cus": "cus_QkT3uV8wXyZ12a",
       "access_token": "pos_8Jd02kLq9ZmX4tR7vB1nC6yH3wE5pA0sF2gD4hK8",
       "token_type": "bearer",
-      "scope": "mcp:read mcp:write"
+      "scope": "mcp:read mcp:write",
+      "refresh_token": "pos_8Jd02kLq9ZmX4tR7vB1nC6yH3wE5pA0sF2gD4hK8",
+      "expires_in": 315360000
     }
     ```
 
-    `id` is the workspace the person approved your app for. Store `access_token`; the code is spent. Every field: [Get an access token](/public-api/oauth/token).
+    `id` is the workspace the person approved your app for. Store `access_token`; the code is spent. `refresh_token` and `expires_in` are there for clients that expect them: see [How long a token lasts](#how-long-a-token-lasts). Every field: [Get an access token](/public-api/oauth/token).
   </Step>
 
   <Step title="Call the API">
@@ -123,6 +127,19 @@ The token has no expiry date. It stops working when:
 - the person who approved it is removed from the workspace, disabled, or deletes their account;
 - the same person approves your app again in the same workspace: the new token replaces the old one;
 - you delete your app.
+
+`expires_in` says ten years only because many clients expect a lifetime. `refresh_token` is the access token itself, and it stops working when the access token does. A refresh hands the same token back, with the Client Secret sent as in the code exchange:
+
+```bash
+curl -X POST "https://api.postqueen.ai/oauth/token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "grant_type": "refresh_token",
+    "refresh_token": "pos_YOUR_ACCESS_TOKEN",
+    "client_id": "pca_YOUR_CLIENT_ID",
+    "client_secret": "pcs_YOUR_CLIENT_SECRET"
+  }'
+```
 
 **Rotate Secret** replaces the Client Secret at once, so token requests with the old secret fail, but tokens already issued keep working. **Delete App** revokes every token your app holds; it cannot be undone.
 
@@ -147,6 +164,7 @@ A registered client gets a `pcd_` Client ID and differs from an app made under *
 | Callback | Its stored **Redirect URL** | One of its `redirect_uris`, sent on both the consent URL and the token request |
 | Secret | Always | None when registered with `token_endpoint_auth_method: none` |
 | PKCE | Optional | Required for a client without a secret, with `S256` |
+| Refresh token | `refresh_token` and `expires_in` in the token answer | None. A `refresh_token` grant answers `unsupported_grant_type` |
 | Callbacks allowed | The one URL you set | `https`, `http` on `localhost`, `127.0.0.1` or `[::1]`, or a private scheme such as `cursor://` |
 
 A registered client that nobody has approved after 30 days may be removed. The answer carries `client_id`, `client_secret` (only for a client with a secret, shown once), `redirect_uris`, `token_endpoint_auth_method`, `grant_types: ["authorization_code"]` and `scope`. A callback that breaks the rules answers `400 invalid_redirect_uri`.
@@ -189,7 +207,7 @@ app.get("/callback", async (req, res) => {
       client_secret: CLIENT_SECRET,
     }),
   });
-  if (tokenRes.status !== 201) return res.status(502).json(await tokenRes.json());
+  if (!tokenRes.ok) return res.status(502).json(await tokenRes.json());
   const { access_token } = await tokenRes.json();
 
   // Store access_token for this user. Then, for example, list their channels:
@@ -210,10 +228,13 @@ app.listen(3000);
 | Error | Where | What it means |
 |---|---|---|
 | `Invalid client_id` | Consent screen | The Client ID does not exist, or its app was deleted |
+| `Invalid redirect_uri` | Consent screen | The app's saved **Redirect URL** is not a full `https://` or `http://` address. Edit the app and save one |
+| "The selected workspace changed, reload the page and try again" | Consent screen | The active workspace changed, for example in another tab, after the page named it. Reload the page |
 | `access_denied` | Your callback | The person chose **Deny** |
 | `invalid_client` (`401`) | Token request | Unknown Client ID, or a wrong or missing secret |
-| `invalid_grant` (`400`) | Token request | The code is wrong, used or older than 10 minutes, or `code_verifier` or `redirect_uri` does not match |
-| `unsupported_grant_type` (`400`) | Token request | `grant_type` is not `authorization_code` |
+| `invalid_grant` (`400`) | Token request | The code is wrong, used or older than 10 minutes, `code_verifier` or `redirect_uri` does not match, or the refresh token no longer works |
+| `invalid_request` (`400`) | Token request | A refresh without `refresh_token` |
+| `unsupported_grant_type` (`400`) | Token request | `grant_type` is not `authorization_code` or `refresh_token`, or a registered client asked for a refresh |
 
 ## Next steps
 

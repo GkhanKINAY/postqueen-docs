@@ -7,7 +7,7 @@
       "name": "MIT",
       "identifier": "MIT"
     },
-    "description": "Schedule posts, upload media, read analytics and manage the channels of your PostQueen workspace.\n\n## Authentication\n\nSend your API key in the `Authorization` header exactly as it is, with no prefix:\n\n```\nAuthorization: YOUR_API_KEY\n```\n\nThe key is under **Connections > API key** in the app. Only a workspace Admin or Super Admin can reveal or rotate it. An app your users sign in to with OAuth sends its `pos_` access token in the same header, also with no prefix. The workspace needs a subscription, and the free trial counts.\n\n## Rate limits\n\nA workspace can send 30 `POST /posts` requests an hour. A request refused with `400` or `422` during validation gets its slot back; one refused once the posts are being created counts. `POST /upload` and `POST /upload-from-url` allow 300 requests an hour each, per workspace. Nothing else is limited. A limited endpoint answers with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers, and over the limit with `429` and `Retry-After` (seconds).\n\n## Terminology\n\nThe app says channel, the API says integration. They are the same thing: a connected account on a network."
+    "description": "Schedule posts, upload media, read analytics and manage the channels of your PostQueen workspace.\n\n## Authentication\n\nSend your API key in the `Authorization` header as it is:\n\n```\nAuthorization: YOUR_API_KEY\n```\n\n`Authorization: Bearer YOUR_API_KEY` works too. The key is under **Connections > API key** in the app. Only a workspace Admin or Super Admin can reveal or rotate it. An app your users sign in to with OAuth sends its `pos_` access token in the same header, the same way. The workspace needs a subscription, and the free trial counts.\n\n## Rate limits\n\nA workspace can send 30 `POST /posts` requests an hour. A request refused with `400` or `422` during validation gets its slot back; one refused once the posts are being created counts. `POST /upload` and `POST /upload-from-url` allow 300 requests an hour each, per workspace. Nothing else is limited. A limited endpoint answers with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers, and over the limit with `429` and `Retry-After` (seconds).\n\n## Terminology\n\nThe app says channel, the API says integration. They are the same thing: a connected account on a network."
   },
   "servers": [
     {
@@ -243,7 +243,7 @@
           "Channels"
         ],
         "summary": "Create a connect link",
-        "description": "Returns the URL of a PostQueen page that connects one new channel to your workspace. Whoever opens it reads what connecting the channel means, then continues to the network to sign in and approve the access. They do not need a PostQueen account.\n\nThe link works for one hour and for one channel: once a channel is connected through it, create a new one for the next. A sign-in that was cancelled can be tried again with the same link. It cannot reconnect a channel you already have: use Get a connect URL with `refresh` for that.\n\nIt is for networks that sign in on their own consent page. A network that connects with a handle, key, password, server address, bot code, wallet or the browser extension answers `400`: connect those from **Add Channel** in the app.\n\nThe plan's channel limit is checked when you create the link, and again when the person continues from the page.",
+        "description": "Returns the URL of a PostQueen page that connects a new channel to your workspace. Whoever opens it reads what connecting the channel means, then continues to the network to sign in and approve the access. They do not need a PostQueen account.\n\nThe link works for one hour and for one sign-in: once a channel is connected through it, create a new one for the next. A sign-in that was cancelled can be tried again with the same link. It cannot be aimed at a channel you already have, to reconnect that one: use Get a connect URL with `refresh` for that. A page that is already a channel can still be picked after the sign-in, and it is reconnected.\n\nOn the networks that list pages, accounts or locations after the sign-in (`facebook`, `instagram`, `linkedin-page`, `gmb`, `youtube` and `tumblr`), the person picks one of them. With `allowMultiple: true` they can pick several, up to the channels left on your plan.\n\nIt is for networks that sign in on their own consent page. A network that connects with a handle, key, password, server address, bot code, wallet or the browser extension answers `400`: connect those from **Add Channel** in the app.\n\nThe plan's channel limit is checked when you create the link, when the person continues from the page, and again when the channels are saved.",
         "operationId": "createConnectLink",
         "requestBody": {
           "required": true,
@@ -264,12 +264,18 @@
                     "format": "uri",
                     "maxLength": 2048,
                     "description": "An absolute `http` or `https` URL with no `#` fragment. The page names its website before the person continues, and once the channel is connected it offers a button to this URL, with `added` (the network's identifier), `focus` (the new channel's id) and `msg` (a short status) added to its query string. Without it, a person signed in to PostQueen lands on their **Channels** page, and anyone else sees that the channel is connected"
+                  },
+                  "allowMultiple": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Lets the person pick several pages, accounts or locations after the sign-in, up to the channels left on your plan, on the networks that list them: `facebook`, `instagram`, `linkedin-page`, `gmb`, `youtube` and `tumblr`. Without it they pick one. Other networks ignore it"
                   }
                 }
               },
               "example": {
                 "integration": "youtube",
-                "redirectUrl": "https://example.com/settings/social"
+                "redirectUrl": "https://example.com/settings/social",
+                "allowMultiple": true
               }
             }
           }
@@ -284,7 +290,7 @@
                   "properties": {
                     "url": {
                       "type": "string",
-                      "description": "The PostQueen page that connects the channel. It works for one hour and one channel"
+                      "description": "The PostQueen page that connects the channel. It works for one hour and one sign-in"
                     }
                   }
                 },
@@ -295,7 +301,7 @@
             }
           },
           "400": {
-            "description": "A network that cannot be connected with a link, a `redirectUrl` that is refused, or a body that fails validation (the standard error shape, with `message` as a list)",
+            "description": "A network that cannot be connected with a link, a `redirectUrl` that is refused, or a body that fails validation, such as an `allowMultiple` that is not a boolean (the standard error shape, with `message` as a list)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2823,7 +2829,7 @@
           "Analytics"
         ],
         "summary": "Get channel analytics",
-        "description": "Channel metrics over time, such as followers and impressions, read from the network. Nine networks report them: Instagram, TikTok, YouTube, Facebook Page, X, LinkedIn Page, Threads, Pinterest and Google Business Profile. Other channels answer `[]`. A result is kept for an hour per channel and range.",
+        "description": "Channel metrics over time, such as followers and impressions, read from the network. Nine networks report them: Instagram, TikTok, YouTube, Facebook Page, X, LinkedIn Page, Threads, Pinterest and Google Business Profile. Other channels answer `[]`. A result is kept for an hour per channel and range. Each metric carries `total`, its value for the range. Facebook Page, Threads, YouTube and LinkedIn Page also send `previous`, the same value for the period just before, when `date` is a range the app offers for them: 7, 30 or 90 days, and 7 or 30 on Threads.",
         "operationId": "getAnalytics",
         "parameters": [
           {
@@ -2931,7 +2937,7 @@
           "Analytics"
         ],
         "summary": "Get post analytics",
-        "description": "Metrics for one published post, read live from the network, such as likes, comments and views. Eight networks report them: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube and Pinterest. The answer is `[]` when the post has no network id yet, its network has no post metrics, or the channel cannot be refreshed, and `{ \"missing\": true }` when a TikTok post is waiting for Update release ID.",
+        "description": "Metrics for one published post, read from the network, such as likes, comments and views. These networks report them: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube, Pinterest, Bluesky, Mastodon, Lemmy, Hashnode, DEV, VK, Tumblr, Listmonk and Farcaster. Each metric carries `total`, and Facebook and Instagram split some metrics in `breakdowns`. An answer with metrics is kept for an hour per post and range. The answer is `[]` when the post has no network id yet, its network has no post metrics, or the channel cannot be refreshed, and `{ \"missing\": true }` when a TikTok post is waiting for Update release ID.",
         "operationId": "getPostAnalytics",
         "parameters": [
           {
@@ -3512,13 +3518,19 @@
                         "picture": {
                           "anyOf": [
                             {
-                              "$ref": "#/components/schemas/MediaFile"
+                              "type": "object",
+                              "properties": {
+                                "path": {
+                                  "type": "string",
+                                  "description": "The picture's URL"
+                                }
+                              }
                             },
                             {
                               "type": "null"
                             }
                           ],
-                          "description": "The app's profile picture, or null when none is set. Use `picture.path` as the image URL."
+                          "description": "The app's profile picture as `{ \"path\": ... }`, or null when none is set."
                         },
                         "clientId": {
                           "type": "string",
@@ -3572,7 +3584,7 @@
           "OAuth"
         ],
         "summary": "Get an access token",
-        "description": "Exchanges the code from your callback for a `pos_` access token. Call it from your server. Send the client secret in the body, or the id and secret as HTTP Basic in `Authorization`. A public client registered with `token_endpoint_auth_method: none` sends no secret and proves itself with `code_verifier`. The code works once, for 10 minutes.\n\nThe token does not expire. It stops working when the person revokes the app under **Connections > Approved Apps**, when they leave the workspace, are disabled or delete their account, or when they approve the app again (the new token replaces it). Send it in `Authorization` with no prefix on `/public/v1`. Outside `/public/v1`; takes no API key.",
+        "description": "Exchanges the code from your callback for a `pos_` access token, or answers a refresh for an app made under Connections > OAuth apps. Call it from your server. Send the client secret in the body, or the id and secret as HTTP Basic in `Authorization`. A public client registered with `token_endpoint_auth_method: none` sends no secret and proves itself with `code_verifier`. The code works once, for 10 minutes.\n\nThe token does not expire. It stops working when the person revokes the app under **Connections > Approved Apps**, when they leave the workspace, are disabled or delete their account, or when they approve the app again (the new token replaces it). An app made under Connections > OAuth apps also gets a `refresh_token` and an `expires_in` of ten years, for clients that expect them. The refresh token is the access token itself: the `refresh_token` grant hands the same token back, and it stops working when the access token does. A registered client gets neither field, and its `refresh_token` grant answers `unsupported_grant_type`.\n\nOn `/public/v1`, send the token in `Authorization`, as it is or after `Bearer `. Outside `/public/v1`; takes no API key.",
         "operationId": "oauthToken",
         "security": [],
         "servers": [
@@ -3591,13 +3603,18 @@
                   "grant_type": {
                     "type": "string",
                     "enum": [
-                      "authorization_code"
+                      "authorization_code",
+                      "refresh_token"
                     ],
-                    "description": "Must be `authorization_code`"
+                    "description": "`authorization_code` to exchange a code, or `refresh_token` to refresh the token of an app made under Connections > OAuth apps"
                   },
                   "code": {
                     "type": "string",
-                    "description": "The authorization code from your callback URL"
+                    "description": "The authorization code from your callback URL. Required with `authorization_code`"
+                  },
+                  "refresh_token": {
+                    "type": "string",
+                    "description": "The `refresh_token` from an earlier answer. Required with `refresh_token`"
                   },
                   "client_id": {
                     "type": "string",
@@ -3617,8 +3634,7 @@
                   }
                 },
                 "required": [
-                  "grant_type",
-                  "code"
+                  "grant_type"
                 ]
               },
               "example": {
@@ -3631,7 +3647,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "The access token",
             "content": {
               "application/json": {
@@ -3640,14 +3656,14 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "The workspace the person approved your app for"
+                      "description": "The workspace the person approved your app for. Not in the answer to a refresh"
                     },
                     "cus": {
                       "type": [
                         "string",
                         "null"
                       ],
-                      "description": "The workspace's billing customer id, or null"
+                      "description": "The workspace's billing customer id, or null. Not in the answer to a refresh"
                     },
                     "access_token": {
                       "type": "string",
@@ -3655,11 +3671,19 @@
                     },
                     "token_type": {
                       "type": "string",
-                      "description": "Always `bearer`. On `/public/v1` send the token with no prefix all the same"
+                      "description": "Always `bearer`. On `/public/v1` the token works as it is or after `Bearer `"
                     },
                     "scope": {
                       "type": "string",
                       "description": "Granted scopes: `mcp:read mcp:write`, plus `openid email` for clients allowed email claims"
+                    },
+                    "refresh_token": {
+                      "type": "string",
+                      "description": "Only for an app made under Connections > OAuth apps: the same value as `access_token`, to send with the `refresh_token` grant"
+                    },
+                    "expires_in": {
+                      "type": "integer",
+                      "description": "Only for an app made under Connections > OAuth apps: `315360000` seconds (ten years). The token itself has no expiry"
                     }
                   }
                 },
@@ -3668,13 +3692,15 @@
                   "cus": "cus_QkT3uV8wXyZ12a",
                   "access_token": "pos_8Jd02kLq9ZmX4tR7vB1nC6yH3wE5pA0sF2gD4hK8",
                   "token_type": "bearer",
-                  "scope": "mcp:read mcp:write"
+                  "scope": "mcp:read mcp:write",
+                  "refresh_token": "pos_8Jd02kLq9ZmX4tR7vB1nC6yH3wE5pA0sF2gD4hK8",
+                  "expires_in": 315360000
                 }
               }
             }
           },
           "400": {
-            "description": "`unsupported_grant_type`, `invalid_grant` (a wrong, used or expired code, a wrong `code_verifier` or `redirect_uri`), or a failed body validation",
+            "description": "`unsupported_grant_type` (a grant other than these two, or a refresh by a registered client), `invalid_grant` (a wrong, used or expired code, a wrong `code_verifier` or `redirect_uri`, or a refresh token that no longer works), `invalid_request` (a refresh with no `refresh_token`), or a failed body validation",
             "content": {
               "application/json": {
                 "schema": {
@@ -3902,7 +3928,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "Authorization",
-        "description": "Your API key from Connections > API key, or an OAuth access token (`pos_...`). Send it as it is, with no `Bearer` prefix."
+        "description": "Your API key from Connections > API key, or an OAuth access token (`pos_...`). Send it as it is, or after `Bearer `: both work."
       }
     },
     "schemas": {
@@ -4372,7 +4398,7 @@
           "content": {
             "type": "string",
             "maxLength": 1000000,
-            "description": "The text. It may be empty when `image` has at least one file. HTML is accepted and converted for each network. `(post:ID)`, with the id of another post of the workspace, is replaced with that post's address on its network when this post is published, or removed when that post has no address yet. At most 1,000,000 characters"
+            "description": "The text. It may be empty when `image` has at least one file. HTML is accepted and converted for each network. Plain text, with no tags, is published as you wrote it, `&` and `<` included. `(post:ID)`, with the id of another post of the workspace, is replaced with that post's address on its network when this post is published, or removed when that post has no address yet. At most 1,000,000 characters"
           },
           "image": {
             "type": "array",
@@ -5410,6 +5436,70 @@
               "count"
             ],
             "description": "How to show an averaged series. Absent on series that are summed."
+          },
+          "total": {
+            "type": "string",
+            "description": "The metric's value for the whole range: the sum of the days, their average when `average` is `true`, or the latest value when `aggregation` is `latest`. Absent when the metric has no values."
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "latest"
+            ],
+            "description": "`latest` on a level read now, such as followers or a lifetime count: the value for the range is the latest point, not the sum."
+          },
+          "notDaily": {
+            "type": "boolean",
+            "description": "When `true`, the points are not one a day, such as a total for the whole range: read `total`."
+          },
+          "previous": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "string",
+                "description": "The same value over the period of the same length just before"
+              },
+              "from": {
+                "type": "string",
+                "description": "The first day compared (YYYY-MM-DD)"
+              },
+              "to": {
+                "type": "string",
+                "description": "The last day compared (YYYY-MM-DD)"
+              }
+            },
+            "description": "Only from Get channel analytics, on Facebook Page, Threads, YouTube and LinkedIn Page channels, for a `date` the app offers for that network, and only when the range has values."
+          },
+          "breakdowns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "What the metric is split by, such as Content type or Reaction"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "total": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "description": "The metric split by one dimension. Instagram channels and Facebook and Instagram posts send them."
+          },
+          "lowerIsBetter": {
+            "type": "boolean",
+            "description": "When `true`, a rise is bad news, as with YouTube's subscribers lost."
           }
         }
       },

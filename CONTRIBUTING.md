@@ -100,7 +100,8 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
 - Never document `/mcp-oauth-claude` or `/mcp-oauth-chatgpt`. Clipping is documented, as **Soon** until the app
   switches it on. The API key is under
   **Connections > API key**, and only a workspace Admin or Super Admin can reveal it.
-- API examples send the raw key: `Authorization: YOUR_API_KEY`, never `Bearer` on `/public/v1`.
+- API examples send the raw key: `Authorization: YOUR_API_KEY`. The API also takes it after `Bearer ` (app v3.6.183),
+  which the API overview and the OAuth pages say; examples on `/public/v1` never use the prefix.
 
 ### Mintlify mechanics that bite
 

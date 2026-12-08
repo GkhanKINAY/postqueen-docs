@@ -47,7 +47,7 @@ A channel's OAuth access and refresh tokens, the ones a network hands back after
 ## How switches are read
 
 <Warning>
-**For most switches, `false` means on.** Only these compare against the exact string `true`: `DISABLE_REGISTRATION`, `PASSWORDLESS_LOGIN`, `WALLET_LOGIN`, `REQUIRE_EMAIL_ACTIVATION`, `NOT_SECURED`, `DISABLE_SSRF_PROTECTION`, `TEMPORAL_TLS`, `EMAIL_SECURE`, `UPLOAD_VIA_SERVER` and `NEYNAR_SPONSOR_SIGNERS`. Every other switch on this page is on when it has any value, so `IS_GENERAL=false`, `RUN_CRON=false` or `POSTQUEEN_GENERIC_OAUTH=false` all turn the setting **on**. Remove the variable to turn one off. With Docker Compose, `IS_GENERAL` and `RUN_CRON` also have a default of `true` in `docker-compose.yaml`, so delete their lines there.
+**For most switches, `false` means on.** Only these compare against the exact string `true`: `DISABLE_REGISTRATION`, `PASSWORDLESS_LOGIN`, `WALLET_LOGIN`, `REQUIRE_EMAIL_ACTIVATION`, `NOT_SECURED`, `DISABLE_SSRF_PROTECTION`, `TEMPORAL_TLS`, `EMAIL_SECURE`, `UPLOAD_VIA_SERVER` and `NEYNAR_SPONSOR_SIGNERS`. `AUTOMATIONS_WEBHOOKS_ONLY` is off when empty, `false` or `0`. Every other switch on this page is on when it has any value, so `IS_GENERAL=false`, `RUN_CRON=false` or `POSTQUEEN_GENERIC_OAUTH=false` all turn the setting **on**. Remove the variable to turn one off. With Docker Compose, `IS_GENERAL` and `RUN_CRON` also have a default of `true` in `docker-compose.yaml`, so delete their lines there.
 </Warning>
 
 `PRISMA_MIGRATE` has its own rule: see [Background work](#background-work).
@@ -58,7 +58,7 @@ A channel's OAuth access and refresh tokens, the ones a network hands back after
 |---|---|
 | `DISABLE_REGISTRATION` | `true` refuses new accounts once the first workspace exists. Existing accounts sign in as before. People invited without an account cannot create one, except through your own [single sign-on](/configuration/oauth) provider. |
 | `IS_GENERAL` | Set it (the Compose file does). It makes `/` open the calendar and shows the Google sign-in button with its companions. Unset, `/` opens analytics and only GitHub sign-in is offered. It does not switch billing: billing turns on only when both Stripe keys are set. |
-| `NOT_SECURED` | `true` drops the `Secure` flag from the login cookie so sign-in works over plain HTTP. For a local try only: on a reachable server it sends sessions in the clear. |
+| `NOT_SECURED` | `true` drops the `Secure` flag from the login cookie so sign-in works over plain HTTP. For a local try only: on a reachable server it sends sessions in the clear. Any other value, `false` included, keeps the cookies and sign-in checks secured. |
 | `DISALLOW_PLUS` | Refuses email addresses with a `+`, for signing in as well as signing up, so an existing `you+tag@example.com` account is locked out. Sign-in through Google, GitHub or single sign-on is not affected. |
 | `PASSWORDLESS_LOGIN` | `true` signs people in with a one-time code by email. Needs working [email](/configuration/emails). See [Abuse protection and rate limits](/configuration/rate-limits#passwordless-sign-in). |
 | `REQUIRE_EMAIL_ACTIVATION` | `true` makes a new email-and-password account click an emailed link before it can sign in, once mail can go out. See [Email](/configuration/emails). |
@@ -189,6 +189,15 @@ The channel connects through a Neynar managed signer, which the person approves 
 
 `NEYNAR_APP_FID`, `NEYNAR_APP_MNEMONIC` and `NEYNAR_SPONSOR_SIGNERS` are not listed in the Compose file's YAML; the `.env` file passes them through. Setup: [Farcaster setup](/installation/providers/farcaster).
 
+### Comment automations
+
+Replies to comments and private replies on Facebook and Instagram. Both variables are empty by default, and then nothing of the feature shows.
+
+| Variable | What it does |
+|---|---|
+| `AUTOMATIONS_VERIFY_TOKEN` | Turns comment automations on, and is the verify token of the Meta webhooks. Their callback is `NEXT_PUBLIC_BACKEND_URL` + `/public/automations/facebook` for Pages, and `/public/automations/instagram` for both Instagram logins, which share that one and need `FACEBOOK_APP_SECRET` and `INSTAGRAM_APP_SECRET`. Set it on the backend, the orchestrator and the web app. |
+| `AUTOMATIONS_WEBHOOKS_ONLY` | `true` answers only the webhooks, so you can set them up in Meta's dashboard before Meta approves the permissions. Comment automations stay hidden, cannot be created, and no connect asks for their permissions. Any value but empty, `false` or `0` counts as `true`. |
+
 ### Hide or move a network
 
 | Variable | What it does |
@@ -245,6 +254,7 @@ A private install needs none of this: without both Stripe keys there is no billi
 | `AGENCY_NOTIFICATION_EMAIL` | Receives agency directory submissions. |
 | `ONBOARDING_VIDEO_URL` | A video shown in the first-run experience. |
 | `NEXT_PUBLIC_APP_VERSION` | The version label. Fixed when the image is built. |
+| `REVIEW_ASK_URL` | Your own review page, as an `https` address, if you want your users asked for a review: a banner above the calendar 30 days after sign-up, then a block at the bottom of the digest email at most every 30 days and 3 times a year, until they click through or choose **Don't ask me again**. Unset, nobody is asked. Any other value keeps it off, and the start-up check reports it. |
 | `CANVA_APP_ORIGIN` | Only if you run your own Canva app against this instance: its origin from the Canva Developer Portal (**Security > Credentials**), such as `https://app-xxxxxxxxxxx.canva-apps.com`. The backend allows it as a browser origin. |
 | `DEV_BACKEND_PROXY` | Development only: the Next dev server proxies `/api` to this backend. Pair it with `NEXT_PUBLIC_BACKEND_URL=/api`. |
 
@@ -273,16 +283,25 @@ All optional.
 | Variable | What it does |
 |---|---|
 | `NEXT_PUBLIC_SENTRY_DSN` | Sends frontend and backend errors to Sentry. |
-| `SENTRY_ENVIRONMENT` | The environment the backend and orchestrator report under, such as `production`. The Docker image sets no `NODE_ENV`, so without it events are filed as development. |
+| `SENTRY_ENVIRONMENT` | The environment the backend, the orchestrator and the web app report under, such as `production`. Unset, each reports its `NODE_ENV`. The Docker image sets no `NODE_ENV` for the backend and orchestrator, so without it their events are filed as development. |
 | `SENTRY_SPOTLIGHT` | `1` sends errors to a local Spotlight viewer instead. The Compose file's `debug` profile runs one. |
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | Upload source maps when you build your own image. |
 | `NEXT_PUBLIC_GTM_ID` | Google Tag Manager. |
 | `NEXT_PUBLIC_FACEBOOK_PIXEL` | The Meta Pixel id. Set, the browser loads the pixel and reports ViewContent, CompleteRegistration and InitiateCheckout. |
-| `FACEBOOK_PIXEL_ACCESS_TOKEN` | The Conversions API token, used together with `NEXT_PUBLIC_FACEBOOK_PIXEL`; on its own it sends nothing. With both, the server sends StartTrial and Purchase from the Stripe webhooks: StartTrial once a trial has started and its card check passed, Purchase for a subscription's first paid invoice. The browser never reports those two. |
+| `FACEBOOK_PIXEL_ACCESS_TOKEN` | The Conversions API token, used together with `NEXT_PUBLIC_FACEBOOK_PIXEL`; on its own it sends nothing. With both, the server sends CompleteRegistration when an account is created from the sign-up page, with the event id the browser pixel gets, so Meta keeps one copy. It also sends StartTrial and Purchase from the Stripe webhooks: StartTrial once a trial has started and its card check passed, Purchase for a subscription's first paid invoice. The browser never reports those two. |
+| `NEXT_PUBLIC_X_PIXEL` | The X pixel id, from X Events Manager. Set, every app page loads the X pixel, with its automatic page reading off and the page's address and referrer left out, and an ad click (`?twclid=`) is kept in the `_twclid` cookie. |
+| `NEXT_PUBLIC_X_PIXEL_EVENTS` | Maps the app's events to the events you created in X Events Manager, for example `CompleteRegistration:<event id>,StartTrial:<event id>,Purchase:<event id>`. X has no fixed event names, so an event that is not mapped is not sent to X. |
+| `X_PIXEL_ACCESS_TOKEN` | The Conversions API access token (X Events Manager: **Install Pixel > Manual > Conversion API > Generate access token**). Needs `NEXT_PUBLIC_X_PIXEL`. With both, every event, the Stripe trial and first charge included, is also sent from the server with the same event id, so X keeps one copy. |
+| `NEXT_PUBLIC_LINKEDIN_PIXEL` | The LinkedIn Insight Tag's partner id. Set, every app page loads the tag. Unlike X's, it cannot be told not to read the page: it reports page views, with the page's address, and the text of clicked elements. Turn on enhanced conversion tracking in the tag's settings, so an ad click (`?li_fat_id=`) is kept in the `li_fat_id` cookie. |
+| `NEXT_PUBLIC_LINKEDIN_PIXEL_EVENTS` | The tag's conversion ids for the app's events, for example `CompleteRegistration:<conversion id>,InitiateCheckout:<conversion id>`. The browser sends only those two. |
+| `LINKEDIN_PIXEL_ACCESS_TOKEN` | The Conversions API access token Campaign Manager generates (**Signals manager > Sources > Direct API > Generate access token**). Needs `NEXT_PUBLIC_LINKEDIN_PIXEL`. |
+| `LINKEDIN_PIXEL_API_EVENTS` | The server's conversion rule ids, for example `CompleteRegistration:<conversion id>,StartTrial:<conversion id>,Purchase:<conversion id>`. LinkedIn counts the tag and the server in separate conversion rules, so create one of each for a conversion. An event that is not mapped is not sent to LinkedIn. |
 | `DATAFAST_API_KEY`, `DATAFAST_WEBSITE_ID` | Datafast analytics. |
 | `DUB_PUBLISHABLE_KEY` | Dub's click analytics in the browser, separate from short links. |
 | `NEXT_PUBLIC_TRACKING_TRIAL` | Fires a conversion event when a trial starts. Only relevant with billing. |
 | `SLACK_ALERT_WEBHOOK_URL` | A Slack incoming webhook. Once a day, PostQueen counts the TikTok accounts that posted through this install in the last 24 hours, and from half of TikTok's daily cap of 300 it posts a warning there. Runs only with `RUN_CRON`. Unset, nothing is sent. |
+
+Each ads tag stays off until its own id is set. None of them (Meta, X, LinkedIn, Google Tag Manager) loads on a page whose address carries a secret: reset, activation and connect links, OAuth callbacks and consent, unsubscribe, data deletion, post previews, and any page with `?code=`, `?state=`, `?token=` and the like. A tag's script comes from the app when its id was set where the frontend was built, and from the platform's own address otherwise, as with the official image.
 
 ## Listed in example files, but not read
 

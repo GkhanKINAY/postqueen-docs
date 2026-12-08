@@ -170,7 +170,7 @@ def scan_banned(rel: str, text: str, pending: bool) -> None:
         code = fence.group(3)
         if re.search(r"/public/v1|\{\{apiBase\}\}", code) and re.search(r"Bearer", code):
             line = body.count("\n", 0, fence.start()) + 1
-            report(pending, f"{rel}:{line}: Bearer in a /public/v1 example (the API takes the raw key)")
+            report(pending, f"{rel}:{line}: Bearer in a /public/v1 example (examples send the raw key)")
 
 
 def check_variable_use(rel: str, text: str, names: set[str], pending: bool) -> None:

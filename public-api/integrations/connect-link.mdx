@@ -1,6 +1,6 @@
 ---
 title: "Create a connect link"
-description: "A PostQueen page that connects one new channel to your workspace, for someone to open in a browser."
+description: "A PostQueen page that connects a new channel to your workspace, for someone to open in a browser."
 openapi: "POST /integrations/connect"
 ---
 
@@ -12,9 +12,21 @@ openapi: "POST /integrations/connect"
 
 ## How long a link works
 
-- One hour, and one channel. Once a channel is connected through it, create a new link for the next one.
+- One hour, and one sign-in. Once a channel is connected through it, create a new link for the next one.
 - A sign-in that was cancelled on the network can be tried again with the same link.
-- It cannot reconnect a channel you already have. Use [Get a connect URL](/public-api/integrations/connect) with `refresh` for that.
+- It cannot be aimed at a channel you already have, to reconnect that one. Use [Get a connect URL](/public-api/integrations/connect) with `refresh` for that. A page that is already a channel can still be picked after the sign-in, and it is reconnected: see below.
+
+## One page or several
+
+Facebook Page (`facebook`), Instagram through Facebook Business (`instagram`), LinkedIn Page (`linkedin-page`), Google Business Profile (`gmb`), YouTube (`youtube`) and Tumblr (`tumblr`) list the person's pages, accounts or locations after the sign-in. By default they pick one: the page says "Select the Facebook page or account to connect." and offers one choice at a time.
+
+Send `allowMultiple: true` to let them pick several with that one sign-in, up to the channels left on your plan:
+
+```json
+{ "integration": "facebook", "allowMultiple": true }
+```
+
+Pages that are channels of your workspace already are marked **Already connected**. Picking one reconnects it and takes no channel from the plan. Other networks ignore `allowMultiple`.
 
 ## Which networks it is for
 
@@ -29,5 +41,5 @@ The new channel appears in [List channels](/public-api/integrations/list).
 </Check>
 
 <Note>
-The plan's channel limit is checked when you create the link and again when the person continues. During the free trial, a network that unlocks when the trial ends answers `406`.
+The plan's channel limit is checked when you create the link, when the person continues, and again when the channels are saved. During the free trial, a network that unlocks when the trial ends answers `406`.
 </Note>

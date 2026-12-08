@@ -1,12 +1,12 @@
 ---
 title: "Get post analytics"
-description: "Live metrics for one published post, read from the network."
+description: "Metrics for one published post, read from the network."
 openapi: "GET /analytics/post/{postId}"
 ---
 
-Pass the PostQueen post id and `date`, the number of days to look back. The numbers are read live from the network, so they are what that network reports for one post: likes, comments, views, shares and the like.
+Pass the PostQueen post id and `date`, the number of days to look back. The numbers are read from the network, so they are what that network reports for one post: likes, comments, views, shares and the like. An answer with numbers is kept for an hour per post and `date`.
 
-Eight networks have post metrics: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube and Pinterest. None of the networks Available on PostQueen today reports them. The answer is `[]` when:
+These networks have post metrics: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube, Pinterest, Bluesky, Mastodon, Lemmy, Hashnode, DEV, VK, Tumblr, Listmonk and Farcaster. Each metric carries `total`, its value for the post, read the way [channel analytics](/public-api/analytics/platform#reading-the-numbers) are. Facebook and Instagram split some metrics by reaction, click or action type in `breakdowns`. The answer is `[]` when:
 
 - the post has not been published yet,
 - its network has no post metrics, or
