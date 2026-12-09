@@ -163,7 +163,7 @@ A post has up to 280 characters unless the account has X Premium. For a long-for
 
 ### Instagram
 
-Needs `post_type`: `post`, `reel` or `story`, and at least one uploaded image or video.
+Needs `post_type`, `post` or `story`, and at least one uploaded image or video. A `post` with one video goes out as a Reel. `reel` is still accepted and publishes the same way as `post`.
 
 ```bash
 IMG=$(postqueen upload spring-menu.jpg | tail -n +2 | jq -r '.path')
@@ -176,11 +176,11 @@ postqueen posts:create \
   -i "instagram-id"
 ```
 
-`collaborators` (up to three) and `made_with_ai` (not on a story) are optional. On an Instagram channel connected through Facebook, `audio` adds a track found with the `audioSearch` helper.
+`collaborators` (up to three) and `made_with_ai` (stories too) are optional. On an Instagram channel connected through Facebook, `audio` adds a track found with the `audioSearch` helper.
 
 ### Facebook
 
-No required settings. `post_type` (`post` or `story`), `url` and `made_with_ai` (text, link and photo posts) are optional.
+No required settings. `post_type` (`post` or `story`), `url` (a link card, sent with text and photo posts) and `made_with_ai` (text, link and photo posts) are optional.
 
 ```bash
 postqueen posts:create \

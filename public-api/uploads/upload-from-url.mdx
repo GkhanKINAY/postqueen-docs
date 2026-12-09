@@ -23,7 +23,7 @@ The answer has the same shape as [Upload a file](/public-api/uploads/upload-file
 
 ## How the file is fetched
 
-PostQueen streams the file to storage, up to 1 GB and for at most 5 minutes. A server that declares a larger file is refused before the download starts. Once the file is in, PostQueen reads its type from the bytes, so a `.png` URL that serves an HTML page fails with `Unsupported file type.` A video comes back `processing`, as an upload does: poll [Get media status](/public-api/uploads/media-status) before you post it.
+PostQueen streams the file to storage, up to 1 GB and for at most 5 minutes. A server that declares a larger file is refused before the download starts. Once the file is in, PostQueen reads its type from the bytes and keeps an image up to 10 MB and a video up to 1 GB, so a `.png` URL that serves an HTML page fails with `Unsupported file type.` A video comes back `processing`, as an upload does: poll [Get media status](/public-api/uploads/media-status) before you post it.
 
 ## If it fails
 
@@ -32,6 +32,7 @@ PostQueen streams the file to storage, up to 1 GB and for at most 5 minutes. A s
 | `400` with a `message` list | The URL is not https, has another extension, or points at an address PostQueen will not fetch |
 | `400 Failed to fetch URL` | The server did not answer with the file in time, or answered with an error. Check that the link opens without signing in |
 | `400 File is too large.` | Over 1 GB |
+| `400 This image is too large. Images can be up to 10 MB.` | An image over 10 MB. Use a smaller image |
 | `400 Unsupported file type.` | The bytes are not an image or video PostQueen accepts |
 | `429` | Over 300 uploads from URLs this hour. See [Limits and errors](/public-api/limits-and-errors) |
 

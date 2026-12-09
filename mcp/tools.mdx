@@ -13,6 +13,7 @@ keywords:
   - postAttachmentsTool
   - deletePostTool
   - analyticsPostsTool
+  - postAnalyticsTool
   - integrationAnalyticsTool
   - uploadWidgetTool
   - mediaListTool
@@ -56,13 +57,19 @@ How to connect: [MCP server](/mcp/introduction).
 
 ### `integrationList`
 
-Lists the channels the agent can post to. Channels that are turned off, need to be reconnected or were not finished connecting are left out.
+Lists your channels, with what keeps one from publishing. A channel that is switched off, needs to be reconnected or was never finished connecting is listed too: a post to it is saved but fails at its time, so the agent asks you to fix the channel in PostQueen first.
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
 | `group` | string | No | A customer ID from `groupList`, to list only that customer's channels |
 
-**Returns** `output`, a list of channels: `id`, `name` (the name you gave the channel in PostQueen, or the account's name on the network), `platform` (the network, such as `bluesky` or `x`), `picture`, `display` (the account handle), `type` and `customer` (`id` and `name`, when the channel belongs to one).
+**Returns** `output`, a list of channels: `id`, `name` (the name you gave the channel in PostQueen, or the account's name on the network), `platform` (the network, such as `bluesky` or `x`), `picture`, `display` (the account handle), `type`, `customer` (`id` and `name`, when the channel belongs to one), and three flags that are `true` when the channel publishes nothing until it is fixed in **Channels**:
+
+| Flag | What it means |
+|---|---|
+| `disabled` | The channel is switched off. It publishes again once it is enabled |
+| `refreshNeeded` | The channel has to be reconnected |
+| `inBetweenSteps` | The channel's connection was never finished: no page or account was picked |
 
 ### `groupList`
 
@@ -78,12 +85,12 @@ Gives you a link to connect a new channel. The link opens a PostQueen page that 
 |---|---|---|---|
 | `platform` | string | Yes | The network's identifier, such as `youtube`, `linkedin-page` or `instagram-standalone` |
 | `redirectUrl` | string | No | An `http` or `https` address the confirmation offers as a button once the channel is connected, with `added`, `focus` and `msg` added to its query string. The agent passes one only when you, or the app you are in, gave an address to return to |
-| `allowMultiple` | boolean | No | Lets you pick several pages, accounts or locations with one sign-in, up to the channels left on your plan, on the networks that list them after the sign-in. Without it you pick one. Other networks ignore it |
+| `allowMultiple` | boolean | No | Lets you pick several pages, accounts or locations with one sign-in, up to the channels left on your plan, on Facebook, Instagram, LinkedIn Page and Google Business Profile. Without it you pick one. Other networks ignore it |
 
-**Returns** `output.url`, or `output.errors` with the reason, such as `This platform cannot be connected with a link, add it from the PostQueen app instead` or, during the free trial, `X unlocks when your free trial ends. End the trial to connect it now.`
+**Returns** `output.url`, or `output.errors` with the reason, such as `This platform cannot be connected with a link, add it from the PostQueen app instead`.
 
 - The link works for one hour and for one sign-in. A sign-in that was cancelled can be tried again with the same link.
-- Facebook, Instagram, LinkedIn Page, Google Business Profile, YouTube and Tumblr list your pages, accounts or locations after the sign-in. Ask for several and the agent sets `allowMultiple`; afterwards `integrationList` shows which were added. See [One page or several](/public-api/integrations/connect-link#one-page-or-several).
+- Facebook, Instagram, LinkedIn Page, Google Business Profile, YouTube and Tumblr list your pages, accounts or locations after the sign-in. On the first four, ask for several and the agent sets `allowMultiple`; afterwards `integrationList` shows which were added. YouTube and Tumblr add one channel or blog per sign-in. See [One page or several](/public-api/integrations/connect-link#one-page-or-several).
 - It cannot be aimed at a channel you already have, to reconnect that one: reconnect it in the app. A page that is already a channel can still be picked after the sign-in, and it is reconnected.
 - It is for the networks that sign in on their own consent page, listed under [Create a connect link](/public-api/integrations/connect-link#which-networks-it-is-for). The others connect with a handle, key, password, server address, bot code, wallet or the browser extension, from **Add Channel** in the app.
 - The plan's channel limit is checked when the person continues from the page, and again when the channels are saved. When the plan has no channel left, the page says so and nothing is connected.
@@ -136,12 +143,12 @@ Creates posts: a draft, a post scheduled for a time, or a post that goes out now
 | `postsAndComments` | list | Yes | The post, then its comments or thread items. Each has `content` (HTML: `p`, `h1` to `h3`, `strong`, `u`, `ul`, `li`, and `img` where the network's rules say pictures go inside the content), `attachments` (a list of media, each a `path` or an object, see below) and an optional `delay`, the minutes to wait after the item before it |
 | `settings` | list | Yes | The network's settings as `key` and `value` pairs, from `integrationSchema`. An empty list when it needs none |
 
-**Returns** `output`, a list of `postId` and `integration` for each post it created. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A channel that needs a reconnect returns `errors` with the channel's name and "This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels." A channel that is turned off returns its name and "This channel is disabled. Enable it from Channels before you schedule posts to it." A channel that was never finished connecting returns the channel's name and "The connection of this channel was not finished. Please finish connecting it from Channels and select the page or account to post to, then try again."
+**Returns** `output`, a list of `postId` and `integration` for each post it created. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A post to a channel that is switched off, needs a reconnect or was never finished connecting is saved. At its time it fails, and PostQueen sends the notice that says how to fix the channel. `integrationList` flags such channels.
 
 - Settings and length are checked for scheduled posts and posts that go out now. Over MCP, a draft is saved even when a required setting is missing, so add it before the draft is scheduled. The CLI and the API check a draft's settings too.
 - The `content` of each item is at most 1,000,000 characters.
 - A workspace can schedule 300 posts an hour this way, each channel and time one post, drafts included. A call bigger than what is left creates nothing and says how many are left: see [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp).
-- On X, YouTube, TikTok, Facebook, Instagram and Threads, a post with media PostQueen's AI made (`aiGenerated` in `mediaListTool`) gets the network's Made with AI label when `settings` leaves it out. Set it to `false` to keep the post unlabeled. An Instagram story, a Facebook video post and a Facebook photo story never carry the label.
+- On X, YouTube, TikTok, Facebook, Instagram and Threads, a post with media PostQueen's AI made (`aiGenerated` in `mediaListTool`) gets the network's Made with AI label when `settings` leaves it out. Set it to `false` to keep the post unlabeled. A Facebook video post and a Facebook photo story never carry the label. An Instagram story carries it.
 - X forbids the same text on more than one account. When the scheduled or immediate posts of one call give two X channels the same text, nothing is created, and `errors` names the second channel: "X does not allow the same text on more than one account. Give each X account its own text. Nothing was created. Write a different text for each of these channels and try integrationSchedulePostTool again." Drafts are not compared.
 - Attachments must be media paths that end in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.mp4`. Bring a file in with an upload tool first.
 - An attachment is either the `path` as a string, or `{ path, alt, thumbnail, thumbnailTimestamp }` with only `path` required. `alt` is the alt text, up to 1000 characters. `thumbnail` is the `path` of an uploaded `.jpg`, `.jpeg` or `.png`, used as a video's cover. `thumbnailTimestamp` is the frame to use as the cover, in milliseconds. Networks that take no alt text or cover leave them out.
@@ -219,7 +226,9 @@ Deletes a post: scheduled, draft, published or failed. The tool's description te
 
 ## Analytics
 
-Three of the analytics tools read your published posts, and `integrationAnalyticsTool` reads a channel as a whole. The post tools work on the networks that report numbers: X, Facebook Page, Instagram, LinkedIn Page, YouTube, Threads, Pinterest, TikTok and Google Business Profile. [Analytics](/using/analytics#the-nine-networks-that-report-numbers) lists what each one reports.
+Three of the analytics tools read the totals PostQueen keeps for your published posts, `postAnalyticsTool` reads one post's numbers day by day, and `integrationAnalyticsTool` reads a channel as a whole. The three totals tools work on the networks that report numbers: X, Facebook Page, Instagram, LinkedIn Page, YouTube, Threads, Pinterest, TikTok and Google Business Profile. [Analytics](/using/analytics#the-nine-networks-that-report-numbers) lists what each one reports.
+
+For those three:
 
 - The window (7, 30 or 90 days) picks which posts count, by publish date. The numbers are each post's totals so far, not only what happened inside the window.
 - `null` means the network does not report that number. Facebook gives no comment counts, Pinterest gives impressions only, and Google Business Profile gives no numbers per post.
@@ -264,9 +273,24 @@ The numbers for one published post.
 
 **Returns** `output.post` with the same fields as a post in `analyticsPostsTool`, or `output.error`: `not_found`, `not_published`, `unsupported`, or `missing_release` when PostQueen does not know the post's ID on the network yet. Connect the post to its published copy in the app, or with [`postqueen posts:connect`](/cli/analytics#fix-a-missing-release-id).
 
+### `postAnalyticsTool`
+
+One published post's numbers, one value a day, such as views, likes and comments: the same as [Get post analytics](/public-api/analytics/post) in the API. For the post's current totals, use `analyticsPostTool`.
+
+| Input | Type | Required | What it is |
+|---|---|---|---|
+| `id` | string | Yes | The post's `id` from `postsListTool` or `analyticsPostsTool`. A post made for several channels has an ID on each channel |
+| `days` | number | No | How many days to look back, 1 to 90: 7, 30 or 90. Another number loads the shortest of those that covers it. Default `7` |
+
+**Returns** `output.analytics`, one entry per metric, each with a `label`, `data` (a list of `total` and `date`) and usually `total`, the value for the whole window, in the same shape as `integrationAnalyticsTool`. The metrics depend on the network. When the post is published but PostQueen does not know its ID on the network, it returns `output.errors`: "The post is published but it is not linked to its post on the platform. The user can link it with Connect Post in the post Statistics in the PostQueen app."
+
+- The numbers are read from the network and kept for up to an hour, so asking again within the hour returns the same numbers. It also works on networks outside the nine above whose posts PostQueen can read numbers for, such as Bluesky and Mastodon.
+- The tool never reads X itself, since X charges for every read. It returns what the last **Refresh** under [Analytics](/using/analytics#good-to-know) stored, and an empty list until someone chooses it.
+- An empty list can also mean the post was not found, is not published yet, its network has no post numbers, the network returned none for the window, or the channel has to be reconnected.
+
 ### `integrationAnalyticsTool`
 
-A channel's own numbers, one value a day, such as followers, impressions and engagement: the numbers the channel shows under **Analytics** in the app, and the same as [Get channel analytics](/public-api/analytics/platform) in the API. For the numbers of your posts, use the three tools above.
+A channel's own numbers, one value a day, such as followers, impressions and engagement: the numbers the channel shows under **Analytics** in the app, and the same as [Get channel analytics](/public-api/analytics/platform) in the API. For the numbers of your posts, use the tools above.
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
@@ -397,7 +421,7 @@ Lists the video generators your agent can use. The agent calls it before it star
 | `identifier` | What `generateVideoTool` takes: `seedance` or `image-text-slides` |
 | `title` | The name the app shows: `Seedance 2.0 (Audio + Video)` or `Image Text Slides` |
 | `description` | What the generator makes |
-| `trial` | `false` when the generator waits for the paid plan during the free trial. Seedance is `false` |
+| `trial` | Whether the generator can be used during the free trial. Every generator is `true` |
 | `output` | The shapes it makes: `vertical\|horizontal` |
 | `tools` | Helpers `videoFunctionTool` runs for a value the inputs need, each with a `functionName` and what it returns |
 | `customParams` | The generator's inputs, as a JSON schema |
@@ -447,7 +471,6 @@ A balance that is too low answers `Not enough credits: ...` as above. Every othe
 | Reason | What it means |
 |---|---|
 | `customParams are not valid: ...` | An input is missing or has the wrong shape. The reason lists each problem, such as `images must be an array` when a Seedance video has no `images`. Send `images` as an empty list for a video from the prompt alone |
-| `This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click "End free trial": ...` | Seedance during the free trial. Use `image-text-slides`, or end the trial on **Billing** |
 | `Video generation is not available` | PostQueen could not start the job. Try again later |
 
 ### `videoStatusTool`

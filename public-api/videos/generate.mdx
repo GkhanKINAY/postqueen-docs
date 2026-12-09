@@ -67,8 +67,8 @@ To hold no request open at all, start the video with [Start a video](/public-api
 
 - Each video is paid from your workspace's credits. A `seedance` video is priced per second by `model` and `resolution`, from 2 credits a second (`mini`, 480p) to 20 (`standard`, 1080p); the default, 5 seconds of `mini` at 720p, costs 20. An `image-text-slides` video costs 20. Every price is on [Credits](/cloud/credits#ai-videos).
 - Subscriptions started before 23 October 2026 keep the credits and prices they started with until 14 January 2027, and until then their `seedance` default is 8 seconds of `fast` at 720p. From 15 January 2027 every subscription is on the current credits, prices and default, and credits already added stay.
-- A video that fails gives its credits back. A request refused with `400`, `402` or `406` uses none.
-- During the free trial, `seedance` answers `406`. `image-text-slides` works. See [Free trial](/cloud/trial).
+- A video that fails gives its credits back. A request refused with `400` or `402` uses none.
+- Both generators work during the free trial, paid from the trial's credits. See [Free trial](/cloud/trial).
 
 This endpoint has no hourly limit. Your credits balance is the limit.
 
@@ -79,7 +79,6 @@ This endpoint has no hourly limit. Your credits balance is the limit.
 | `400` with a `message` list | A field is missing or wrong. `type must be any of: ...` lists the generators you can use |
 | `400` `Seedance <model> does not offer <resolution>` | Only `standard` offers `1080p`, and `mini` offers `480p` and `720p` |
 | `402` `Not enough credits: this costs N and the balance is N.` | The balance does not cover the video. `required` and `balance` in the body give both numbers. Buy credits on **Billing**, or ask for a cheaper video |
-| `406` `This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click "End free trial": ...` | Seedance during the free trial. Use `image-text-slides`, or end the trial on **Billing** |
 | `409`, `422` or `400` naming the `Idempotency-Key` | See [Retry safely with an Idempotency-Key](/public-api/videos/start#retry-safely-with-an-idempotency-key) |
 | `422` `Your request was rejected by the AI safety system.` | The provider refused the prompt. The message names the flagged categories when the provider gives them. Change the prompt |
 | `500` `AI generation failed, please try again later.` | The generation failed or timed out. The credits were given back. Try again |

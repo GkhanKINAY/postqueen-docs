@@ -24,14 +24,14 @@ Read the live schema for your channel with [Get a channel's settings](/public-ap
 | `graduation_strategy` | string | No | How a Trial Reel reaches your followers: `MANUAL` or `SS_PERFORMANCE` (automatically, based on performance). Left out, a Trial Reel uses `MANUAL`. |
 | `collaborators` | array of objects | No | Up to 3 accounts to invite as collaborators, each `{ "label": "username" }`. A leading `@` is removed. Private accounts can't be invited. Not sent on stories. |
 | `audio` | object | No | Music or original sound for a single-video Reel. Facebook Business tile only: an `instagram-standalone` channel ignores it. See below. |
-| `made_with_ai` | boolean | No | `true` gives a post, carousel or Reel Instagram's AI info label, on both tiles. Ignored on a story, which Instagram has no AI label for. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
+| `made_with_ai` | boolean | No | `true` gives a post, carousel, Reel or story Instagram's AI info label, on both tiles. On a story, each story of the post carries it. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
 
 ### `post_type`
 
 | Value | What is published |
 |---|---|
 | `post` | A feed post. One image is a photo post, 2 to 20 items are a carousel, and a single video goes out as a Reel. |
-| `reel` | A Reel. The post must carry exactly one MP4. |
+| `reel` | A Reel. The post must carry exactly one MP4, and it publishes the same way as a `post` with one video. Create Post now offers **Post / Reel** and **Story**, and saves `post`. |
 | `story` | Stories. Each attached photo or video goes out as its own story, in order. There is no caption and no item limit. |
 
 ### `audio`

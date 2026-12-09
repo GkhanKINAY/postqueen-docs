@@ -6,10 +6,17 @@ openapi: "PUT /posts/{id}/status"
 
 Moving a draft to `schedule` runs the checks [Create a post](/public-api/posts/create) runs for a scheduled post, including the length and media rules a draft skipped. A draft that fails them answers 400 with the channel name and the reason, for example `Acme community: channel should not be null or undefined`, and stays a draft.
 
-A channel that cannot publish refuses `schedule` the same way, for example `Acme community: This channel is disabled. Enable it from Channels before you schedule posts to it.` The three messages are on [Create a post](/public-api/posts/create#a-channel-that-cannot-publish).
+A post on a channel that is turned off, needs reconnecting or never finished connecting is queued anyway. At its time it fails, and PostQueen sends the notice that says how to fix the channel: see [A channel that cannot publish](/public-api/posts/create#a-channel-that-cannot-publish).
 
 <Warning>
 `schedule` keeps the post's stored date. If that date has already passed, the post publishes at once. Check the date in [List posts](/public-api/posts/list) first, and change it in the app when it is in the past.
 </Warning>
 
-A post that is already published, or failed, cannot change status. To publish a draft at a new time, change its date in the app, or send it again with [Create a post](/public-api/posts/create) and its `value[].id`.
+A published post cannot change status: `Cannot change status of a published post`. A failed post can:
+
+- `draft` moves it to drafts. It keeps its link and its error.
+- `schedule` queues it again, after the same checks a draft gets.
+
+Both are refused while PostQueen is still trying to send the post: `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.` `schedule` is also refused for a failed post, or a draft made from one, that may already be live, because PostQueen could not confirm it went out or the post kept its link: `This post may be live on <network> already. Please check your <channel> account first, to avoid duplicates. If it is not there, duplicate the post and schedule the copy.`
+
+To publish a draft at a new time, change its date in the app, or send it again with [Create a post](/public-api/posts/create) and its `value[].id`.

@@ -20,7 +20,7 @@ The posting limit counts requests, not posts. One request can carry many channel
 
 What counts:
 
-- **Every request that passes validation.** A request refused with `400` or `422` during validation gets its slot back: a body that is not valid, a missing setting, a post that is too long, a post with no text or media, or a channel that is not yours. Anything refused once PostQueen starts creating the posts counts, for example publishing an already published post again without `republish`, or "Media not found" for media that is not in your workspace. A `401` does not count either.
+- **Every request, refused or not.** A request refused with `400` or `422` counts as well: a body that is not valid, a missing setting, a post that is too long, a post with no text or media, a channel that is not yours, publishing an already published post again without `republish`, or "Media not found" for media that is not in your workspace. A `401` does not count.
 - **Only `POST /posts`** among the post routes. Listing and deleting posts, and changing a post's status or settings, have no limit.
 - **An hour from the first request.** The count starts with the first request and starts again an hour later. The request that goes over the limit starts a block of one hour: until it ends, every request to that endpoint answers `429`.
 
@@ -65,7 +65,6 @@ Wait the number of seconds in `Retry-After` before you send the next request. Re
 | `401` | The key or token is missing or not valid, or the workspace has no subscription. See [401 messages](#401-messages). |
 | `402` | The workspace is at its plan's channel limit, when you connect a channel, or its credits do not cover the work: a video you generate, or a post to X when you schedule it or post it now. See [Error bodies](#error-bodies). |
 | `404` | The post, media or channel is not in your workspace or was deleted, or the video generator does not exist. Check the id. |
-| `406` | The feature is locked during the free trial, such as a Seedance video. See [Free trial](/cloud/trial). |
 | `409` | Another video request with the same `Idempotency-Key` is starting at this moment. Send it again in a few seconds. |
 | `413` | The JSON body of `POST /posts` is over about 100 kB. Upload files first and send their `id` and `path`, not file data. |
 | `422` | The AI provider's safety system refused a video prompt, and the message says why: change the prompt. Or an `Idempotency-Key` was already used with a different request. |

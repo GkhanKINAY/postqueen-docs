@@ -46,6 +46,7 @@ Most reasons are the network's own words. These come from PostQueen:
 | “No Post” | The post was gone when its time came, usually because it was deleted. Create it again if you still want it. |
 | “The media file for this post was not found, so it was not published. Attach the media again, then schedule the post.” | The file is no longer where the post points to it. Attach it again, then send the post again. |
 | “We could not read the media for this post in time, so it was not published. Try again in a few minutes.” | The storage that holds the media did not answer, even after PostQueen waited and asked again. Send the post again in a few minutes. |
+| “The network's sign-in service did not answer, so the post was not published. Schedule it again in a few minutes.” | X did not answer when PostQueen renewed the channel's sign-in, so nothing was posted and the post's credits go back. The channel needs no reconnect. Send the post again in a few minutes. |
 | “Your post was sent to *network*, but we couldn't confirm it was published. Please check your *channel* account before posting again to avoid duplicates.” | The post may have reached the network: [Sent, but not confirmed](#sent-but-not-confirmed). |
 | “Facebook had a problem on its side while publishing, and the post may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the Page before posting again.” | [It may be live](#it-may-be-live). The same kind of message names X, LinkedIn or Pinterest, and what to check there. |
 | “The network had a problem on its side while the post was being sent, and it may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the channel before posting again.” | [It may be live](#it-may-be-live). |
@@ -139,15 +140,17 @@ When a network stops accepting the channel's sign-in and PostQueen cannot renew 
 A post keeps its date. If that date has passed, it is published right away. Move it to a later time if you want another moment. If the post was [sent but not confirmed](#sent-but-not-confirmed), check the network first.
 </Warning>
 
+While a post is still [being tried again](#being-tried-again), PostQueen refuses to move it, schedule it again or drag it to drafts, with "This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it." When the post may already be live, because it was [sent but not confirmed](#sent-but-not-confirmed) or went out and kept its link, a drag to a new time and a status change through the API or the CLI are refused with "This post may be live on *network* already. Please check your *channel* account first, to avoid duplicates. If it is not there, duplicate the post and schedule the copy." So is scheduling a draft made from such a post. In the composer, the post's banner asks you to check the network first. On the calendar, a refused move reads "Could not move this post, please try again". Once a post is queued again, its old reason is cleared.
+
 <Tabs>
   <Tab title="Drag it on the calendar">
-    Drag the failed post onto a slot in the future. PostQueen does not ask you to confirm: it shows "Scheduled for" with the new time and publishes the post then.
+    Drag the failed post onto a slot in the future. PostQueen does not ask you to confirm: it shows "Scheduled for" with the new time and publishes the post then. To keep it for later instead, drag it onto the **Posts** panel beside the grid, and it becomes a draft. See [Move a post](/using/move-a-post#move-a-failed-post).
   </Tab>
   <Tab title="Edit and update it">
     Click the post to open it, fix what the network refused, and choose **Update**. It is scheduled again at its date. To publish it now instead, open the arrow next to **Update** and choose **Post now**.
   </Tab>
   <Tab title="The API, the CLI or an agent">
-    Changing the status of a failed post is refused with "Cannot change status of a published or errored post". Create the post again with `POST /posts`, `postqueen posts:create` or your agent, or send it again from the calendar.
+    `PUT /posts/{id}/status` with `schedule`, or `postqueen posts:status <post-id> --status schedule`, queues the failed post again at its date, after the same checks a draft gets when it is scheduled. With `draft`, it becomes a draft and keeps the reason it failed. You can also create the post again with `POST /posts`, `postqueen posts:create` or your agent.
 
     To check for failed posts from a script, list your posts with `GET /posts` or `postqueen posts:list`: a failed one has the state `ERROR`.
   </Tab>

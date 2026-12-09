@@ -22,7 +22,7 @@ PostQueen posts updates, events and offers with a photo to the Business Profile 
     One JPG or PNG photo of 10 KB to 5 MB, at least 250 px on each side, or none. No video.
   </Card>
   <Card title="Post types" icon="layers">
-    Update, event and offer. Events and offers carry a title and start and end dates.
+    Update, event and offer. Events and offers carry a title and dates. An event without dates is dated on the day it is published.
   </Card>
   <Card title="Analytics" icon="chart-line">
     For the location, over 7, 30 or 90 days: website clicks, phone calls, direction requests, and map views on desktop and on mobile. No numbers for each post, and no follower count.
@@ -56,14 +56,14 @@ Each Google Business Profile post in the composer has these settings:
 
 - **Post Type**: **Standard Update**, **Event** or **Offer**. It starts on **Standard Update**.
 - **Call to Action**: **None**, **Book**, **Order Online**, **Shop**, **Learn More**, **Sign Up** or **Call**. Every button except **Call** needs a **Call to Action URL**, and is left off the post without one. **Call** dials the phone number verified on the profile. Offers have no button choice: Google shows its own.
-- For an event, under **Event Details**: **Event Title**, **Start Date** and **End Date**, all required, then **Start Time (optional)** and **End Time (optional)**.
+- For an event, under **Event Details**: **Event Title**, which is required, then **Start Date**, **End Date**, **Start Time (optional)** and **End Time (optional)**. Without dates, the event is dated on the day the post is published. With only a start date, it ends on that date.
 - For an offer, under **Offer Details**: **Title**, **Start Date** and **End Date**, all required, then **Coupon Code (optional)**, **Redeem Online URL (optional)** and **Terms & Conditions (optional)**.
 
 The field names and values for the API are on [Google Business Profile posting settings](/public-api/providers/gmb).
 
 ## Good to know
 
-- Before a post is scheduled, PostQueen checks that it has at most one photo and no video, and that an event or an offer has its title and both dates.
+- Before a post is scheduled, PostQueen checks that it has at most one photo and no video, that an event or an offer has its title, and that an offer has both dates. It also checks the dates of an event or an offer: an end date needs a start date, the end cannot come before the start or have passed already, and on a one-day event the end time cannot come before the start time.
 - Events without start and end times, and every offer, are sent without times, and Google may refuse them.
 - Before a post is scheduled, PostQueen also checks the photo against Google's rules: JPG or PNG, from 10 KB to 5 MB, and at least 250 px on each side. The messages are "Google Business Profile takes JPG or PNG photos. Use a JPG or PNG.", "Google Business Profile photos must be at least 10 KB. Use a larger photo.", "Google Business Profile photos can be up to 5 MB. Use a smaller photo." and "Google Business Profile photos must be at least 250 px on each side. Use a larger photo." A photo PostQueen cannot read is left to Google.
 - Every post is sent to Google in the language the location was set up in. When PostQueen cannot read it, the post is marked as English.

@@ -69,6 +69,8 @@ The answer has the same shape: a list of metrics such as likes, comments and imp
 - `[]`: the post has not been published yet, or its network gives no numbers per post.
 - `{"missing": true}`: the post was published, but PostQueen does not know its ID on the network. Fix it below.
 
+X is never asked here either. An X post's numbers are what the last **Refresh** in [Analytics](/using/analytics#good-to-know) stored, and `[]` until a refresh has read the post. A refresh reads the newest 100 posts of the last 7 days.
+
 ## Fix a missing release ID
 
 When a network does not return the post's ID after publishing, PostQueen marks it as missing and cannot read its numbers. This happens with TikTok, which is also the only network that can list its recent posts for you to pick from.

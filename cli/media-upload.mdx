@@ -55,7 +55,7 @@ postqueen posts:create \
 |---|---|
 | Images | JPEG, PNG, GIF, WebP, AVIF, BMP, TIFF |
 | Video | MP4, MOV (converted to MP4) |
-| Size | Up to 1 GB per file |
+| Size | Images up to 10 MB, videos up to 1 GB |
 | Attach to a post | Only `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` and `.mp4` paths |
 
 PostQueen reads the file's contents to tell its type, so renaming a file does not change what it is. AVIF, BMP and TIFF upload fine but a post refuses them with `File must have a valid extension: .png, .jpg, .jpeg, .gif, .webp, or .mp4`: convert them to JPEG or PNG before you upload. Each network also has its own, much smaller limits on what it publishes; `postqueen integrations:settings <channel-id>` lists them under `rules`.
@@ -104,6 +104,7 @@ A workspace can upload 300 files an hour, counted apart from its 30 `posts:creat
 |---|---|
 | `Failed to upload file: ENOENT: no such file or directory` | The path is wrong, so nothing was sent. `upload` takes a file on your disk, not a link |
 | `Upload failed (400): ... Unsupported file type.` | The file is not one of the types above. Convert it; renaming it does not help |
+| `Upload failed (400): ... This image is too large. Images can be up to 10 MB.` | Make the image smaller before you upload it |
 | `Upload failed (413): ... File too large` | The file is over 1 GB. Export a smaller version |
 | `File must have a valid extension: .png, .jpg, .jpeg, .gif, .webp, or .mp4` (on `posts:create`) | The file uploaded, but posts do not take its type. Convert it and upload again |
 | A video post fails, or its file is gone | The video was still processing when you posted its first `path`. Wait for `ready` and use the new `path` |

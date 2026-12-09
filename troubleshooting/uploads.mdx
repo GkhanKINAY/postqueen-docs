@@ -22,7 +22,8 @@ An upload goes through three stages, and each has its own problems: the file rea
 |---|---|
 | Images | JPG, PNG, GIF and WebP. [Upload a file](/public-api/uploads/upload-file) through the API also takes AVIF, BMP and TIFF |
 | Video | MP4, and MOV, which PostQueen converts to MP4 |
-| One file | Up to 1 GB |
+| One image | Up to 10 MB. In the app, a JPG, PNG or WebP image can be up to 30 MB, because the app compresses it before uploading. A GIF stays at 10 MB |
+| One video | Up to 1 GB |
 | Files added at once | Up to 1 GB together |
 | Uploads through the API, the CLI or MCP | 300 an hour per workspace |
 
@@ -32,7 +33,8 @@ Each network takes less than that. Its page in [All channels](/channels/overview
 
 | Message | What to do |
 |---|---|
-| "File is too large. Maximum size allowed is 1GB." | Compress the video, or upload a shorter one. |
+| "This image is too large. Images can be up to 30 MB." (or 10 MB) | Make the image smaller. A JPG, PNG or WebP can be larger than a GIF, because the app compresses it before uploading. Through the API, the CLI, MCP or an upload from a link, the message reads "This image is too large. Images can be up to 10 MB." |
+| "File is too large. Maximum size allowed is 1GB." | Compress the video, or upload a shorter one. An upload from a link that is over 1 GB answers "This video is too large. Videos can be up to 1 GB." |
 | "Upload size limit exceeded. Maximum 1 GB per upload session." | Add fewer files at once, then the rest. |
 | A file type "is not allowed" | Convert it to one of the formats above. The message lists what that place accepts: some only take images. |
 | "Could not upload" and a file name | The connection dropped. Upload the file again. |
