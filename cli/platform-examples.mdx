@@ -159,7 +159,7 @@ postqueen posts:create \
   -i "x-id"
 ```
 
-A post has up to 280 characters unless the account has X Premium. For a long-form article, set `post_type` to `article` with an `article_title` and an `article_status` (`draft` or `published`), and write the text as HTML; `who_can_reply_post` is not needed then. `community` (an `https://x.com/i/communities/...` address), `made_with_ai` and `paid_partnership` are optional.
+A post has up to 280 characters unless the account has X Premium. For a long-form article, set `post_type` to `article` with an `article_title` and an `article_status` (`draft` or `published`), and write the text as HTML; `who_can_reply_post` is not needed then. `community` (an `https://x.com/i/communities/...` address), `made_with_ai` and `paid_partnership` are optional. X forbids the same text on more than one account, so a post to two X channels with the same text is refused with "X does not allow the same text on more than one account. Give each X account its own text." Send a separate post with its own text to each one.
 
 ### Instagram
 
@@ -230,7 +230,7 @@ postqueen posts:create \
 
 ### YouTube
 
-Needs a `title` of 1 to 100 characters, without `<` or `>`, and a `type`: `public`, `private` or `unlisted`. `selfDeclaredMadeForKids` (`yes` or `no`), `made_with_ai` (`true` for realistic altered or synthetic content), `thumbnail` and `tags` are optional; all tags together may have 500 characters. A post takes one video, and `-c` is its description.
+Needs a `title` of 1 to 100 characters, without `<` or `>`, and a `type`: `public`, `private` or `unlisted`. `selfDeclaredMadeForKids` (`yes` or `no`; left out, the channel's own setting on YouTube applies), `made_with_ai` (`true` for realistic altered or synthetic content), `paid_product_placement` (`true` when the video includes paid promotion), `thumbnail` and `tags` are optional; all tags together may have 500 characters. A post takes one video, and `-c` is its description.
 
 ```bash
 postqueen posts:create \

@@ -141,7 +141,8 @@ Creates posts: a draft, a post scheduled for a time, or a post that goes out now
 - Settings and length are checked for scheduled posts and posts that go out now. Over MCP, a draft is saved even when a required setting is missing, so add it before the draft is scheduled. The CLI and the API check a draft's settings too.
 - The `content` of each item is at most 1,000,000 characters.
 - A workspace can schedule 300 posts an hour this way, each channel and time one post, drafts included. A call bigger than what is left creates nothing and says how many are left: see [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp).
-- On X, YouTube and TikTok, a post with media PostQueen's AI made (`aiGenerated` in `mediaListTool`) gets the network's Made with AI label when `settings` leaves it out. Set it to `false` to keep the post unlabeled.
+- On X, YouTube, TikTok, Facebook, Instagram and Threads, a post with media PostQueen's AI made (`aiGenerated` in `mediaListTool`) gets the network's Made with AI label when `settings` leaves it out. Set it to `false` to keep the post unlabeled. An Instagram story, a Facebook video post and a Facebook photo story never carry the label.
+- X forbids the same text on more than one account. When the scheduled or immediate posts of one call give two X channels the same text, nothing is created, and `errors` names the second channel: "X does not allow the same text on more than one account. Give each X account its own text. Nothing was created. Write a different text for each of these channels and try integrationSchedulePostTool again." Drafts are not compared.
 - Attachments must be media paths that end in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.mp4`. Bring a file in with an upload tool first.
 - An attachment is either the `path` as a string, or `{ path, alt, thumbnail, thumbnailTimestamp }` with only `path` required. `alt` is the alt text, up to 1000 characters. `thumbnail` is the `path` of an uploaded `.jpg`, `.jpeg` or `.png`, used as a video's cover. `thumbnailTimestamp` is the frame to use as the cover, in milliseconds. Networks that take no alt text or cover leave them out.
 - On WordPress, Listmonk and an X Article, pictures go inside the content as `<img src="..." alt="...">` where they should appear. The `src` is the `path` of a picture in your media library. `integrationSchema` says so in the network's `rules`.
@@ -311,7 +312,7 @@ Lists what is already in your media library, newest first, 18 to a page. The age
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
-| `search` | string | No | Part of the original file name, up to 200 characters. Upper and lower case match alike |
+| `search` | string | No | Part of the file name, up to 200 characters: the original name, or the stored name of a file PostQueen's AI made, which has no original name. Upper and lower case match alike |
 | `page` | number | No | The page, from `1`. Default `1` |
 
 **Returns** `pages`, the number of pages, and `output`, each file with `id`, `name`, `originalName`, `path`, `createdAt` and `aiGenerated`, which is `true` for a file PostQueen's AI made. The `id` and `path` go into a post as they are.

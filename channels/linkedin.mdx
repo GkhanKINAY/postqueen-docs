@@ -16,10 +16,10 @@ PostQueen posts to your LinkedIn profile and to the company pages you manage: te
 
 <CardGroup cols={2}>
   <Card title="Text" icon="type">
-    Up to 3,000 characters. A link stays plain text: LinkedIn does not build a preview card from it.
+    Up to 3,000 characters. A `#word` becomes a LinkedIn hashtag. A link stays plain text: LinkedIn does not build a preview card from it.
   </Card>
   <Card title="Media" icon="image">
-    One image, up to 20 in a multi-image post, or one MP4 video on its own. Large images are resized to fit LinkedIn's limits.
+    One image, up to 20 in a multi-image post, or one MP4 video on its own. Images carry their alt text, and large ones are resized to fit LinkedIn's limits.
   </Card>
   <Card title="Post types" icon="layers">
     Text post, image post, multi-image post, video post and document carousel, on profiles and company pages.
@@ -62,10 +62,12 @@ The field names and values for the API are on [LinkedIn posting settings](/publi
 ## Good to know
 
 - Before a post is scheduled, PostQueen checks that a multi-image post has at most 20 images, a video is the only media, a document carousel has 2 or more images and no video, and comments are text only.
-- **Add comment** adds your own text comments under the post, each with its own delay.
+- **Add comment** adds your own text comments under the post, each with its own delay. A comment arrives as plain text, and a company page mentioned in it is linked.
+- A word that starts with `#` and has a letter in it becomes a LinkedIn hashtag. `#1`, a `#` inside a word such as `C#`, and a `#` in a web address stay as you wrote them.
 - Mention a company page by typing `@` and the page's vanity name, the part after `linkedin.com/company/` in its address.
 - Images larger than LinkedIn allows are scaled down to fit inside 6,000 by 6,000 pixels. Formats other than JPEG, PNG and GIF are converted to JPEG. A GIF goes up unchanged.
-- PostQueen waits until LinkedIn has processed the media before it creates the post.
+- PostQueen waits until LinkedIn has processed the media before it creates the post. A video goes up in the parts LinkedIn asks for, so a video of any size LinkedIn takes arrives whole.
+- Alt text on an image goes to LinkedIn, up to 4,086 characters. A video and a document carousel carry none.
 - In the composer, **Add comments by a different account** and **Add Re-posters** let your other LinkedIn profiles and pages comment on the post or reshare it.
 - On company pages, **Auto Repost Posts** and **Auto plug post** in the channel's **Automations** on the **Channels** page reshare the post, or add a comment to it, once it reaches a like count you set. The post's likes are read up to 3 times, about 6, 18 and 36 hours after it publishes; with both on, the checks are [further apart](/using/auto-plugs#what-happens-after-a-post-goes-out). See [how automations work](/using/auto-plugs).
 

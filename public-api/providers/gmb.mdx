@@ -31,6 +31,9 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | Rule | Message |
 |---|---|
 | At most one photo | “Google Business Profile posts can only have one image” |
+| The photo is a JPG or PNG | “Google Business Profile takes JPG or PNG photos. Use a JPG or PNG.” |
+| The photo is 10 KB to 5 MB, skipped when its size cannot be read | “Google Business Profile photos must be at least 10 KB. Use a larger photo.”, “Google Business Profile photos can be up to 5 MB. Use a smaller photo.” |
+| The photo is at least 250 px on each side, skipped when it cannot be read | “Google Business Profile photos must be at least 250 px on each side. Use a larger photo.” |
 | No video | “Google Business Profile posts do not support video attachments” |
 | An event has `eventTitle` | “Event posts require an event title” |
 | An event has `eventStartDate` and `eventEndDate` | “Event posts require a start and an end date” |
@@ -50,7 +53,7 @@ The error body names the channel and the rule:
 }
 ```
 
-Google's own rules are not checked first: photos in JPG or PNG of 10 KB to 5 MB. An event or an offer sent without `eventStartTime` and `eventEndTime` goes out without times, and Google may refuse it. Every post is sent with its language set to English.
+An event or an offer sent without `eventStartTime` and `eventEndTime` goes out without times, and Google may refuse it. Every post is sent in the language the location was set up in on Google, or as English when PostQueen cannot read it.
 
 ## Examples
 

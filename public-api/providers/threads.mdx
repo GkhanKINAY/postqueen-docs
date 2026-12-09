@@ -12,7 +12,7 @@ Every post to Threads carries a `settings` object with `"__type": "threads"`. It
 | Field | Type | Required | What it does |
 |---|---|---|---|
 | `__type` | string | No | Always `"threads"`. PostQueen sets it from the channel you post to, so it can be left out. |
-| `made_with_ai` | boolean | No | `true` gives the post Threads' AI info label, on text, photo, video and carousel posts. Left out, it is not sent, even for media PostQueen's AI made: set it yourself. |
+| `made_with_ai` | boolean | No | `true` gives the post Threads' AI info label, on text, photo, video and carousel posts. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
 
 ### Thread replies
 

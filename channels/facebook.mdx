@@ -40,8 +40,9 @@ PostQueen refuses a post that breaks these rules and shows the message in the co
 | A story has at least one photo or video | “Story should have at least one media” |
 | A post has several photos or one video, not both. Stories are not checked | “Facebook posts can have several photos or one video, not both.” |
 | Text up to 63,206 characters | “post is too long, please fix it” |
+| A story video up to 60 seconds, as Create Post measures it in your browser. A post from an agent or the API is not measured | “Story video 1 is 75 seconds long. Facebook stories take videos of up to 60 seconds. Trim it, or post it as a video post.” (with your video's number and length) |
 
-Photo size and video length are Facebook's rules, and PostQueen does not check them first. Facebook takes photos in JPEG, PNG, GIF, BMP or TIFF up to 10 MB, and story videos up to 60 seconds. When Facebook refuses a post, PostQueen shows its reason, for example "You are posting too fast, please slow down".
+Photo size and the length of a video post are Facebook's rules, and PostQueen does not check them first. Facebook takes photos in JPEG, PNG, GIF, BMP or TIFF up to 10 MB. When Facebook refuses a post, PostQueen shows its reason, for example "You are posting too fast, please slow down".
 
 ## Connect Facebook
 
@@ -69,7 +70,7 @@ Each Facebook post in the composer has these settings:
 - **Post Type**: **Post** or **Story**. It starts on **Post**. A story needs a photo or a video, and each item goes out as its own story.
 - **Embedded URL (only for text Post)**: a link attached to the post.
 - **Video title (only for video posts)**: a title for a video posted to the Page's feed. Without one, the video goes out with the post text as its description only. Stories take no title.
-- **Made with AI (only for text and photo posts)**: Facebook's AI info label on a text, link or photo post. PostQueen adds it right after the post is live. If Facebook does not take the label, the post stays published without it. Facebook has no label for the video posts and stories PostQueen publishes, so the box is greyed out for a video and not shown for a story. When you attach a picture made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai).
+- **Made with AI**: Facebook's AI info label on a text, link or photo post, and on the videos of a story. On a post, PostQueen adds it right after the post is live, and if Facebook does not take the label, the post stays published without it. On a story, each video carries it. Facebook has no label for video posts or the photos of a story, so the box is not shown for a video post or a story without video. When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai). An agent or the API that leaves `made_with_ai` out gets it set for such media too.
 - **Background**: a colored or illustrated background behind a text-only post of 130 characters or fewer, chosen from 74 presets. Facebook publishes no official list, so the colors are approximate, and a background Facebook no longer accepts is dropped: the post goes out as plain text.
 
 The field names, values and preset ids for the API are on [Facebook posting settings](/public-api/providers/facebook).
@@ -82,6 +83,7 @@ The field names, values and preset ids for the API are on [Facebook posting sett
 
 - The Page's connection does not expire on a schedule. If Facebook stops accepting it, the Page shows **Needs reconnecting**: choose **Reconnect channel** in its menu.
 - Several items in one story post go out as separate stories, one at a time. If a story post is interrupted, PostQueen stops rather than risk posting twice and asks you to check the Page.
+- When Facebook has a temporary problem while it publishes, the post may be live anyway, so PostQueen does not send it again: "Facebook had a temporary problem while publishing, and the post may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the Page before posting again." The email and the post's banner ask you to check the Page first.
 - The follower numbers are new follows per day, not a running total. Comments and shares are counted for Reels only.
 - During the free trial, a Page that another PostQueen workspace already connected is refused until you end the trial.
 

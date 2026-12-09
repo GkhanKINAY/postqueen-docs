@@ -71,16 +71,16 @@ Any TikTok account can connect. You don't need a business account. **Add Channel
 Each TikTok post in the composer has these settings, laid out the way TikTok's content sharing guidelines ask. The audience and the three switches are read from your TikTok account each time, so settings you turned off in TikTok stay off here: greyed out, marked "Turned off on your TikTok account, so it cannot be set here".
 
 - **Content posting method**: **Post content directly to TikTok** publishes the post. **Upload content to TikTok without posting it** sends it to your TikTok inbox, where you finish and publish it in the TikTok app within 24 hours. It starts on posting directly.
-- **Who can see this video?**: a list of the audiences your account allows, from **Public to everyone**, **Mutual follow friends**, **Follower of creator** and **Self only**. Nothing is preselected. If TikTok's nickname for the account differs from the channel's name in PostQueen, the composer names it under the list.
+- **Who can see this video?** (**Who can see this post?** for a photo post): a list of the audiences your account allows, from **Public to everyone**, **Mutual follow friends**, **Follower of creator** and **Self only**. Nothing is preselected. If TikTok's nickname for the account differs from the channel's name in PostQueen, the composer names it under the list.
 - **Title**: a photo post's title. A video uses its caption instead.
 - **Auto add music**: let TikTok add recommended music to a photo post.
-- **Video features**: **Allow Duet**, **Allow Stitch** and **Video made with AI**, for videos. A photo post has no Duet or Stitch. On the **TikTok** tile it shows **Made with AI**, which labels the photos as AI-generated; on **TikTok Business** it can't (see below). When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai). An agent or the API that leaves `video_made_with_ai` out gets it set for such media too.
+- **Video features**: **Allow Duet**, **Allow Stitch** and **Video made with AI**, for videos. A photo post has no Duet or Stitch. On a photo post it shows **Made with AI**, which labels the photos as AI-generated, on both tiles. When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai). An agent or the API that leaves `video_made_with_ai` out gets it set for such media too.
 - **Allow Comments**: off until you turn it on, like Duet and Stitch.
-- **Disclose Video Content**: mark the post as promotional, then choose **Your brand** (you promote yourself or your own brand), **Branded content** (you promote another brand), or both. The composer tells you the label TikTok will show: "Promotional Content" for your brand, "Paid partnership" for branded content. Turning it off clears both choices.
+- **Disclose Video Content**: mark the post as promotional, then choose **Your brand** (you promote yourself or your own brand), **Branded content** (you promote another brand), or both. The composer tells you the label TikTok will show, worded for a photo or a video: "Promotional content" for your brand, "Paid partnership" for branded content. Turning it off clears both choices.
 
 In Upload mode only the media, with a photo post's title and caption, reaches TikTok. A video's caption and every other setting stay behind, so you set them in the TikTok app.
 
-Every direct post ends with TikTok's consent line, "By posting, you agree to TikTok's Music Usage Confirmation", which also names TikTok's Branded Content Policy when the post is branded content.
+Every direct post ends with TikTok's consent line, "By posting, you agree to TikTok's Music Usage Confirmation", which also names TikTok's Branded Content Policy when the post is branded content, and with "After it is published, your post may take a few minutes to process and appear on your profile."
 
 The field names and values for the API are on [TikTok posting settings](/public-api/providers/tiktok).
 
@@ -94,7 +94,8 @@ TikTok takes no follow-up comments or threads, so the composer offers no follow-
 - TikTok processes a video after the upload, so a post can take a few minutes to appear on your profile. PostQueen tells you when TikTok has it and is still processing it.
 - TikTok itself limits how often you post: around 15 direct posts a day per account, shared with every app that posts to it, and at most 5 uploads waiting in your inbox in any 24 hours.
 - Photos are converted to JPEG when the post is published, not when you schedule it.
-- On **TikTok Business**, a photo post can't carry TikTok's AI-generated label, because TikTok's Business API has no such setting for photos. If the photos are AI generated, say so in the caption, or choose **Upload content to TikTok without posting it** and turn the label on in the TikTok app before you publish. A video takes **Video made with AI** on both tiles.
+- On **TikTok Business**, a video is always published publicly, because TikTok's Business API has no privacy setting for videos. The composer sends **Public to everyone** for it. An agent or the API that asks for another audience on a direct post is refused with "TikTok Business publishes videos publicly. Choose Public, or use Upload to review it in the TikTok app first." To set a video's privacy yourself, choose **Upload content to TikTok without posting it** and set it in the TikTok app.
+- Right before a direct post on the **TikTok** tile goes out, PostQueen asks TikTok again whether the account can post and which audiences it offers. When TikTok says no, nothing is sent and the post fails with TikTok's reason.
 - The connection renews itself.
 - During the free trial, a TikTok account that another PostQueen workspace already connected is refused until you end the trial.
 
@@ -112,6 +113,12 @@ TikTok takes no follow-up comments or threads, so the composer offers no follow-
   </Accordion>
   <Accordion title="This TikTok account has reached TikTok's limit of about 15 posts a day from apps. Try again later, or post it from the TikTok app.">
     TikTok's own daily limit for posts from apps was reached for this account. Move the post to tomorrow, or post it from the TikTok app. On **TikTok Business** the message says 15 posts rather than about 15.
+  </Accordion>
+  <Accordion title="TikTok no longer offers the privacy level chosen for this post. Open the post, choose one of the privacy options shown, and schedule it again.">
+    The audience saved with the post is not one TikTok offers this account any more, for example after the account was made private. Open the post, choose one of the audiences in **Who can see this video?**, and schedule it again.
+  </Accordion>
+  <Accordion title="TikTok Business publishes videos publicly. Choose Public, or use Upload to review it in the TikTok app first.">
+    An agent or the API sent a TikTok Business video with an audience other than public. Send it as public, or with **Upload content to TikTok without posting it** to set its privacy in the TikTok app.
   </Accordion>
   <Accordion title="Could not load who can see this video from TikTok">
     PostQueen could not read your account's audiences, so it cannot offer them. Choose **Try again**. If it keeps failing, reconnect the channel.

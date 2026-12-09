@@ -16,7 +16,7 @@ Schedule Threads posts, photos, videos, carousels and multi-part threads that pu
 
 <CardGroup cols={2}>
   <Card title="Text" icon="type">
-    500 characters per post and per reply. Most emoji count as one, a flag as two and a family emoji as several.
+    500 characters per post and per reply, counted the way Threads counts them: an emoji counts as its size in UTF-8 bytes, 4 for most emoji.
   </Card>
   <Card title="Media" icon="image">
     JPEG or PNG images and MP4 videos: one item, or a carousel of 2 to 20 mixed. GIF, WebP, AVIF, BMP and TIFF are refused.
@@ -25,7 +25,7 @@ Schedule Threads posts, photos, videos, carousels and multi-part threads that pu
     Text post, photo or video, carousel and multi-part thread, plus an automatic plug reply.
   </Card>
   <Card title="Analytics" icon="chart-line">
-    7 or 30 days: views, likes, replies, reposts and quotes, for the account and for each post. No follower count.
+    7 or 30 days: views, likes, replies, reposts and quotes, for the account and for each post, plus the account's link clicks over the period and its follower count today.
   </Card>
 </CardGroup>
 
@@ -39,10 +39,10 @@ PostQueen refuses a post that breaks these rules and shows the message in the co
 |---|---|
 | At most 20 items | “Threads carousels can have up to 20 items” |
 | JPEG or PNG images only | “Threads accepts JPEG or PNG images only” |
-| At most 5 different links | “Threads allows up to 5 links per post” |
+| At most 5 different links, a bare address such as example.com included | “Threads allows up to 5 links per post” |
 | Text within 500 characters | “post is too long, please fix it” |
 
-PostQueen counts characters as Unicode code points, in the composer's counter and before scheduling: an accented letter and most emoji count as one, a flag as two and a family emoji as several. Threads itself counts each emoji as its length in UTF-8 bytes, 4 for most emoji, so a post with many emoji close to 500 can pass PostQueen's check and be refused by Threads with "Post text exceeds 500 characters limit".
+PostQueen counts characters the way Threads does, in the composer's counter and before scheduling: a letter, an accented letter included, counts as one, and an emoji as its length in UTF-8 bytes, 4 for most emoji, 8 for a flag and more for a family emoji. A post full of emoji reaches 500 sooner than its length suggests.
 
 Image size and video length are Threads' rules, and PostQueen does not check them first. Threads takes images up to 8 MB and videos up to 5 minutes and 1 GB, and allows 250 posts and 1,000 replies in any 24 hours.
 
@@ -64,7 +64,7 @@ Image size and video length are Threads' rules, and PostQueen does not check the
 
 Besides the thread finisher (see below), each Threads post in the composer has this setting:
 
-- **Made with AI**: Threads' AI info label, on a text, photo, video or carousel post. It starts unticked. When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai).
+- **Made with AI**: Threads' AI info label, on a text, photo, video or carousel post. It starts unticked. When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai). An agent or the API that leaves `made_with_ai` out gets it set for such media too.
 
 The field name for the API is on [Threads posting settings](/public-api/providers/threads).
 

@@ -6,7 +6,7 @@ icon: "/images/channels/mastodon.svg"
 
 import NextStepsChannel from '/snippets/next-steps-channel.mdx';
 
-PostQueen posts public Mastodon posts and threads with images, video and alt text, and wait for your server to finish processing a video before it posts.
+PostQueen posts Mastodon posts and threads with images, video and alt text, with your account's default visibility, and waits for your server to finish processing a video before it posts.
 
 <div className="pq-visual pq-visual-card pq-tint-lilac">
   <img noZoom src="/images/site/channels/mastodon.webp" alt="A new Mastodon post in the PostQueen composer, with the post types Mastodon takes and the time it goes out" />
@@ -22,14 +22,14 @@ PostQueen posts public Mastodon posts and threads with images, video and alt tex
     Images and MP4 video, with alt text. Up to 4 files in a post, and a video goes alone.
   </Card>
   <Card title="Post types" icon="layers">
-    Post and thread. Every post is public.
+    Post and thread, with the default visibility of your Mastodon account.
   </Card>
   <Card title="Analytics" icon="chart-line">
     For each post, in its **Statistics** window: the favorites, boosts, replies and quotes it has so far. No numbers for the account.
   </Card>
 </CardGroup>
 
-**Not supported:** unlisted, followers-only and direct posts, content warnings, polls and quote posts.
+**Not supported:** a visibility chosen per post, content warnings, polls and quote posts.
 
 ## Connect Mastodon
 
@@ -57,5 +57,6 @@ Mastodon posts have no settings of their own in the composer: the text, the medi
 - PostQueen waits until your server has processed a video before it creates the post. Media in later thread parts is posted without that wait, so a part with a large video can fail.
 - Before a post is scheduled, PostQueen checks that each part has at most 4 files, with "Mastodon allows up to 4 files per post.", and that a video is its only file, with "Mastodon allows one video per post, without other media."
 - The first post carries a key that stops Mastodon from publishing it twice when the request is retried.
+- Every post and thread reply takes the default visibility set in your Mastodon account's preferences, as a post you write on Mastodon does: public, unlisted or followers only. To change it, change that default on Mastodon.
 
 <NextStepsChannel />

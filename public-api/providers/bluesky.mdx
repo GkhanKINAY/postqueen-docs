@@ -27,6 +27,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 |---|---|
 | At most 4 images in each entry | “There can be maximum 4 pictures in a post.” |
 | A video goes alone in its entry | “You can only upload one video per post.” |
+| A video up to 300 MB, skipped when its size cannot be read | “Bluesky accepts videos up to 300 MB. Use a smaller file.” |
 | Each entry within 300 characters | “post is too long, please fix it” |
 
 Length is counted in UTF-16 units, so an emoji can count as 2 or more of the 300.
@@ -42,7 +43,7 @@ The error body names the channel and the rule:
 }
 ```
 
-Bluesky's own rules are not checked first: an MP4 of up to 300 MB and 10 minutes, and 25 videos or 10 GB a day from an account with a verified email address. Large images are scaled down to fit Bluesky's file size limit before upload.
+Bluesky's own rules are not checked first: an MP4 of up to 10 minutes, and 25 videos or 10 GB a day from an account with a verified email address. An image larger than Bluesky's 2 MB is scaled down to fit before upload.
 
 ## Examples
 

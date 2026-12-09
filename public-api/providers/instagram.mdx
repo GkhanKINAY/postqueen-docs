@@ -24,7 +24,7 @@ Read the live schema for your channel with [Get a channel's settings](/public-ap
 | `graduation_strategy` | string | No | How a Trial Reel reaches your followers: `MANUAL` or `SS_PERFORMANCE` (automatically, based on performance). Left out, a Trial Reel uses `MANUAL`. |
 | `collaborators` | array of objects | No | Up to 3 accounts to invite as collaborators, each `{ "label": "username" }`. A leading `@` is removed. Private accounts can't be invited. Not sent on stories. |
 | `audio` | object | No | Music or original sound for a single-video Reel. Facebook Business tile only: an `instagram-standalone` channel ignores it. See below. |
-| `made_with_ai` | boolean | No | `true` gives a post, carousel or Reel Instagram's AI info label, on both tiles. Ignored on a story, which Instagram has no AI label for. Left out, it is not sent, even for media PostQueen's AI made: set it yourself. |
+| `made_with_ai` | boolean | No | `true` gives a post, carousel or Reel Instagram's AI info label, on both tiles. Ignored on a story, which Instagram has no AI label for. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
 
 ### `post_type`
 
@@ -71,6 +71,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | `audio` on a single-video post or Reel, not a story (Facebook Business tile) | “Audio can only be added to Reels, not to Stories”, “Audio can only be added to a single video Reel”, “Audio can only be added to a video Reel” |
 | At most 3 `collaborators` | “Instagram allows up to 3 collaborators” |
 | Caption up to 2,200 characters | “post is too long, please fix it” |
+| A story video up to 100 MB (skipped when the size cannot be read) | “Story video 1 is larger than 100 MB, the most Instagram takes for a story. Use a smaller file, or post it as a reel.” |
 
 The error body names the channel and the rule:
 
@@ -83,7 +84,7 @@ The error body names the channel and the rule:
 }
 ```
 
-Instagram's own rules are not checked first: images up to 8 MB, Reels from 3 seconds to 15 minutes and up to 300 MB, and story videos from 3 to 60 seconds. PNG, WebP and GIF images are converted to JPEG when the post is published. AVIF, BMP and TIFF are refused, not converted: convert them to JPEG or PNG before you upload.
+Instagram's own rules are not checked first: images up to 8 MB, Reels from 3 seconds to 15 minutes and up to 300 MB, and story videos from 3 to 60 seconds. Create Post measures a story video's length in the browser and refuses one over 60 seconds, but a post through the API carries no length, so Instagram decides. PNG, WebP and GIF images are converted to JPEG when the post is published. AVIF, BMP and TIFF are refused, not converted: convert them to JPEG or PNG before you upload.
 
 ## Examples
 
