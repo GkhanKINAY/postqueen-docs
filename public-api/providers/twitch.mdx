@@ -15,7 +15,7 @@ Every post to Twitch carries a `settings` object with `"__type": "twitch"`. A po
 | `messageType` | string | No | `message` for a chat message, `announcement` for a highlighted announcement. Left out, it is a chat message. |
 | `announcementColor` | string | No | The color of an announcement: `primary`, `blue`, `green`, `orange` or `purple`. Left out, it is `primary`. |
 
-Chat is text only: media on the post is not sent.
+Chat is text only: send `"image": []` on every entry. A post with media is refused.
 
 ## What PostQueen checks
 
@@ -24,6 +24,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | Rule | Message |
 |---|---|
 | Each entry up to 500 characters | “post is too long, please fix it” |
+| No media on any entry | “Twitch chat messages are text only. Remove the media to post to Twitch.” |
 | `messageType` and `announcementColor` from the lists above | A validation error naming the field |
 
 The error body names the channel and the rule:

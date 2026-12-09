@@ -46,7 +46,9 @@ Most of PostQueen has no limit: no plan caps the number of posts in a month, and
 | Seedance video during the free trial | After the trial | “This feature is not available during the trial. You can end the trial now: your plan's first payment is charged today instead of at the end of the trial.” |
 | An account another PostQueen account connected before, during the free trial | After the trial | “This social channel was previously connected to another PostQueen account.” |
 | Posts created through the public API, the CLI or the SDK | 30 requests an hour per workspace. One request can carry many channels | `ThrottlerException: Too Many Requests` (429). See [Rate limits](/public-api/limits-and-errors#rate-limits) |
-| Uploads through the API | 300 an hour per workspace | `ThrottlerException: Too Many Requests` (429) |
+| Posts an agent schedules over MCP | 300 an hour per workspace, each channel and time one post, counted apart from the API's | “This workspace has used its 300 posts through MCP for this hour. Nothing was created. Please try again in N minutes.” See [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp) |
+| Uploads through the API | 300 an hour per workspace. An agent's uploads from a link count with the API's upload from a link | `ThrottlerException: Too Many Requests` (429) |
+| Apps that register themselves for OAuth sign-in, such as an MCP client | 60 an hour from one address | `ThrottlerException: Too Many Requests` (429) |
 | One file | 1 GB | “File is too large. Maximum size allowed is 1GB.” |
 | Files added at once | 1 GB together | “Upload size limit exceeded. Maximum 1 GB per upload session.” |
 | One part of a post | 1,000,000 characters | “The post content is too long.” |
@@ -56,7 +58,7 @@ Most of PostQueen has no limit: no plan caps the number of posts in a month, and
 | Sign-in tries in a short time | A few, then a pause | “Too many requests, please try again later” |
 | Password reset link | 20 minutes, once | “Your password reset link has expired. Please try again.” |
 | Activation link | 7 days | “This activation link is no longer valid. It may have expired, or the account is already active.” |
-| Team invite | 2 days | None: the link no longer adds you. Ask for a fresh invite |
+| Team invite | 2 days, used once, and only by the email address it was sent to | None when it has expired or was used: ask for a fresh invite. Opened while signed in with another address: “This invitation was sent to another email address. Sign in with that address to join the workspace.” |
 | Invite link to connect a channel | 1 hour, once | “This link has already been used or has expired. Ask whoever sent it to you for a new one.” |
 | Comments from people who are not signed in, on a post's preview page | 30 an hour from one IP address | `ThrottlerException: Too Many Requests` |
 | A comment on a preview page | 2,000 characters, with a name of up to 80 | The field stops at the limit |

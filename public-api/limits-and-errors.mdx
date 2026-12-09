@@ -4,7 +4,7 @@ description: "The hourly limits per workspace, what a 429 means, and the status 
 icon: "gauge"
 ---
 
-Three endpoints have an hourly limit. Every other endpoint has none. The limits count per workspace: your API key, every OAuth app your workspace approved, the CLI and the SDK all draw on the same allowance.
+Four endpoints have an hourly limit. Every other endpoint has none. The limits count per workspace: your API key, every OAuth app your workspace approved, the CLI and the SDK all draw on the same allowance. `POST /oauth/register` is the exception: it counts per client address.
 
 ## Rate limits
 
@@ -12,7 +12,8 @@ Three endpoints have an hourly limit. Every other endpoint has none. The limits 
 |---|---|
 | `POST /posts` | 30 |
 | `POST /upload` | 300 |
-| `POST /upload-from-url` | 300, counted apart from `POST /upload` |
+| `POST /upload-from-url` | 300, counted apart from `POST /upload`. An agent's uploads from a URL over MCP count here too |
+| `POST /oauth/register` | 60 from one client address, whatever the workspace |
 | Everything else | No limit |
 
 The posting limit counts requests, not posts. One request can carry many channels and a whole thread and counts once, so put the posts of one run in one request instead of sending them one by one. The limit does not depend on the plan, and no plan has a monthly post limit.
@@ -22,6 +23,14 @@ What counts:
 - **Every request that passes validation.** A request refused with `400` or `422` during validation gets its slot back: a body that is not valid, a missing setting, a post that is too long, a post with no text or media, or a channel that is not yours. Anything refused once PostQueen starts creating the posts counts, for example publishing an already published post again without `republish`, or "Media not found" for media that is not in your workspace. A `401` does not count either.
 - **Only `POST /posts`** among the post routes. Listing and deleting posts, and changing a post's status or settings, have no limit.
 - **An hour from the first request.** The count starts with the first request and starts again an hour later. The request that goes over the limit starts a block of one hour: until it ends, every request to that endpoint answers `429`.
+
+### Agents over MCP
+
+An agent connected over MCP schedules posts with an allowance of its own: 300 posts an hour per workspace, counted apart from `POST /posts`. Each channel at each time is one post, drafts included. A call bigger than what is left of the hour creates nothing and uses nothing, and the agent is told how many are left:
+
+> This workspace has 12 of its 300 posts through MCP left this hour, and this call needs 30. Nothing was created. Send fewer at a time, or try again in 25 minutes.
+
+Once the hour is used up, it hears "This workspace has used its 300 posts through MCP for this hour. Nothing was created. Please try again in 25 minutes." with the minutes left. The AI Copilot in the app is not counted.
 
 ### Reading the headers
 
@@ -57,11 +66,12 @@ Wait the number of seconds in `Retry-After` before you send the next request. Re
 | `402` | The workspace is at its plan's channel limit, when you connect a channel, or its credits do not cover the work: a video you generate, or a post to X when you schedule it or post it now. See [Error bodies](#error-bodies). |
 | `404` | The post, media or channel is not in your workspace or was deleted, or the video generator does not exist. Check the id. |
 | `406` | The feature is locked during the free trial, such as a Seedance video. See [Free trial](/cloud/trial). |
+| `409` | Another video request with the same `Idempotency-Key` is starting at this moment. Send it again in a few seconds. |
 | `413` | The JSON body of `POST /posts` is over about 100 kB. Upload files first and send their `id` and `path`, not file data. |
-| `422` | The AI provider's safety system refused a video prompt. The message says why. Change the prompt. |
+| `422` | The AI provider's safety system refused a video prompt, and the message says why: change the prompt. Or an `Idempotency-Key` was already used with a different request. |
 | `429` | Over an hourly limit. Wait for `Retry-After`. |
 | `500` | An error on PostQueen's side, or for two endpoints a refusal from the network: see [When a 500 comes from the network](#when-a-500-comes-from-the-network). |
-| `503` | The feature is not switched on yet. Today that is [clipping](/public-api/clipping/start), which is Soon. |
+| `503` | The feature is not switched on yet: today that is [clipping](/public-api/clipping/start), which is Soon. Or video generation cannot be reached right now; nothing was started, so try again in a minute. |
 
 There is no `403` on this API. A post, channel or file of another workspace is not forbidden, it is invisible: it answers like an id that does not exist.
 

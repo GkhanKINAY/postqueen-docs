@@ -42,6 +42,7 @@ In the composer, most messages start with the channel's name, so you know which 
 | “Please fix your settings”, or the setting's own message | The composer opens that channel's settings. Fill in the field it points to. |
 | “post is too long, please fix it” | Shorten the text on that channel's tab. Each network's page has its limit. |
 | A media rule, such as "Should have at least one media" or "Item must be a video" | That network needs a certain kind of media. Its page lists what it accepts. |
+| “Kick chat messages are text only. Remove the media to post to Kick.”, and the same for Twitch and Moltbook | That network takes text only. Remove the media from that channel's version: give it [its own version](/using/own-versions). DEV and Hashnode take a cover image in the post settings instead, and Listmonk pictures inside the text. |
 | “Could not save the post, please try again” | Check that each channel's required settings are filled in, then try again. |
 | “Could not check the post, please try again” | Try again in a moment. |
 | “None of your channels can be posted to right now. They are disconnected, disabled, or still finishing setup. Check Channels, or your plan, to continue.” | Reconnect or enable a channel on **Channels**, or check your plan on **Billing**. |
@@ -94,7 +95,11 @@ In the composer, most messages start with the channel's name, so you know which 
 | `Post not found` (404) | The ID is wrong, or the post was already deleted. |
 | `This video is not available during the trial. ...` (406) | Seedance videos wait for the paid plan. Use `image-text-slides`, or end the trial on **Billing**: [Generate a video](/public-api/videos/generate). |
 | “This workspace has no active plan, or no posts left on its plan this month.” | Your agent's schedule tool was refused. Choose or renew a plan on **Billing**, then ask again. |
-| “This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.” | Reconnect the channel on **Channels**, then ask your agent again. |
+| “This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.” | Reconnect the channel on **Channels**, then send the post or ask your agent again. |
+| “This channel is disabled. Enable it from Channels before you schedule posts to it.” | Choose **Enable Channel** on the channel's page, then send the post again. |
+| “The connection of this channel was not finished. Please finish connecting it from Channels and select the page or account to post to, then try again.” | Open the channel on **Channels**, pick its page or account, then send the post again. |
+| `type must be one of: draft, schedule, now, update` (400) | Fix `type`, or leave it out to schedule the post. |
+| “This workspace has used its 300 posts through MCP for this hour. Nothing was created. Please try again in N minutes.” | Your agent scheduled 300 posts this hour. Wait the minutes it names, or [send fewer at a time](/public-api/limits-and-errors#agents-over-mcp). |
 
 [Limits and errors](/public-api/limits-and-errors) lists the API's status codes and error bodies, and [Agent troubleshooting](/agents/troubleshooting) the messages of MCP tools and the CLI.
 

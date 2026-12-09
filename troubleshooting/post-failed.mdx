@@ -18,6 +18,8 @@ A post that could not be published is marked with a red **!** on the calendar, a
 |---|---|
 | A red **!** on a post | [Read why it failed](#read-why-it-failed) |
 | “Your post was sent to ..., but we couldn't confirm it was published.” | [Sent, but not confirmed](#sent-but-not-confirmed) |
+| “... and the post may be live anyway. PostQueen did not send it again, so it does not appear twice.” | [It may be live](#it-may-be-live) |
+| “... and we are trying again. Please do not post it again yourself.” | [Being tried again](#being-tried-again) |
 | “Could not refresh your ... channel” | [The channel needs reconnecting](#the-channel-needs-reconnecting) |
 | A post that still says **Publishing** | [Not failed yet](#not-failed-yet) |
 | You fixed the cause | [Send the post again](#send-the-post-again) |
@@ -26,7 +28,7 @@ A post that could not be published is marked with a red **!** on the calendar, a
 
 In **Day** and **Week** view, a failed post has a red ring and a red **!**. In **Month** view it has a red outline only, so switch to **Week** to read the reason. Hover the **!** to see it: the message PostQueen kept for the post, up to 300 characters. When there is no readable message, it says "An error occurred while publishing this post".
 
-Open the post and the composer says it too, in a red banner above the editor: "This post didn't go out on" and the date it was due, then "Reason:" and the message, then "Fix it, then schedule it again or post it now." For a post that may already be live, it ends with "Check the network first. If the post isn't there, schedule it again or post it now." instead.
+Open the post and the composer says it too, in a red banner above the editor: "This post didn't go out on" and the date it was due, then "Reason:" and the message, then "Fix it, then schedule it again or post it now." For a post that was [sent but not confirmed](#sent-but-not-confirmed), it ends with "Check the network first. If the post isn't there, schedule it again or post it now." instead.
 
 In the Posts list, failed posts are only under **All**, marked **Error**. **Scheduled** shows posts still ahead of you, so a failed post never appears there.
 
@@ -45,6 +47,10 @@ Most reasons are the network's own words. These come from PostQueen:
 | “The media file for this post was not found, so it was not published. Attach the media again, then schedule the post.” | The file is no longer where the post points to it. Attach it again, then send the post again. |
 | “We could not read the media for this post in time, so it was not published. Try again in a few minutes.” | The storage that holds the media did not answer, even after PostQueen waited and asked again. Send the post again in a few minutes. |
 | “Your post was sent to *network*, but we couldn't confirm it was published. Please check your *channel* account before posting again to avoid duplicates.” | The post may have reached the network: [Sent, but not confirmed](#sent-but-not-confirmed). |
+| “Facebook had a problem on its side while publishing, and the post may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the Page before posting again.” | [It may be live](#it-may-be-live). The same message names LinkedIn and the profile or Page, or Pinterest, the Pin and the board. |
+| “The network had a problem on its side, so the post was not published. Try again in a few minutes.” | The network answered with an error of its own while the post was being sent, and PostQueen did not send it again. Check the network before you send it again. |
+| “Something went wrong while sending this post, and we are trying again. Please do not post it again yourself.” | [Being tried again](#being-tried-again). |
+| “Something went wrong while sending this post, so it was not published. Try again in a few minutes, and contact support if it keeps happening.” | The attempt failed before the network answered. Send the post again in a few minutes. |
 
 Anything else came from the network. Its page lists the rules PostQueen checks before a post is scheduled: start from [All channels](/channels/overview), fix the post, then send it again. An unchanged post that the network refused is refused again.
 
@@ -54,11 +60,36 @@ PostQueen makes up to 5 attempts at one post. It tries again after most errors: 
 
 - the network refused the content, for example its length or its media;
 - the channel's sign-in could not be renewed, so the channel [needs reconnecting](#the-channel-needs-reconnecting);
-- the post was sent but no answer came back, so it may be live: [Sent, but not confirmed](#sent-but-not-confirmed).
+- the post was sent but no answer came back, so it may be live: [Sent, but not confirmed](#sent-but-not-confirmed);
+- the network failed while the post itself was being sent, so it may be live: [It may be live](#it-may-be-live).
+
+PostQueen never sends a post again after an error that may have published it, so a post never appears twice. Steps that create nothing on the network by themselves, such as uploading a video before the post is made, are still tried again.
 
 <Note>
 A post is marked failed after its first failed attempt, not its last. If a later attempt works, the same post turns into a published one. If all 5 attempts fail, the post is marked [sent, but not confirmed](#sent-but-not-confirmed), because one of them may have gone through. Give a fresh failure a few minutes before you send it again.
 </Note>
+
+### Being tried again
+
+When an attempt fails on PostQueen's side or the network cannot be reached, the post shows the red **!** while the next attempt runs, and its reason reads:
+
+> Something went wrong while sending this post, and we are trying again. Please do not post it again yourself.
+
+Leave the post alone: PostQueen is still sending it, and posting it yourself can publish it twice. No "didn't go out" email is sent while it is tried again. If every attempt fails, the post becomes [sent, but not confirmed](#sent-but-not-confirmed) and you get that notice instead.
+
+### It may be live
+
+Some networks fail in a way that can still have put the post live: Facebook says "Sorry, something went wrong", LinkedIn is unavailable while the post is made, or Pinterest has a problem on its side while it creates the Pin. PostQueen then stops at once instead of sending the post again, and says so:
+
+| Network | Message |
+|---|---|
+| Facebook | “Facebook had a problem on its side while publishing, and the post may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the Page before posting again.” |
+| LinkedIn, LinkedIn Page | “LinkedIn was unavailable while creating the post, and it may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the profile or Page before posting again.” |
+| Pinterest | “Pinterest had a problem on its side while creating the Pin, and it may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the board before posting again.” |
+
+<Warning>
+**Check the network before you send it again.** If the post is there, leave the failed one as it is or delete it from the calendar.
+</Warning>
 
 ## Sent, but not confirmed
 
@@ -130,7 +161,7 @@ A failed post writes a notification in the app, and most of these are also email
 | “Your post to *channel* was not published because your subscription is no longer active.” | Always |
 | “... accepted your post and is still processing it.” | Never, in the app only |
 
-Turn **Failure Emails** on or off in [Settings](/using/settings) under **Notifications**. A later failed attempt at the same post does not notify you again.
+Turn **Failure Emails** on or off in [Settings](/using/settings) under **Notifications**. A later failed attempt at the same post does not notify you again. While PostQueen is still [trying the post again](#being-tried-again), it sends no “We couldn't publish your post” notice: if the last attempt fails too, the “couldn't confirm” notice comes instead.
 
 ## Still stuck?
 

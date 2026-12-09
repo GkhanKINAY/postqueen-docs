@@ -84,7 +84,7 @@ Some networks need more than text: a title, a post type, a board, a privacy leve
 | Failed | A red **!**, and **Error** in the Posts list | `ERROR` | Nothing sends it again once PostQueen stops trying. Fix the cause and send it again. |
 | Sent, not confirmed | Failed, with "Your post was sent to" and the network's name as its reason | `ERROR` | It may be live. Check the network before you send it again. |
 
-**Retries.** PostQueen makes up to 5 attempts at one post, and tries again after most errors. It stops at once when the network refused the content, when the channel needs reconnecting, or when the post was sent without an answer. A post is marked failed after its first failed attempt, and turns into a published one if a later attempt works. If all 5 fail, it is marked sent, not confirmed. Details: [A post did not go out](/troubleshooting/post-failed#how-postqueen-retries).
+**Retries.** PostQueen makes up to 5 attempts at one post, and tries again after most errors. It stops at once when the network refused the content, when the channel needs reconnecting, or when the post may be live: it was sent without an answer, or the network failed while it was being published. It never sends a post again after an error that may have published it. A post is marked failed after its first failed attempt, and turns into a published one if a later attempt works. If all 5 fail, it is marked sent, not confirmed. Details: [A post did not go out](/troubleshooting/post-failed#how-postqueen-retries).
 
 ## Time slots
 

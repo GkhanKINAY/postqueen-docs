@@ -103,6 +103,18 @@ Tags carry a `v` and are listed on the [app's tags](https://github.com/GkhanKINA
 **Only move the tag forward.** Every start applies the image's database schema, and by default it does so with `prisma db push --accept-data-loss`. Starting an image older than the one that last ran can drop columns the newer release added. [Backups and upgrades](/installation/backups-and-upgrades) covers upgrades and the safer migration mode.
 </Warning>
 
+## Give it time to stop
+
+From v3.6.184, `docker stop` lets PostQueen finish its work before the container exits. nginx finishes the requests it already has, for up to 10 seconds, and then each app gets up to 30 seconds to finish what it is doing, such as a publish or an upload, while the background workers stop cleanly. That takes up to about 40 seconds, and Docker waits only 10 by default before it kills the container. The Compose file from v3.6.184 on gives it 60:
+
+```yaml
+services:
+  postqueen:
+    stop_grace_period: 60s
+```
+
+Add the line to an older `docker-compose.yaml`. Without Compose, start the container with `--stop-timeout 60`, as below, or stop it with `docker stop -t 60 postqueen`.
+
 ## Run the image without Compose
 
 If PostgreSQL, Redis and a Temporal server already run elsewhere, you can run the image on its own. Keep the settings in a file and pass it with `--env-file`:
@@ -127,6 +139,7 @@ NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY=uploads
 ```bash
 docker run -d --name postqueen \
   --env-file ./postqueen.env \
+  --stop-timeout 60 \
   --network your-network \
   -v postqueen-uploads:/uploads \
   -p 127.0.0.1:5000:5000 \

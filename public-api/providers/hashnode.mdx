@@ -19,11 +19,11 @@ A Hashnode channel connects with a personal access token, which only the app's c
 | `main_image` | object | No | The cover image, `{ "id": "...", "path": "..." }` as [upload a file](/public-api/uploads/upload-file) returns it. Hashnode is sent its address. |
 | `canonical` | string | No | Where the article first appeared, as a web address. |
 | `publication` | string | Yes | The id of the publication to publish in, from the `publications` tool. |
-| `tags` | array | Yes | At least 1 tag, each `{ "value": "javascript", "label": "JavaScript" }`. `value` is the tag's `slug` or `objectID` from the `tagsList` tool, and `label` its name. |
+| `tags` | array | Yes | 1 to 15 tags, each `{ "value": "javascript", "label": "JavaScript" }`. `value` is the tag's `slug` or `objectID` from the `tagsList` tool, and `label` its name. |
 
-The body comes from `value[0].content` as Markdown. The article is always published, never saved as a Hashnode draft. Hashnode has no follow-ups, so entries after the first in `value` are not published, and media in `value` is not sent: only `main_image` reaches Hashnode.
+The body comes from `value[0].content` as Markdown. The article is always published, never saved as a Hashnode draft. Hashnode has no follow-ups, so entries after the first in `value` are not published, and media in `value` is refused: only `main_image` reaches Hashnode.
 
-The composer lets a person pick up to 4 tags. Hashnode itself takes up to 15.
+The composer lets a person pick up to 4 tags. The API takes up to 15, as many as Hashnode does.
 
 ### Find publications and tags
 
@@ -53,8 +53,10 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | A subtitle, when sent, of at least 2 characters | “subtitle must be longer than or equal to 2 characters” |
 | A publication | “publication should not be null or undefined” |
 | At least 1 tag | “tags must contain at least 1 elements” |
+| At most 15 tags | “Hashnode takes at most 15 tags” |
 | `canonical` is a web address | “Invalid URL” |
 | The body within 10,000 characters | “post is too long, please fix it” |
+| No media in `value` | “Hashnode does not take attached media. Set a cover image in the Hashnode settings, or put the picture in the article text.” |
 
 The settings rules come back as a list, with each field's path:
 

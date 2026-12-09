@@ -1,0 +1,42 @@
+---
+title: "Start a video"
+description: "Start an AI video and get a job id at once, then ask for its status until it is ready."
+openapi: "POST /generate-video/start"
+---
+
+The body is the same as [Generate a video](/public-api/videos/generate): a generator in `type`, a shape in `output`, and the generator's inputs in `customParams`. The answer comes at once, with a `jobId`, and the video is made in the background. Ask [Get a video's status](/public-api/videos/status) with the `jobId` every few seconds until it is `completed`. No request stays open while the video is made, so nothing can time out.
+
+```bash
+curl -X POST "{{apiBase}}/generate-video/start" \
+  -H "Authorization: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: spring-menu-reel-2026-12-09" \
+  -d '{
+    "type": "seedance",
+    "output": "vertical",
+    "customParams": {
+      "prompt": "Slow push-in on a bowl of spring salad on a wooden table by a sunny window, warm morning light.",
+      "images": []
+    }
+  }'
+```
+
+```json
+{ "jobId": "video_9a1f3c52-7b4e-4d0a-8c2e-5f6b7a8d9e10_a1B2c3D4e5" }
+```
+
+The request is checked before the job starts: a refusal with `400`, `402` or `406` starts nothing and uses no credits. The credits are taken when the video is made, and a video that fails gives them back. Prices and the free trial are the same as for [Generate a video](/public-api/videos/generate#credits-and-the-free-trial).
+
+## Retry safely with an Idempotency-Key
+
+Send an `Idempotency-Key` header with a value of your own, unique to this video, up to 255 printable ASCII characters. For 12 hours, the same request with the same key answers with the job it started, running or finished, so a retry after a lost answer neither makes nor pays for a second video.
+
+| Answer | What it means |
+|---|---|
+| `201` with the same `jobId` | The key's job is running or done. Ask for its status |
+| `409` `Another request with this Idempotency-Key is starting a video. Try again in a few seconds.` | Two requests with the key arrived together. Send it again in a few seconds |
+| `422` `Idempotency-Key was already used with a different request` | The key belongs to another body. Use a new key for a new video |
+| `400` `Idempotency-Key must be at most 255 printable ASCII characters` | Shorten the key, or use only ASCII letters, digits and punctuation |
+| `503` `Video generation is not available right now. Try again in a minute.` | The key's job could not be checked. Nothing was started. Try again in a minute |
+
+A job that failed gave its credits back and frees its key: the same request starts a new video.

@@ -62,7 +62,7 @@ sequenceDiagram
     The person signs in if they need to, sees your app's name, description and picture, and chooses **Authorize** or **Deny**. The page also names the workspace the access goes to. Someone in more than one workspace switches to the right one in PostQueen first, then opens the page again.
 
     <Note>
-    Only a workspace Admin or Super Admin can authorize an app. The token acts with full rights on the workspace, like its API key, so a regular member cannot hand one out.
+    Only a workspace Admin or Super Admin can authorize an app. The token acts with full rights on the workspace, like its API key, so a regular member cannot hand one out. A member can still choose **Deny**, and your callback then gets `error=access_denied`.
     </Note>
   </Step>
 
@@ -166,6 +166,10 @@ A registered client gets a `pcd_` Client ID and differs from an app made under *
 | PKCE | Optional | Required for a client without a secret, with `S256` |
 | Refresh token | `refresh_token` and `expires_in` in the token answer | None. A `refresh_token` grant answers `unsupported_grant_type` |
 | Callbacks allowed | The one URL you set | `https`, `http` on `localhost`, `127.0.0.1` or `[::1]`, or a private scheme such as `cursor://` |
+
+On the consent screen, a registered client's name is the one it gave itself, so the page also names where it sends the person back: "After you choose, you will be sent to" and the host of the `redirect_uri`, such as `claude.ai` or `127.0.0.1:33418`, then "This app registered itself, so PostQueen has not checked its name. Continue only if you started this connection and recognize this address." An app made under **OAuth apps** shows neither line.
+
+Registration is limited to 60 an hour from one client address, and the request over it answers `429`. A request takes up to 10 `redirect_uris` of up to 2,048 characters each, and a `client_name` of up to 256 characters, of which the first 100 are kept.
 
 A registered client that nobody has approved after 30 days may be removed. The answer carries `client_id`, `client_secret` (only for a client with a secret, shown once), `redirect_uris`, `token_endpoint_auth_method`, `grant_types: ["authorization_code"]` and `scope`. A callback that breaks the rules answers `400 invalid_redirect_uri`.
 

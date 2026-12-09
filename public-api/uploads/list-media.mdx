@@ -13,4 +13,14 @@ curl "https://api.postqueen.ai/public/v1/media?search=launch&page=1" \
   -H "Authorization: YOUR_API_KEY"
 ```
 
+`search` takes up to 200 characters. `type` keeps one kind of file, told apart by the file's address the way the app's media library does:
+
+| `type` | Files |
+|---|---|
+| `video` | MP4 and WebM |
+| `image` | Everything that is not a video, GIFs included |
+| `image-static` | JPEG and PNG only |
+
+`search` and `type` filter the whole library before it is cut into pages, and `pages` counts the pages of what is left. Another `type` answers `400`. A file PostQueen's AI made has `aiGenerated: true`. On X, YouTube and TikTok, a post you put it on carries the network's Made with AI label unless your request sets the field: see [Made with AI](/using/ai-images-and-video#made-with-ai).
+
 A video that is still being converted is left out until it is ready. To follow one you just uploaded, use [Get media status](/public-api/uploads/media-status) with the id the upload returned.

@@ -4,7 +4,7 @@ description: "A channel's metrics over time, such as followers and impressions, 
 openapi: "GET /analytics/{integration}"
 ---
 
-`{integration}` is the channel's `id` from [List channels](/public-api/integrations/list), not the network name. `date` is the number of days to look back.
+`{integration}` is the channel's `id` from [List channels](/public-api/integrations/list), not the network name. `date` is the number of days to look back, matched to a range the network offers.
 
 ```bash
 curl -H "Authorization: YOUR_API_KEY" \
@@ -13,7 +13,7 @@ curl -H "Authorization: YOUR_API_KEY" \
 
 ## Which channels report
 
-Nine networks return channel metrics: Instagram, TikTok, YouTube, Facebook Page, X, LinkedIn Page, Threads, Pinterest and Google Business Profile. Every other channel answers `[]`, and that includes every network Available on PostQueen today. The app offers 7, 30 and 90 days, 7 and 30 on Instagram, Threads and TikTok, and 7 on X; the API passes your number to the network as it is. An answer is kept for an hour per channel and range, so asking again within the hour returns the same numbers. X is the exception: the API never asks X. It returns the last 7 days as of the last time someone chose **Refresh** in [Analytics](/using/analytics#good-to-know), whatever `date` you send, and `[]` before the first refresh.
+Nine networks return channel metrics: Instagram, TikTok, YouTube, Facebook Page, X, LinkedIn Page, Threads, Pinterest and Google Business Profile. Every other channel answers `[]`, and that includes every network Available on PostQueen today. The ranges are 7, 30 and 90 days, 7 and 30 on Instagram, Threads and TikTok, and 7 on X. The API loads the shortest range that covers your `date`: `date=14` loads 30 days, a number above the longest range loads the longest, and a missing or invalid `date` loads 7. The answer does not say which range it used. An answer is kept for an hour per channel and range, so asking again within the hour returns the same numbers. X is the exception: the API never asks X. It returns the last 7 days as of the last time someone chose **Refresh** in [Analytics](/using/analytics#good-to-know), whatever `date` you send, and `[]` before the first refresh.
 
 ## Reading the numbers
 
@@ -21,7 +21,7 @@ Each series has one value per day, and `total` is already worked out for the who
 
 ## Compare with the period before
 
-Facebook Page, Threads, YouTube and LinkedIn Page also load the same range one period earlier, when `date` is a range the app offers for them: 7, 30 or 90 days, and 7 or 30 on Threads. Each metric then carries `previous`, with the earlier `total` and the first and last day compared (`from` and `to`). When a network reports its latest days late, both periods are compared over the same number of days. YouTube's **Subscribers Lost** has `lowerIsBetter: true`, since a rise there is bad news.
+Facebook Page, Threads, YouTube and LinkedIn Page also load the same range one period earlier. Each metric then carries `previous`, with the earlier `total` and the first and last day compared (`from` and `to`). When a network reports its latest days late, both periods are compared over the same number of days. YouTube's **Subscribers Lost** has `lowerIsBetter: true`, since a rise there is bad news.
 
 One metric of a Facebook Page over 7 days, with its seven `data` points left out:
 

@@ -104,6 +104,15 @@ The AI Copilot streams its replies and sends `X-Accel-Buffering: no`, which Ngin
   <Accordion title="The page loads, sign-in does not stick">
     `FRONTEND_URL` does not match the address in the browser. See **Tell PostQueen its address** above.
   </Accordion>
+  <Accordion title="Saving fails with 403 Invalid origin">
+    Pages load, but every change fails: saving a post, a setting or a channel. The browser's network tab shows `403` with `Invalid origin`. A change made in the browser has to come from the address in `FRONTEND_URL`, with the same scheme, host and port. `http` and `https`, `localhost` and `127.0.0.1`, or the server's LAN IP and its domain each count as a different address. Behind HTTPS, `FRONTEND_URL` has to start with `https://`. Only `FRONTEND_URL` counts here, not `MAIN_URL`. The backend logs the address it refused, at most once a minute:
+
+    ```bash
+    docker compose logs postqueen | grep "Refused a"
+    ```
+
+    The line names both addresses, for example `Refused a POST signed in by the session cookie from origin http://192.168.1.20:4007; FRONTEND_URL is https://postqueen.example.com.` Set `FRONTEND_URL`, `MAIN_URL` and `NEXT_PUBLIC_BACKEND_URL` to the address people open, then recreate the container. Nobody is signed out by the refusal, and apps and scripts that send an API key are not affected.
+  </Accordion>
 </AccordionGroup>
 
 ## Related

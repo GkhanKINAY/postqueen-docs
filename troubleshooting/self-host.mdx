@@ -45,6 +45,9 @@ At start, after `Backend started successfully on port 3000`, the backend checks 
   <Accordion title="Origin not allowed">
     The backend accepts browser requests only from `FRONTEND_URL` and `MAIN_URL`. Opening PostQueen on any other host or port is refused. Set both to the address people use.
   </Accordion>
+  <Accordion title="Saving fails with 403 Invalid origin">
+    Pages load, but every change fails with `403` and `Invalid origin`. A change made in the browser has to come from `FRONTEND_URL`'s exact scheme, host and port, so opening PostQueen at the server's IP, at `127.0.0.1`, or over `http` while `FRONTEND_URL` says `https` is refused. `docker compose logs postqueen | grep "Refused a"` shows the address that was refused next to `FRONTEND_URL`. Set `FRONTEND_URL` to the address in the browser and recreate the container. [Nginx](/reverse-proxies/nginx) has the details.
+  </Accordion>
   <Accordion title="Everyone was signed out after a restart">
     `JWT_SECRET` changed. It signs every session. If `ENCRYPTION_KEY` was never set, the same value also encrypted the API key and the stored credentials of networks such as Bluesky and WordPress, and those stop working too. **Put the old value back**: that recovers everything. Then set `ENCRYPTION_KEY` to that same value before you rotate `JWT_SECRET`. See [Encryption keys](/configuration/reference#encryption-keys).
   </Accordion>
