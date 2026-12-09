@@ -259,7 +259,7 @@ A private install needs none of this: without both Stripe keys there is no billi
 | `STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY` | Together they turn on plans, limits and checkout. |
 | `STRIPE_SIGNING_KEY` | Signing secret of the Stripe webhook, which points at `NEXT_PUBLIC_BACKEND_URL` + `/payment/stripe`. The code reads events in Stripe API version `2026-11-18.endive`, so create the endpoint on that version: `scripts/stripe-setup.mjs` does, and warns about an existing endpoint on another one. Stripe never changes an endpoint's version, so moving one means a new endpoint with a new signing secret. |
 | `STRIPE_DISCOUNT_ID` | A Stripe coupon offered as a win-back discount. Unset, none is offered. |
-| `TRIAL_FEATURE_LOCKS` | `true` holds back what costs the most per use until a trial's first payment: connecting X, Seedance video, clipping and the AI Copilot. Each one then offers to end the trial now. Unset or anything else, the trial is the whole plan and those features spend the trial's credits, as on PostQueen's cloud. The backend, the orchestrator and the frontend read it. |
+| `TRIAL_FEATURE_LOCKS` | `true` holds back what costs the most per use until a trial's first payment: connecting X, Seedance video, clipping and the AI Copilot. Each one then offers to end the trial now. Unset or anything else, those features work during the trial and are paid from the workspace's credits, as on PostQueen's cloud. The backend, the orchestrator and the frontend read it. |
 | `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_SECRET_KEY`, `IN_APP_PURCHASE_REJECT_SANDBOX` | Subscriptions sold in a mobile app of your own through RevenueCat. The webhook points at `NEXT_PUBLIC_BACKEND_URL` + `/payment/revenuecat`. |
 
 ## Interface
