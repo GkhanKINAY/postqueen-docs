@@ -42,14 +42,14 @@ Each link works once. An emailed invite adds only the account with the address i
 
 | Role | What it can do |
 |---|---|
-| **Super Admin** | The workspace owner. Everything an Admin can do, plus renaming the workspace and handing ownership to an Admin |
-| **Admin** | Billing, inviting and removing members, revealing and rotating the API key, OAuth apps, approving apps that ask to sign in, [webhooks](/using/webhooks), and the API keys of the services under **Settings > Integrations**, such as HeyGen and Reel.Farm |
-| **User** | Everything else: channels, posts, the calendar, media and analytics. Users see the webhooks with their addresses shortened, and use the services an admin connected |
+| **Super Admin** | The workspace owner. Everything an Admin can do, plus changing members' roles, renaming the workspace and handing ownership to an Admin |
+| **Admin** | Billing, inviting and removing members, revealing and rotating the API key, OAuth apps, approving apps that ask to sign in, and [webhooks](/using/webhooks) |
+| **User** | Everything else: channels, posts, the calendar, media and analytics, and the API keys of the services under **Settings > Integrations**, such as HeyGen and Reel.Farm. Users see the webhooks with their addresses shortened |
 
 On each member's row you can:
 
-- Change the **Role** of anyone whose role is below yours, to **User** or **Admin**.
-- Remove anyone whose role is below yours with the trash button. Their account stays; they only leave this workspace.
+- As the Super Admin, change the **Role** of any other member who is not a Super Admin to **User** or **Admin**. PostQueen emails the member, with the subject "Your role in *workspace* changed". If that email cannot be sent, the role still changes and the app says "Role updated, but the notification email could not be sent".
+- As an Admin or the Super Admin, remove a member whose role is the same as yours or below it with the trash button, so an Admin can remove another Admin. Their account stays; they only leave this workspace. The last Super Admin is never removed.
 - **Leave** the workspace yourself from your own row, after "Are you sure you want to leave this workspace?". Anyone can also leave from the workspace switcher: see [Leave a workspace](#leave-a-workspace).
 
 ## Leave a workspace
@@ -107,6 +107,8 @@ Clients do not need a seat in the workspace to see a post. Send them the post's 
 | “This workspace's plan does not include team members, so you could not join it. Ask the workspace admin to upgrade the plan.” | The workspace's plan no longer has team members. An admin chooses a plan with them, Growth or higher, and sends a new invite. |
 | “This invitation was sent to another email address. Sign in with that address to join the workspace.” | Sign out, then open the link again and sign in with the address the invite was sent to. |
 | “Only a workspace admin can do this. Please ask an admin of this workspace.” | The action is for Admins and Super Admins, such as billing, the team or the API key. Ask one of them. Through the API, the answer is `403`. |
+| “Only the Super Admin can change team member roles” | Only the Super Admin sees the **Role** picker. Ask them to change the role. |
+| “The last Super Admin cannot be removed” | Hand the workspace over first, so another member is Super Admin. |
 | “The last Super Admin cannot leave the workspace” | Make another member an Admin and [hand the workspace over](#hand-the-workspace-to-someone-else), then leave. |
 
 ## Next steps

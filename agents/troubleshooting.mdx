@@ -49,15 +49,13 @@ Find the symptom or the message you see. Most failures come from the key, from a
 
 | What the agent reports | What it means | What to do |
 |---|---|---|
-| `<channel>: This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.` | The channel's sign-in to its network expired | Reconnect the channel on the **Channels** page, then ask again |
-| `<channel>: This channel is disabled. Enable it from Channels before you schedule posts to it.` | The channel is turned off. Drafts are refused too | Choose **Enable Channel** on the channel's page, then ask again |
-| `<channel>: The connection of this channel was not finished. ...` | Connecting the channel stopped before its page or account was picked | Finish connecting it on the **Channels** page, then ask again |
 | `This workspace has used its 300 posts through MCP for this hour. Nothing was created. ...` | The agent scheduled 300 posts this hour, each channel and time one post. A call bigger than what is left says how many are left instead | Wait the minutes it names, or schedule fewer at a time. See [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp) |
 | `This workspace has used its 300 uploads through the PostQueen API and MCP for this hour. Nothing was uploaded. ...` | `uploadFromUrlTool` shares the hourly count of the API's upload from a link | Wait the minutes it names |
-| A channel is missing from the list | `integrationList` leaves out channels that are turned off, need to be reconnected or were not finished connecting | Fix the channel on the **Channels** page |
+| `integrationList` shows a channel with `disabled`, `refreshNeeded` or `inBetweenSteps` set to `true` | The channel is turned off, needs to be reconnected, or was never finished connecting. A post to it is saved, but fails at its time with a notice that says how to fix the channel | Fix the channel on the **Channels** page before the post's time: **Enable Channel**, reconnect it, or finish connecting it |
 | `This workspace has no active plan, or no posts left on its plan this month. ...` | The workspace has no active trial or plan | Start or renew the plan in **Billing**. See [plans](/cloud/plans) |
 | `<channel>: ... please fix it, and try integrationSchedulePostTool again.` | The post is missing a setting, or is too long for the network | The agent should read `integrationSchema` for that network and try again |
 | `Your post should have at least one character or one image.` | An item in the post is empty | Give every item text or media |
+| `This image is too large. Images can be up to 10 MB.` | `uploadFromUrlTool` or the upload panel got an image over 10 MB. A video can be up to 1 GB | Use a smaller image |
 | `File must have a valid extension: .png, .jpg, .jpeg, .gif, .webp, or .mp4` | An attachment is not a supported file | Bring the file in with `uploadFromUrlTool`, the upload panel or `generateImageTool`, and use the `path` it returns |
 | `The thumbnail must be a .jpg, .jpeg or .png file` | An attachment's `thumbnail` is not a JPEG or PNG | Upload a `.jpg`, `.jpeg` or `.png` picture and use its `path` as the `thumbnail` |
 | `Method "..." not found for this integration, ...` | The agent asked for a helper this network does not have | The agent should use a `methodName` from `integrationSchema` |
@@ -143,7 +141,9 @@ These are caught before anything is sent. Each prints a line starting with `❌`
 | `Your post should have at least one character or one image.` | An item has no text and no media |
 | `File must have a valid extension: .png, .jpg, .jpeg, .gif, .webp, or .mp4` | Pass a `path` from `postqueen upload`, of a type posts accept. See [upload media](/cli/media-upload) |
 | `type must be one of: draft, schedule, now, update` | The `type` in your `--json` file is wrong. Use `schedule`, `draft` or `now` |
-| `Cannot change status of a published or errored post` | `posts:status` works only before a post goes out |
+| `Cannot change status of a published post` | `posts:status` works only on a post that has not been published. A failed post can be scheduled again or kept as a draft |
+| `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.` | PostQueen is still trying the failed post again. Leave it until it finishes |
+| `This post may be live on ... already. ...` | The failed post may have gone out. Check the network, and if it is not there, duplicate the post and schedule the copy |
 | `API Error (404): {"msg":"Tool not found"}` | `integrations:trigger` got a helper name the channel does not have. The names are under `tools` in `integrations:settings` |
 | `API Error (429)` | The workspace reached its 30 `posts:create` runs in an hour or its 300 uploads. Wait an hour from the run that went over, and put several channels in one `-i` rather than one command per channel |
 
