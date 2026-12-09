@@ -43,7 +43,7 @@ Then, in the post:
 
 ## What it accepts
 
-PostQueen reads the type from the file's bytes, not its name, and stores images up to 10 MB and videos up to 1 GB. A larger file answers `400` with `This image is too large. Images can be up to 10 MB.` or `This video is too large. Videos can be up to 1 GB.` Each network then has its own, much smaller limits when it publishes.
+PostQueen reads the type from the file's bytes, not its name, and stores images up to 10 MB and videos up to 1 GB. An image over 10 MB answers `400` with `This image is too large. Images can be up to 10 MB.`, and a file over 1 GB answers `413` with `File too large`. Each network then has its own, much smaller limits when it publishes.
 
 | Type | Stored | Can go on a post |
 |---|---|---|

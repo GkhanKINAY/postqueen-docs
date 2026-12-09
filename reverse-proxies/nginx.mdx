@@ -88,7 +88,7 @@ The commands are for Ubuntu and Debian.
   </Step>
 </Steps>
 
-The AI Copilot streams its replies, and the notification stream (`/notifications/stream` on the backend address, server-sent events) keeps a connection open for about a minute at a time, with a comment every 25 seconds. Both send `X-Accel-Buffering: no`, which Nginx honors, so no buffering setting is needed, and the default 60-second `proxy_read_timeout` is enough. PostQueen uses no WebSockets in production, so no `Upgrade` headers are needed either.
+The AI Copilot streams its replies, and the notification stream (`/notifications/stream` on the backend address, server-sent events) keeps a connection open for about a minute at a time, with a `ping` event every 25 seconds. Both send `X-Accel-Buffering: no`, which Nginx honors, so no buffering setting is needed, and the default 60-second `proxy_read_timeout` is enough. PostQueen uses no WebSockets in production, so no `Upgrade` headers are needed either.
 
 ## If it does not work
 

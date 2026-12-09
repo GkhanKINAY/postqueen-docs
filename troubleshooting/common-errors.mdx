@@ -60,7 +60,7 @@ In the composer, most messages start with the channel's name, so you know which 
 | Message | What to do |
 |---|---|
 | “This image is too large. Images can be up to 30 MB.” or “... up to 10 MB.” | A JPEG, PNG or WebP can be up to 30 MB, which PostQueen compresses before it uploads. A GIF, and any image sent through the API, an agent or the CLI, can be up to 10 MB. Use a smaller image. |
-| “File is too large. Maximum size allowed is 1GB.” or “This video is too large. Videos can be up to 1 GB.” | A video can be up to 1 GB. Compress the video, or upload a smaller file. |
+| “File is too large. Maximum size allowed is 1GB.” | A video can be up to 1 GB. Compress the video, or upload a smaller file. |
 | “Upload size limit exceeded. Maximum 1 GB per upload session.” | Add fewer files at a time. |
 | A file type "is not allowed" | The app takes JPG, PNG, GIF and WebP images and MP4 and MOV videos, and the message lists the types that place accepts. A MOV is converted to MP4 after upload. |
 | “The video could not be converted.” | Export the video as MP4 yourself and upload it again. |
@@ -97,7 +97,7 @@ In the composer, most messages start with the channel's name, so you know which 
 | `Cannot change status of a published post` (400) | A published post stays published. To publish it again, send it with [Create a post](/public-api/posts/create) and `"republish": true`. |
 | `This post was already published, so it cannot be saved as a draft. To edit it without publishing it again, use type 'update'.` (400) | Send the change with `type: "update"`. |
 | `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.` (400) | PostQueen is retrying the failed post. Wait until it is published or fails, then change it. |
-| `This post may be live on <network> already. Please check your ... account first, to avoid duplicates. ...` (400) | PostQueen could not confirm the failed post went out, or it kept its link. Check the account. If the post is not there, duplicate it and schedule the copy, or through the API pass `"republish": true`. |
+| `This post may be live on <network> already. Please check your ... account first, to avoid duplicates. ...` (400) | PostQueen could not confirm the failed post went out, or it kept its link. Check the account. If the post is not there, duplicate it and schedule the copy. For a draft made from it and sent with `POST /posts`, `"republish": true` sends it anyway. |
 | `Post not found` (404) | The ID is wrong, or the post was already deleted. |
 | “This workspace has no active plan, or no posts left on its plan this month.” | Your agent's schedule tool was refused. Choose or renew a plan on **Billing**, then ask again. |
 | `A scheduled post cannot be moved to a date that already passed. To publish it now, use type 'now', or 'schedule' with that date.` (400) | An `update` that moves a scheduled post may not move it into the past. Use `now`, or `schedule` with the date. |
