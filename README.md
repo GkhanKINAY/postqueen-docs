@@ -55,8 +55,10 @@ PostQueen is a social media scheduler with an AI copilot. It schedules posts to 
 | AI agents and MCP | Connecting Grok Bot, Muse, ChatGPT, Claude, Codex, Cursor and other agents | [/agents/overview](https://docs.postqueen.ai/agents/overview) · [/mcp/introduction](https://docs.postqueen.ai/mcp/introduction) |
 | CLI | The `postqueen` command line | [/cli/introduction](https://docs.postqueen.ai/cli/introduction) |
 | Public API | How to authenticate, and the main endpoints with examples | [/public-api/introduction](https://docs.postqueen.ai/public-api/introduction) |
+| Add PostQueen to your app | Pick between the API key, OAuth, MCP, the CLI, the SDK and n8n, and the OAuth2 flow end to end | [/public-api/build-on-postqueen](https://docs.postqueen.ai/public-api/build-on-postqueen) · [/public-api/oauth](https://docs.postqueen.ai/public-api/oauth) |
 | Self-hosting | Docker Compose, Kubernetes, configuration and reverse proxies | [/installation/overview](https://docs.postqueen.ai/installation/overview) · [/configuration/reference](https://docs.postqueen.ai/configuration/reference) |
-| Help | Common errors, failed posts and how to reach a person | [/troubleshooting/common-errors](https://docs.postqueen.ai/troubleshooting/common-errors) · [/support](https://docs.postqueen.ai/support) |
+| Help | Common errors, failed posts, what's new in each release and how to reach a person | [/troubleshooting/overview](https://docs.postqueen.ai/troubleshooting/overview) · [/whats-new](https://docs.postqueen.ai/whats-new) · [/support](https://docs.postqueen.ai/support) |
+| Contribute | Issues, the CLA, the checks, the code rules and translations | [/contributing/overview](https://docs.postqueen.ai/contributing/overview) |
 
 The site also serves [`llms.txt`](https://docs.postqueen.ai/llms.txt) and `llms-full.txt`, so AI assistants can read the whole site in one request.
 

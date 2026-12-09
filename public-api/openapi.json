@@ -3864,7 +3864,7 @@
             "name": "code_challenge",
             "in": "query",
             "required": false,
-            "description": "PKCE challenge. Required for a registered client without a secret",
+            "description": "PKCE challenge, `S256` only. Required for a registered client without a secret, optional for one with a secret. An app made under Connections > OAuth apps does not use PKCE: the value is accepted and ignored",
             "schema": {
               "type": "string"
             }
@@ -3873,7 +3873,7 @@
             "name": "code_challenge_method",
             "in": "query",
             "required": false,
-            "description": "PKCE method. A registered client must use `S256`",
+            "description": "PKCE method. Only `S256` is accepted; a registered client that leaves it out is checked as `S256`",
             "schema": {
               "type": "string"
             }
@@ -3934,6 +3934,14 @@
                         "redirectUrl": {
                           "type": "string",
                           "description": "Where PostQueen sends the user after they approve or deny"
+                        },
+                        "dynamic": {
+                          "type": "boolean",
+                          "description": "`true` for a client that registered itself. The consent screen then says that PostQueen has not checked its name"
+                        },
+                        "redirectHost": {
+                          "type": "string",
+                          "description": "Only for a client that registered itself: the host of the `redirect_uri`, which the consent screen names"
                         }
                       }
                     },
@@ -3979,7 +3987,7 @@
           "OAuth"
         ],
         "summary": "Get an access token",
-        "description": "Exchanges the code from your callback for a `pos_` access token, or answers a refresh for an app made under Connections > OAuth apps. Call it from your server. Send the client secret in the body, or the id and secret as HTTP Basic in `Authorization`. A public client registered with `token_endpoint_auth_method: none` sends no secret and proves itself with `code_verifier`. The code works once, for 10 minutes.\n\nThe token does not expire. It stops working when the person revokes the app under **Connections > Approved Apps**, when they leave the workspace, are disabled or delete their account, or when they approve the app again (the new token replaces it). An app made under Connections > OAuth apps also gets a `refresh_token` and an `expires_in` of ten years, for clients that expect them. The refresh token is the access token itself: the `refresh_token` grant hands the same token back, and it stops working when the access token does. A registered client gets neither field, and its `refresh_token` grant answers `unsupported_grant_type`.\n\nOn `/public/v1`, send the token in `Authorization`, as it is or after `Bearer `. Outside `/public/v1`; takes no API key.",
+        "description": "Exchanges the code from your callback for a `pos_` access token, or answers a refresh for an app made under Connections > OAuth apps. Call it from your server. Send the client secret in the body, or the id and secret as HTTP Basic in `Authorization`. The body may be JSON or form-encoded. A public client registered with `token_endpoint_auth_method: none` sends no secret and proves itself with `code_verifier`. The code works once, for 10 minutes.\n\nThe token does not expire. It stops working when the person revokes the app under **Connections > Approved Apps**, when they leave the workspace, are disabled or delete their account, or when they approve the app again in the same workspace (the old token stops at that moment, before the new code is exchanged). An app made under Connections > OAuth apps also gets a `refresh_token` and an `expires_in` of ten years, for clients that expect them. The refresh token is the access token itself: the `refresh_token` grant hands the same token back, and it stops working when the access token does. A registered client gets neither field, and its `refresh_token` grant answers `unsupported_grant_type`.\n\nOn `/public/v1`, send the token in `Authorization`, as it is or after `Bearer `. Outside `/public/v1`; takes no API key.",
         "operationId": "oauthToken",
         "security": [],
         "servers": [
@@ -4021,11 +4029,11 @@
                   },
                   "code_verifier": {
                     "type": "string",
-                    "description": "The PKCE verifier, required when the authorization request carried a code_challenge"
+                    "description": "The PKCE verifier. Required for a registered client whose consent request carried a `code_challenge`. An app made under Connections > OAuth apps does not use PKCE"
                   },
                   "redirect_uri": {
                     "type": "string",
-                    "description": "Required when the authorization request carried one, and must match it"
+                    "description": "Required for a registered client: the same `redirect_uri` its consent request used. An app made under Connections > OAuth apps leaves it out"
                   }
                 },
                 "required": [
@@ -4037,6 +4045,48 @@
                 "code": "AUTHORIZATION_CODE",
                 "client_id": "pca_YOUR_CLIENT_ID",
                 "client_secret": "pcs_YOUR_CLIENT_SECRET"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant_type": {
+                    "type": "string",
+                    "enum": [
+                      "authorization_code",
+                      "refresh_token"
+                    ],
+                    "description": "`authorization_code` to exchange a code, or `refresh_token` to refresh the token of an app made under Connections > OAuth apps"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "The authorization code from your callback URL. Required with `authorization_code`"
+                  },
+                  "refresh_token": {
+                    "type": "string",
+                    "description": "The `refresh_token` from an earlier answer. Required with `refresh_token`"
+                  },
+                  "client_id": {
+                    "type": "string",
+                    "description": "Your app's Client ID. Leave it out when you send it in a Basic Authorization header"
+                  },
+                  "client_secret": {
+                    "type": "string",
+                    "description": "Your app's Client Secret (starts with `pcs_`). Leave it out with Basic auth, or for a public PKCE client"
+                  },
+                  "code_verifier": {
+                    "type": "string",
+                    "description": "The PKCE verifier. Required for a registered client whose consent request carried a `code_challenge`. An app made under Connections > OAuth apps does not use PKCE"
+                  },
+                  "redirect_uri": {
+                    "type": "string",
+                    "description": "Required for a registered client: the same `redirect_uri` its consent request used. An app made under Connections > OAuth apps leaves it out"
+                  }
+                },
+                "required": [
+                  "grant_type"
+                ]
               }
             }
           }

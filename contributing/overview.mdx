@@ -1,0 +1,99 @@
+---
+title: "Contribute to PostQueen"
+sidebarTitle: "How to contribute"
+description: "How a change gets into PostQueen: the repositories, an issue first, the Contributor License Agreement, the checks every pull request passes, and the code rules the maintainers review against."
+icon: "git-pull-request"
+keywords:
+  - contribute
+  - pull request
+  - cla
+  - developer guide
+  - open source
+---
+
+PostQueen is open source under AGPL-3.0, and the app, the docs, the CLI, the n8n node and the install files all take contributions. This page is the path from an idea to a merged pull request. [Development environment](/installation/development) gets the code running on your machine.
+
+## Where things live
+
+| Repository | What it holds | License |
+|---|---|---|
+| [postqueen-app](https://github.com/GkhanKINAY/postqueen-app) | The app: web app, API, background workers, the browser extension and the `@postqueen/node` SDK | AGPL-3.0 |
+| [postqueen-docs](https://github.com/GkhanKINAY/postqueen-docs) | These docs | MIT |
+| [postqueen-agent](https://github.com/GkhanKINAY/postqueen-agent) | The `postqueen` CLI and the agent skill | See the repository |
+| [postqueen-n8n](https://github.com/GkhanKINAY/postqueen-n8n) | The n8n community node | See the repository |
+| [postqueen-docker-compose](https://github.com/GkhanKINAY/postqueen-docker-compose), [postqueen-helmchart](https://github.com/GkhanKINAY/postqueen-helmchart) | The Compose files and the Helm chart | See the repository |
+
+## From idea to pull request
+
+<Steps>
+  <Step title="Open an issue first">
+    Use **Bug report** for something broken and **Feature request** for something new, on [postqueen-app's issues](https://github.com/GkhanKINAY/postqueen-app/issues/new/choose). The maintainers say early whether a change fits, which saves you building something that cannot be merged. A fix of under three lines, such as a typo, can go straight to a pull request.
+  </Step>
+  <Step title="Fork and branch">
+    Fork the repository, clone your fork, and start a branch from `main`, such as `feature/your-feature-name`.
+  </Step>
+  <Step title="Make one change">
+    A pull request fixes one issue. Follow the [code rules](#code-rules) below and run the [checks](#checks-every-pull-request-passes) before you push.
+  </Step>
+  <Step title="Open the pull request against main">
+    Fill in the pull request template: what kind of change it is, why it was needed with the issue linked, and the checklist.
+  </Step>
+  <Step title="Accept the Contributor License Agreement">
+    Tick the CLA box in the template. Read the [Individual CLA](https://github.com/GkhanKINAY/postqueen-app/blob/main/ICLA.md) if you contribute for yourself, or the [Entity CLA](https://github.com/GkhanKINAY/postqueen-app/blob/main/CCLA.md) if you contribute for a company. You accept it once, and it covers every later contribution.
+  </Step>
+</Steps>
+
+<Warning>
+Pull requests written mainly by AI tools are not accepted, and may be closed without review. A contribution must be your own work.
+</Warning>
+
+## Checks every pull request passes
+
+CI runs these on every pull request to postqueen-app. `main` accepts a merge only when Build, ESLint and Dependency Scan are green:
+
+| Check | What it runs | Run it yourself |
+|---|---|---|
+| **Build** | The workflow file check, the UI migration guard (types, the API endpoints the web app calls, the translation keys, the routes, the plan gates and animations that respect reduced motion), the tests, and the production build | `scripts/ui-migration-check.sh`, `pnpm test`, `pnpm run build` |
+| **ESLint** | The linter, over the whole repository | `pnpm run lint`, from the repository root only |
+| **Dependency Scan** | Known vulnerabilities in the dependencies you add or change | |
+| **Code Quality Analysis** | CodeQL | |
+
+If your change is meant to move a list the UI migration guard keeps, such as adding a translation key or a route, run `scripts/ui-migration-check.sh --update`, commit the new baseline, and say why in the pull request.
+
+## Code rules
+
+The maintainers review against these. Most come from the repository's own guide for contributors and coding agents.
+
+- **pnpm only.** No other package manager, and no lockfile from one.
+- **Backend in layers.** DTO, then controller, then service, then repository, with no shortcuts; some features add a manager between the controller and the service. Server logic lives in `libraries/nestjs-libraries`; `apps/backend` mostly holds controllers.
+- **Prisma, never raw SQL.** A schema change comes with a migration in `libraries/nestjs-libraries/src/database/prisma/migrations`, and must keep working for the accounts already in production.
+- **Never edit a workflow that is already on `main`.** Changing a Temporal workflow fails every run of it in progress. Add a new, versioned workflow and point its callers at it. The same goes for an activity's parameters: add a new activity and a new workflow that uses it.
+- **Keep generic code generic.** No network-specific branch, such as a check for Facebook, in shared code. Add a method to the provider interface, call it from the shared code, and implement it in the network's provider. [Add a network](/configuration/create-provider) shows the pattern.
+- **Frontend.** Write components yourself instead of installing UI component libraries. Style with Tailwind 3 and the color tokens in `apps/frontend/src/app/colors.css`: no hex colors in components, and no `--color-custom*` variables. Fetch with SWR through the `useFetch` hook, one hook per request, within the rules of hooks and without disabling the lint rule.
+- **Every visible string is translated.** Use `t('key', 'English text')`, and keep right-to-left languages working. See [Translations](/contributing/translations).
+- **Match what is there.** New code should look like similar code elsewhere in the repository, not like a new pattern.
+
+## Contribute to the docs
+
+The docs are Mintlify pages in [postqueen-docs](https://github.com/GkhanKINAY/postqueen-docs). Its [contributing guide](https://github.com/GkhanKINAY/postqueen-docs/blob/main/CONTRIBUTING.md) has the style rules, the page templates and the checks: `npm run check`, `npm run check:facts`, `npm run validate`, `npm run links` and `npm run a11y`. Report a mistake in the docs as an issue there.
+
+## Report a security problem
+
+Do not open a public issue. Report it through [GitHub's private advisory form](https://github.com/GkhanKINAY/postqueen-app/security/advisories/new), as the [security policy](https://github.com/GkhanKINAY/postqueen-app/blob/main/SECURITY.md) describes, with the steps to reproduce it and its impact.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Development environment" icon="code" href="/installation/development">
+    Run PostQueen from source with hot reload.
+  </Card>
+  <Card title="Translations" icon="languages" href="/contributing/translations">
+    Fix a translation or add a string.
+  </Card>
+  <Card title="Add a network" icon="plug" href="/configuration/create-provider">
+    Write a provider for a new network.
+  </Card>
+  <Card title="Support" icon="headset" href="/support">
+    Questions that do not fit an issue.
+  </Card>
+</CardGroup>

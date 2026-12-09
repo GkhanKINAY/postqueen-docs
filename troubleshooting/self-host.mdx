@@ -25,14 +25,23 @@ At start, after `Backend started successfully on port 3000`, the backend checks 
   <Accordion title="The backend stops: UPLOAD_DIRECTORY is not set">
     The log says `STORAGE_PROVIDER is "local" but UPLOAD_DIRECTORY is not set`. Local storage needs a folder. In the official image, set `UPLOAD_DIRECTORY=/uploads` and `NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY=uploads`, as the Compose file does. See [Uploads and storage](/configuration/uploads).
   </Accordion>
-  <Accordion title="The database connection is refused">
-    Check `DATABASE_URL`. Inside a container, `localhost` is the container itself: use the service name, `postqueen-postgres` in the Compose file. `docker compose logs postqueen-postgres` should show `database system is ready to accept connections`. Outside Compose, the container must be on the same Docker network as the database.
+  <Accordion title="The database connection is refused: P1001 Can't reach database server">
+    The log shows `P1001: Can't reach database server at localhost:5432`, or `ECONNREFUSED` on port 5432. Check `DATABASE_URL`. Inside a container, `localhost` is the container itself: use the service name, `postqueen-postgres` in the Compose file. `docker compose logs postqueen-postgres` should show `database system is ready to accept connections`. Outside Compose, the container must be on the same Docker network as the database.
+  </Accordion>
+  <Accordion title="Redis refuses the connection: connect ECONNREFUSED 127.0.0.1:6379">
+    `REDIS_URL` points at `localhost`, which inside the container is the container itself. Use the service name, `redis://postqueen-redis:6379` in the Compose file, and check that `docker compose ps` shows `postqueen-redis` as healthy.
+  </Accordion>
+  <Accordion title="Temporal refuses the connection: ECONNREFUSED on port 7233">
+    The log shows `ECONNREFUSED` on port 7233, or `Failed to connect before the deadline`. `TEMPORAL_ADDRESS` must name the Temporal service, `temporal:7233` in the Compose file, and the `temporal` container must be healthy. Temporal waits for its own database and search service, so on a first start it can take a minute or two: `docker compose logs temporal` shows when it is ready.
+  </Accordion>
+  <Accordion title="Pages fail to load with fetch failed and ECONNREFUSED on port 3000">
+    The web app's server cannot reach the backend inside the container. `BACKEND_INTERNAL_URL` must stay `http://localhost:3000` in the official image, whatever your domain. If the backend runs as a service of its own, set it to that service's internal address: see [Split deployments](/reverse-proxies/split-deployments).
   </Accordion>
   <Accordion title="A port is already in use">
     Another program holds 4007, 7233 or 8080. Stop it, or change the left-hand number of that port in `docker-compose.yaml`. If you move 4007, change the port in `MAIN_URL`, `FRONTEND_URL` and `NEXT_PUBLIC_BACKEND_URL` too.
   </Accordion>
-  <Accordion title="Building from source runs out of memory">
-    The build needs more memory than running the image. Raise Node's limit for the build, `NODE_OPTIONS="--max-old-space-size=4096" pnpm run build`, but not above the machine's memory. On a small server, pull the published image instead of building.
+  <Accordion title="Building from source runs out of memory: JavaScript heap out of memory">
+    The build stops with `FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory`. The build needs more memory than running the image. Raise Node's limit for the build, `NODE_OPTIONS="--max-old-space-size=4096" pnpm run build`, but not above the machine's memory. On a small server, pull the published image instead of building.
   </Accordion>
 </AccordionGroup>
 
@@ -49,7 +58,7 @@ At start, after `Backend started successfully on port 3000`, the backend checks 
     Pages load, but every change fails with `403` and `Invalid origin`. A change made in the browser has to come from `FRONTEND_URL`'s exact scheme, host and port, so opening PostQueen at the server's IP, at `127.0.0.1`, or over `http` while `FRONTEND_URL` says `https` is refused. `docker compose logs postqueen | grep "Refused a"` shows the address that was refused next to `FRONTEND_URL`. Set `FRONTEND_URL` to the address in the browser and recreate the container. [Nginx](/reverse-proxies/nginx) has the details.
   </Accordion>
   <Accordion title="Everyone was signed out after a restart">
-    `JWT_SECRET` changed. It signs every session. If `ENCRYPTION_KEY` was never set, the same value also encrypted the API key and the stored credentials of networks such as Bluesky and WordPress, and those stop working too. **Put the old value back**: that recovers everything. Then set `ENCRYPTION_KEY` to that same value before you rotate `JWT_SECRET`. See [Encryption keys](/configuration/reference#encryption-keys).
+    `JWT_SECRET` changed. It signs every session. If `ENCRYPTION_KEY` was never set, the same value also encrypted channel tokens, the stored credentials of networks such as Bluesky and WordPress, and OAuth app secrets, and those stop working too: channels ask to be reconnected. The workspace API key keeps working. **Put the old value back**: that recovers everything. Then set `ENCRYPTION_KEY` to that same value before you rotate `JWT_SECRET`. See [Encryption keys](/configuration/encryption).
   </Accordion>
   <Accordion title="Continue with Google is denied, or only some accounts get in">
     Google sign-in uses the YouTube web client, `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET`, and its redirect URI `FRONTEND_URL` + `/integrations/social/youtube`. While the Google app is in **Testing**, only its listed test users can sign in: publish it, or add the person. See [YouTube setup](/installation/providers/youtube).

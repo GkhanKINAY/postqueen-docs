@@ -241,9 +241,60 @@ postqueen posts:create \
   -i "youtube-id"
 ```
 
+### LinkedIn
+
+No required settings. `post_as_images_carousel` turns two or more images into one swipeable document, titled with `carousel_name`. The same body works on a profile (`linkedin`) and a company page (`linkedin-page`).
+
+```bash
+A=$(postqueen upload slide-1.png | tail -n +2 | jq -r '.path')
+B=$(postqueen upload slide-2.png | tail -n +2 | jq -r '.path')
+
+postqueen posts:create \
+  -c "Three things we changed in the spring menu." \
+  -m "$A,$B" \
+  -s "2026-10-01T09:00:00Z" \
+  --settings '{"post_as_images_carousel":true,"carousel_name":"Spring menu"}' \
+  -i "linkedin-id"
+```
+
+Extra `-c` items become comments under the post. A carousel takes no video.
+
+### Pinterest
+
+Needs `board`, the id of the board the Pin is saved to, and at least one image or video. Find the ids with the channel's `boards` helper:
+
+```bash
+postqueen integrations:trigger pinterest-id boards
+
+postqueen posts:create \
+  -c "Spring salad with herbs from the market." \
+  -m "$IMG" \
+  -s "2026-10-01T09:00:00Z" \
+  --settings '{"board":"BOARD_ID","title":"Spring salad","link":"https://example.com/menu"}' \
+  -i "pinterest-id"
+```
+
+`title` (up to 100 characters), `link` and `dominant_color` are optional. A Pin takes up to 5 images of the same size, or one video with a cover image.
+
+### Discord
+
+Needs `channel`, the id of a text or announcement channel on the connected server. Find it with the `channels` helper:
+
+```bash
+postqueen integrations:trigger discord-id channels
+
+postqueen posts:create \
+  -c "**Spring menu** is live. Come by this weekend." \
+  -s "2026-10-01T09:00:00Z" \
+  --settings '{"channel":"CHANNEL_ID"}' \
+  -i "discord-id"
+```
+
+Discord receives Markdown, so `**bold**` shows as bold. Each message takes up to 1,980 characters.
+
 ## Every other network
 
-The settings for LinkedIn, Pinterest, Google Business Profile, Discord, Slack, Mastodon, Tumblr, Twitch, Kick, VK, Dribbble, MeWe, Whop, Telegram, Farcaster and Skool are on [posting settings by network](/public-api/providers/overview).
+The settings for Google Business Profile, Slack, Mastodon, Tumblr, Twitch, Kick, VK, Dribbble, MeWe, Whop, Telegram, Farcaster and Skool are on [posting settings by network](/public-api/providers/overview).
 
 ## Several networks in one command
 

@@ -1,0 +1,78 @@
+---
+title: "Translate PostQueen: fix a translation or add a string"
+sidebarTitle: "Translations"
+description: "Where the app's translations live, how to fix one, how to add a new string in every language, and the checks a translation change has to pass."
+icon: "languages"
+keywords:
+  - translation
+  - i18n
+  - localization
+  - language
+  - right to left
+---
+
+The PostQueen app speaks 14 languages: English, Hebrew, Russian, Chinese, French, Spanish, Portuguese, German, Italian, Japanese, Korean, Arabic, Turkish and Vietnamese. Hebrew and Arabic read right to left, and the whole layout flips for them. People pick one under **Settings > Language**.
+
+## Where the strings live
+
+Each language has one file in [postqueen-app](https://github.com/GkhanKINAY/postqueen-app), a flat list of keys and their text:
+
+```text
+libraries/react-shared-libraries/src/translation/locales/<language>/translation.json
+```
+
+The folder names are language codes: `en`, `he`, `ru`, `zh`, `fr`, `es`, `pt`, `de`, `it`, `ja`, `ko`, `ar`, `tr` and `vi`. Two more folders, `bn` and `ka_ge`, are kept but not offered in Settings. English, in `en`, is the source for every other language.
+
+In the code, a visible string is `t('key', 'English text')`. The English text in the code is only a fallback: the value in `en/translation.json` wins when the key is there.
+
+## Fix a translation
+
+<Steps>
+  <Step title="Find the key">
+    Search `en/translation.json` for the English text you see in the app. The key is on the left.
+  </Step>
+  <Step title="Change the value">
+    In the language's own `translation.json`, change the value of that key. Keep the key as it is, and keep every placeholder, a word in double curly braces such as the plan's name or a date, exactly as it is in English: the app fills them in.
+  </Step>
+  <Step title="Open a pull request">
+    One language or one area per pull request is easiest to review. Follow [How to contribute](/contributing/overview).
+  </Step>
+</Steps>
+
+## Add a string
+
+New text in the app needs a key in every language:
+
+<Steps>
+  <Step title="Use t() in the code">
+    Write `t('your_new_key', 'The English text')`. Name the key after its meaning, in lowercase with underscores.
+  </Step>
+  <Step title="Add the key to every language">
+    Add `"your_new_key": "The English text"` to `en/translation.json`, then the translated text to each of the other files, `bn` and `ka_ge` included. Insert it as one line. Do not run Prettier or another formatter on these files: they are not formatted that way, and it would rewrite every line.
+  </Step>
+  <Step title="Record the English text">
+    `i18n.lock`, at the root of the repository, keeps a checksum of each key's English text under `checksums:`. Add one line for the new key, indented like its neighbors, with the MD5 in hex of `string:`, the length of the English text as JavaScript counts it, `:`, and the text itself. For `Hello` that is the MD5 of `string:5:Hello`.
+  </Step>
+  <Step title="Update the baseline">
+    The UI migration guard in CI checks the set of translation keys. Run `scripts/ui-migration-check.sh --update`, commit the new baseline, and say in the pull request that you added keys.
+  </Step>
+</Steps>
+
+To change what an English string says, add it under a new key in every language rather than editing the old value. Otherwise the other languages keep the translation of the old text.
+
+## Good to know
+
+- Plain sentences translate best. Avoid building one sentence from several keys: word order differs between languages.
+- Check a right-to-left change in Hebrew or Arabic. Spacing that uses left and right instead of start and end breaks there.
+- Text written by a network, an AI model or a person in a post is not translated.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="How to contribute" icon="git-pull-request" href="/contributing/overview">
+    Issues, the CLA, the checks and the code rules.
+  </Card>
+  <Card title="Development environment" icon="code" href="/installation/development">
+    Run the app from source to see your change.
+  </Card>
+</CardGroup>

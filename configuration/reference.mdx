@@ -34,15 +34,15 @@ The start-up check reports these when they are missing, and URLs when they are n
 
 | Variable | What it is |
 |---|---|
-| `ENCRYPTION_KEY` | Encrypts the secrets PostQueen stores: the workspace API key, OAuth app client secrets, the passwords and keys typed in to connect networks such as Bluesky, WordPress and Nostr, and the Skool cookies. Unset, `JWT_SECRET` is used. |
+| `ENCRYPTION_KEY` | Encrypts the secrets PostQueen stores: channel tokens, the passwords and keys typed in to connect networks such as Bluesky, WordPress and Nostr, the Skool session, the keys under **Settings > Integrations**, and OAuth app client secrets and tokens. Unset, `JWT_SECRET` is used. |
 | `PREVIOUS_ENCRYPTION_KEY` | The key the data was encrypted with before the current one. Decryption tries `ENCRYPTION_KEY` first, then this. |
 | `ENCRYPT_INTEGRATION_TOKENS` | Unset or anything but `false`: channel OAuth tokens are stored encrypted. `false` stores them as the network issued them and, at the next start, writes the stored ones back that way. Set it only before going back to an image older than v3.6.102, which cannot read encrypted tokens: start once with `false`, wait for the log line `Decrypted N stored channel token row(s)`, then change the image. |
 
-A channel's OAuth access and refresh tokens, the ones a network hands back after sign-in, are encrypted with the same key. Tokens stored before that are encrypted when the app starts. A token is re-encrypted under a new key only when it is next written, and some never expire, so keep `PREVIOUS_ENCRYPTION_KEY` set after a rotation. Treat a database dump as sensitive all the same.
-
 - **On a new install**, set `ENCRYPTION_KEY` to its own random value before there is data. `JWT_SECRET` then only signs sessions, and rotating it only signs people out.
 - **On an install that never set it**, set `ENCRYPTION_KEY` to the current value of `JWT_SECRET`. Nothing needs re-encrypting, because that is the key already in use. After that you can rotate `JWT_SECRET` freely.
-- **To rotate `ENCRYPTION_KEY`**, copy the current value into `PREVIOUS_ENCRYPTION_KEY`, put the new value in `ENCRYPTION_KEY`, and recreate the container. Leave both set: a row is re-encrypted only when something rewrites it, so data nobody touches stays on the old key.
+- **To rotate `ENCRYPTION_KEY`**, copy the current value into `PREVIOUS_ENCRYPTION_KEY`, put the new value in `ENCRYPTION_KEY`, recreate the container, and rotate each OAuth app's secret. Leave both keys set.
+
+[Encryption keys](/configuration/encryption) lists what each key protects, what a changed or lost key breaks, and the log lines to look for.
 
 ## How switches are read
 
@@ -234,7 +234,7 @@ Details: [MCP on your server](/configuration/mcp).
 | `EVOLINK_API_KEY` | Turns on the **Seedance 2.0 (Audio + Video)** video type, made through [EvoLink](https://evolink.ai). This key is all it needs. |
 | `ELEVENSLABS_API_KEY`, `FAL_KEY` | Together with `OPENAI_API_KEY`, they turn on the **Image Text Slides** video type: OpenAI writes the slides, [fal](https://fal.ai) draws a picture for each and [ElevenLabs](https://elevenlabs.io) reads them aloud. It also needs ffmpeg, which the image ships. Note the spelling `ELEVENSLABS`. |
 
-A video type is offered only when its keys are set, and the keys are read when the container starts. With neither type set up, **AI Video** in the composer still opens the **Generate video** window, which reads "Video providers are not configured".
+A video type is offered only when its keys are set, and the keys are read when the container starts. With neither type set up, **AI Video** in the composer still opens the **Generate video** window, which reads "Video providers are not configured". [AI features](/configuration/ai) covers what each key turns on, the models, and why nothing is counted in credits on your own server.
 
 ## Billing
 

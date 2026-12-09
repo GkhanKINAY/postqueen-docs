@@ -11,7 +11,7 @@ Always, on every page:
 On every page that no longer carries an OVERHAUL-TODO marker (all pages on a
 release run): frontmatter has an icon (endpoint pages excepted), every image has
 alt text, no em dash, and
-the user tabs (every tab but Self-hosting) never mention self-hosting, PostQueen
+the user tabs (every tab but Self-hosting and Contribute) never mention self-hosting, PostQueen
 as open source, AGPL, Docker, `.env` or a server environment variable (the names
 in scripts/env-names.txt).
 
@@ -33,12 +33,18 @@ RELEASE = "--release" in sys.argv or os.environ.get("DOCS_RELEASE") == "1"
 ERRORS: list[str] = []
 
 SELF_HOST_TAB = "Self-hosting"
+# Contributors run the code: the Contribute tab may name Docker, .env and variables.
+SELF_HOST_TABS = {SELF_HOST_TAB, "Contribute"}
 MARKER = "OVERHAUL-TODO"
 # The docs home carries the fork line and the Pick your path links to Self-hosting (plan 3.1).
 # The "Agents you run" pages describe the agent's own install (Docker, its .env,
 # its self-hosted server); the server-variable ban still applies to them.
 SELF_HOST_WORDS_ALLOWED = {
     "introduction",
+    # The cloud overview compares the cloud with your own server (owner, 2026-12-09),
+    # and What's new marks the lines that concern only a server of your own.
+    "cloud/overview",
+    "whats-new",
     "agents/openclaw",
     "agents/hermes",
     "agents/nanoclaw",
@@ -272,7 +278,7 @@ def main() -> int:
         for alt in md_img_re.findall(body):
             if not alt.strip():
                 ERRORS.append(f"image without alt text in {rel}")
-        if tab and tab != SELF_HOST_TAB and slug not in SELF_HOST_WORDS_ALLOWED:
+        if tab and tab not in SELF_HOST_TABS and slug not in SELF_HOST_WORDS_ALLOWED:
             words = sorted({m.group(0) for m in self_host_re.finditer(text_only)})
             envs = sorted({m.group(0) for m in env_re.finditer(body)})
             if words:

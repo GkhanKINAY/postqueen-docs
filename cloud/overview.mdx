@@ -1,7 +1,7 @@
 ---
 title: "Plans and billing overview"
 sidebarTitle: "Overview"
-description: "How paying for PostQueen works: one subscription per workspace, the free trial, the four plans, credits, who manages billing, and the page that covers each topic."
+description: "How paying for PostQueen works: one subscription per workspace, what happens without one, the free trial, the four plans, credits, the cloud compared with your own server, and the page that covers each topic."
 icon: "wallet"
 keywords:
   - billing
@@ -33,7 +33,36 @@ PostQueen runs at [app.postqueen.ai](https://app.postqueen.ai). You pay per work
   </Step>
 </Steps>
 
-## Where each topic lives
+## Without a subscription
+
+PostQueen has no free plan. A workspace works while it has a plan or a free trial, and stops when it has neither:
+
+- **Admins and Super Admins** see the plan picker, **Choose a Plan**, in place of the app until they pick a plan. A workspace that never had a trial gets the {{trialDays}}-day free trial with it.
+- **Everyone else** sees "A subscription is needed", with the workspace switcher to move to another workspace, and is asked to talk to an admin.
+- **Scheduled posts** do not publish, and nothing new can be scheduled.
+- **The public API** answers `401` with "No subscription found".
+
+Your posts, channels and settings stay. Choosing a plan brings the workspace back as it was: see [When the plan ends](/cloud/downgrades#when-the-plan-ends).
+
+Each workspace gets one free trial, and an email address or a card that already started one on another PostQueen account gets no second. See [Who gets a trial](/cloud/trial#who-gets-a-trial).
+
+## PostQueen cloud and a server of your own
+
+PostQueen also runs on your own server, and everything on this tab is about the cloud at app.postqueen.ai. The app is the same. What differs is who does the work and what is counted:
+
+| | PostQueen cloud | Your own server |
+|---|---|---|
+| Plans and limits | Four plans that differ in channels, team members, webhooks and credits | No plans: every workspace has every feature and no channel limit. Roles still apply |
+| Free trial and plan picker | {{trialDays}} days on the plan you pick; without a plan, the plan picker | Neither |
+| Billing | Card checkout through Stripe, invoices, a tax ID and the billing portal | None |
+| Network developer apps | Registered by PostQueen for every network, so you only sign in | You register an app with each network you use and add its keys |
+| AI images, video, the AI Copilot | Paid with [credits](/cloud/credits) from your plan and packs | Your own AI provider keys, paid to those providers. Nothing is counted in credits |
+| Posts on X | Each one costs credits, set aside when you schedule it | No credits. Posts go through your own X developer app |
+| API, MCP and upload limits | The hourly limits on [Limits](/cloud/limits) | Hourly limits the server's operator sets |
+| Updates, backups and uptime | PostQueen's job | Yours |
+| Help | [support@postqueen.ai](mailto:support@postqueen.ai) | The [Self-hosting](/installation/overview) docs, and issues on GitHub |
+
+## What this section covers
 
 | Topic | In short | Read |
 |---|---|---|
@@ -42,7 +71,16 @@ PostQueen runs at [app.postqueen.ai](https://app.postqueen.ai). You pay per work
 | Credits | One balance per workspace that pays for AI images and video, the AI Copilot and the other AI features, AI agents that use PostQueen's own agent, and posts and reads on X. Each plan adds credits; packs add more. | [Credits](/cloud/credits) |
 | Limits | Every limit in one table, with the message you see when you reach it. | [Limits](/cloud/limits) |
 | Your subscription | Change plan, buy credits, update the card, invoices, cancel, and what happens when a payment fails. | [Manage your subscription](/cloud/subscription) |
-| Refunds | What PostQueen refunds, and the {{withdrawalDays}}-day right of withdrawal. | [Refunds](/cloud/refunds) |
+| Downgrades | What a smaller plan or the end of a plan switches off, and how to choose what stays on. | [Downgrades](/cloud/downgrades) |
+| Codes and offers | Coupon codes at checkout, and the offer when you cancel a monthly plan. | [Codes and offers](/cloud/codes-and-offers) |
+| Refunds and support | What PostQueen refunds, the {{withdrawalDays}}-day right of withdrawal, and how to reach a person. | [Refunds and support](/cloud/refunds) |
+
+## Not in this section
+
+- **Using the app**: posting, the calendar, channels and the team are on the Guide tab, starting at [How PostQueen works](/concepts).
+- **Problems that are not about billing**: [Troubleshooting](/troubleshooting/overview).
+- **Your data, security and deleting your account**: [Security and privacy](/security-and-privacy).
+- **Running PostQueen on your own server**: the [Self-hosting](/installation/overview) tab.
 
 ## Who can do what
 
@@ -59,8 +97,7 @@ PostQueen runs at [app.postqueen.ai](https://app.postqueen.ai). You pay per work
 ## Good to know
 
 - A workspace gets one free trial. Coming back after a plan ended starts the paid plan at once.
-- When a plan ends, its channels are switched off, not deleted, and scheduled posts stop publishing. Your posts, channels and settings stay until you delete them. See [When a plan ends](/cloud/subscription#when-a-plan-ends).
-- Coupons go in **Have a discount coupon?** at checkout.
+- Coupons go in **Have a discount coupon?** at checkout: [Codes and offers](/cloud/codes-and-offers).
 - The founding-member offer is not on sale at the moment. Workspaces that bought it keep Pro, as before.
 
 ## If something goes wrong

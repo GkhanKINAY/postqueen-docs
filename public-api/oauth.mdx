@@ -1,30 +1,58 @@
 ---
-title: "OAuth apps"
-description: "Build a product other PostQueen workspaces sign in to: register an OAuth app, get their approval and call the API with their token."
+title: "OAuth2: let people connect PostQueen to your app"
+sidebarTitle: "OAuth2 authentication"
+description: "Add a Connect PostQueen button to your product: register an OAuth app, send people to the consent screen, exchange the code for a token, and call the API and MCP for their workspace. With a runnable Node.js example and every error."
 icon: "key-round"
+keywords:
+  - oauth
+  - oauth2
+  - authorization code
+  - pkce
+  - client id
+  - client secret
+  - connect postqueen
+  - dynamic client registration
 ---
 
-If you are automating your own workspace, use its [API key](/public-api/introduction#authentication). If you are building a product that other PostQueen users connect to, use OAuth: they approve your app on a PostQueen consent screen, and you get a `pos_` token that acts on their workspace. Nobody hands you their API key.
+If you are automating your own workspace, use its [API key](/public-api/introduction#authentication). If you are building a product that other PostQueen users connect to, use OAuth: they approve your app on PostQueen's consent screen, and you get a `pos_` token that acts on their workspace. Nobody hands you their API key.
 
-A `pos_` token works on every [public API](/public-api/introduction) endpoint, sent the same way as a key: `Authorization: pos_...`, as it is or after `Bearer `. It also works on the MCP server. Send a `pos_` token as `Authorization: Bearer pos_...` on `https://api.postqueen.ai/mcp`. Do not put it in the URL, where it can end up in logs.
+A `pos_` token works on every [public API](/public-api/introduction) endpoint, sent the same way as a key: `Authorization: pos_...`, as it is or after `Bearer `. It also works on the MCP server, sent as `Authorization: Bearer pos_...` on `https://api.postqueen.ai/mcp`. Never put it in a URL, where it ends up in logs.
 
 ## How it works
+
+PostQueen uses the authorization code flow (RFC 6749). The person approves your app in their browser; your server swaps the code for a token, so the token and your Client Secret never touch the browser.
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant YourApp as Your app
-    participant PostQueen
+    participant YourApp as Your app (server)
+    participant PQApp as app.postqueen.ai
+    participant PQAPI as api.postqueen.ai
 
     User->>YourApp: Clicks "Connect PostQueen"
-    YourApp->>PostQueen: Redirect to app.postqueen.ai/oauth/authorize
-    PostQueen->>User: Consent screen
-    User->>PostQueen: Authorize
-    PostQueen->>YourApp: Redirect to your Redirect URL with ?code=...
-    YourApp->>PostQueen: POST /oauth/token
-    PostQueen->>YourApp: access_token (pos_...)
-    YourApp->>PostQueen: API calls with the token
+    YourApp->>YourApp: Creates a random state and keeps it
+    YourApp->>User: Redirect to app.postqueen.ai/oauth/authorize
+    User->>PQApp: Signs in if needed, sees the consent screen
+    User->>PQApp: Chooses Authorize
+    PQApp->>YourApp: Redirect to your Redirect URL with code and state
+    YourApp->>YourApp: Checks state
+    YourApp->>PQAPI: POST /oauth/token with code, Client ID and Client Secret
+    PQAPI->>YourApp: access_token (pos_...) and the workspace id
+    YourApp->>PQAPI: GET /public/v1/integrations with Authorization: pos_...
+    PQAPI->>YourApp: The person's channels
 ```
+
+## Endpoints
+
+| What | Where | Called by |
+|---|---|---|
+| Consent screen | `https://app.postqueen.ai/oauth/authorize` | The person's browser |
+| [Check an authorization request](/public-api/oauth/authorize) | `GET https://api.postqueen.ai/oauth/authorize` | The consent screen. Useful to test a Client ID |
+| [Get an access token](/public-api/oauth/token) | `POST https://api.postqueen.ai/oauth/token` | Your server |
+| [Register a client](/public-api/oauth/register) | `POST https://api.postqueen.ai/oauth/register` | Clients that register themselves, such as MCP clients |
+| Server metadata (RFC 8414) | `https://api.postqueen.ai/.well-known/oauth-authorization-server/mcp-oauth-dynamic` | Clients that discover the endpoints on their own |
+
+There is no endpoint to revoke or inspect a token. The person revokes it in PostQueen, as [How long a token lasts](#how-long-a-token-lasts) says.
 
 ## Set it up
 
@@ -34,14 +62,12 @@ sequenceDiagram
 
     | Field | What it is for |
     |---|---|
-    | **App Name** | Shown to people on the consent screen |
-    | **Description** | Optional. Shown on the consent screen |
+    | **App Name** | Shown to people on the consent screen. Up to 100 characters |
+    | **Description** | Optional. Shown on the consent screen. Up to 500 characters |
     | **Profile Picture** | Optional. Shown on the consent screen |
-    | **Redirect URL** | Where PostQueen sends people after they choose **Authorize** or **Deny**. A full address starting with `https://` or `http://` |
+    | **Redirect URL** | Where PostQueen sends people after they choose **Authorize** or **Deny**. A full address starting with `https://` or `http://`, such as `http://localhost:3000/callback` while you test |
 
-    Any other **Redirect URL** is refused when you save, with "The Redirect URL must be a full address starting with https:// or http://".
-
-    You get a **Client ID** (`pca_...`) and a **Client Secret** (`pcs_...`). A workspace has one OAuth app, and only a workspace Admin or Super Admin can create, edit or delete it.
+    You get a **Client ID** (`pca_...`) and a **Client Secret** (`pcs_...`). "App created! Copy your client secret now - it will only be shown once." confirms it. A workspace has one OAuth app, and only a workspace Admin or Super Admin can create, edit or delete it.
 
     <Warning>
     The Client Secret is shown once. Copy it and keep it on your server. If you lose it, choose **Rotate Secret**.
@@ -67,13 +93,13 @@ sequenceDiagram
   </Step>
 
   <Step title="Take the code from the callback">
-    PostQueen redirects to your **Redirect URL**:
+    PostQueen redirects to your **Redirect URL**, keeping any query string it already has:
 
     ```text
-    https://yourapp.example.com/callback?code=AUTHORIZATION_CODE&state=RANDOM_STATE
+    https://yourapp.example.com/callback?code=AUTHORIZATION_CODE&state=RANDOM_STATE&iss=...
     ```
 
-    Check that `state` is the value you sent. If the person chose **Deny**, the callback carries `error=access_denied` instead of a code. The code works once, for 10 minutes.
+    Check that `state` is the value you sent, and ignore `iss`. If the person chose **Deny**, the callback carries `error=access_denied` and your `state` instead of a code. The code works once, for 10 minutes.
   </Step>
 
   <Step title="Exchange the code for a token">
@@ -90,7 +116,7 @@ sequenceDiagram
       }'
     ```
 
-    You can also send the Client ID and Secret as HTTP Basic credentials in `Authorization` and leave them out of the body. The answer is `200`:
+    The body may also be form-encoded, as most OAuth libraries send it, and the Client ID and Secret may go in an HTTP Basic `Authorization` header instead of the body. The answer is `200`:
 
     ```json
     {
@@ -104,7 +130,7 @@ sequenceDiagram
     }
     ```
 
-    `id` is the workspace the person approved your app for. Store `access_token`; the code is spent. `refresh_token` and `expires_in` are there for clients that expect them: see [How long a token lasts](#how-long-a-token-lasts). Every field: [Get an access token](/public-api/oauth/token).
+    `id` is the workspace the person approved your app for. Store `access_token` with it; the code is spent. Every field: [Get an access token](/public-api/oauth/token).
   </Step>
 
   <Step title="Call the API">
@@ -119,13 +145,23 @@ sequenceDiagram
   </Step>
 </Steps>
 
+## Scopes and rights
+
+There are no scopes to choose. PostQueen ignores a `scope` parameter, and every token comes back with `mcp:read mcp:write`: full rights on the workspace, like its API key. Ask for access only when your product needs to post or read for the person, and say what it will do on your own screen before you send them to PostQueen.
+
+## PKCE
+
+An app made under **OAuth apps** does not use PKCE. A `code_challenge` on its consent URL is accepted and ignored, and no `code_verifier` is checked: the Client Secret on your server and the `state` check protect the flow.
+
+Clients that [register themselves](#clients-that-register-themselves) use PKCE with `S256`, the only method PostQueen accepts. A client without a secret must send a `code_challenge`. A client with a secret may, and once it does, the token request must carry the matching `code_verifier`.
+
 ## How long a token lasts
 
 The token has no expiry date. It stops working when:
 
 - the person revokes your app under **Connections > Approved Apps**;
 - the person who approved it is removed from the workspace, disabled, or deletes their account;
-- the same person approves your app again in the same workspace: the new token replaces the old one;
+- the same person approves your app again in the same workspace: the old token stops at that moment, before you exchange the new code;
 - you delete your app.
 
 `expires_in` says ten years only because many clients expect a lifetime. `refresh_token` is the access token itself, and it stops working when the access token does. A refresh hands the same token back, with the Client Secret sent as in the code exchange:
@@ -141,7 +177,15 @@ curl -X POST "https://api.postqueen.ai/oauth/token" \
   }'
 ```
 
-**Rotate Secret** replaces the Client Secret at once, so token requests with the old secret fail, but tokens already issued keep working. **Delete App** revokes every token your app holds; it cannot be undone.
+## Manage your app
+
+Everything is under **Connections > OAuth apps**, for Admins and Super Admins. Anyone else sees "OAuth apps are managed by admins".
+
+- **Edit** the name, description, picture or Redirect URL. The name and the Redirect URL cannot be left empty. A changed Redirect URL applies to the next consent; tokens already issued keep working.
+- **Rotate Secret** asks "Rotate Client Secret?": "This will generate a new client secret and invalidate the current one. Any integrations using the old secret will stop working." Choose **Rotate**, then copy the new secret from "Secret rotated! Copy your new client secret now." Token requests with the old secret fail at once. Tokens already issued keep working.
+- **Delete App** asks "Delete OAuth App?": "This will delete the OAuth application and revoke all user authorizations. This action cannot be undone." Choose **Delete**. Every token your app holds stops working, and the Client ID answers `Invalid client_id`.
+
+The people who approved your app see it under **Connections > Approved Apps**, with "Authorized on" and the date, and a **Revoke** button.
 
 ## Clients that register themselves
 
@@ -161,90 +205,120 @@ A registered client gets a `pcd_` Client ID and differs from an app made under *
 
 | | App under OAuth apps | Registered client |
 |---|---|---|
-| Callback | Its stored **Redirect URL** | One of its `redirect_uris`, sent on both the consent URL and the token request |
+| Callback | Its stored **Redirect URL** | One of its `redirect_uris`, sent on the consent URL and again on the token request |
 | Secret | Always | None when registered with `token_endpoint_auth_method: none` |
-| PKCE | Optional | Required for a client without a secret, with `S256` |
+| PKCE | Not used | `S256`. Required without a secret |
 | Refresh token | `refresh_token` and `expires_in` in the token answer | None. A `refresh_token` grant answers `unsupported_grant_type` |
-| Callbacks allowed | The one URL you set | `https`, `http` on `localhost`, `127.0.0.1` or `[::1]`, or a private scheme such as `cursor://` |
+| Callbacks allowed | The one URL you set, `https` or `http` | `https`, `http` on `localhost`, `127.0.0.1` or `[::1]`, or a private scheme such as `cursor://`. PostQueen may limit `https` callbacks to the domains it accepts |
 
 On the consent screen, a registered client's name is the one it gave itself, so the page also names where it sends the person back: "After you choose, you will be sent to" and the host of the `redirect_uri`, such as `claude.ai` or `127.0.0.1:33418`, then "This app registered itself, so PostQueen has not checked its name. Continue only if you started this connection and recognize this address." An app made under **OAuth apps** shows neither line.
 
-Registration is limited to 60 an hour from one client address, and the request over it answers `429`. A request takes up to 10 `redirect_uris` of up to 2,048 characters each, and a `client_name` of up to 256 characters, of which the first 100 are kept.
+A request takes up to 10 `redirect_uris` of up to 2,048 characters each, and a `client_name` of up to 256 characters, of which the first 100 are kept. A registered client that nobody has approved after 30 days may be removed. The answer carries `client_id`, `client_secret` (only for a client with a secret, shown once), `redirect_uris`, `token_endpoint_auth_method`, `grant_types: ["authorization_code"]` and `scope`.
 
-A registered client that nobody has approved after 30 days may be removed. The answer carries `client_id`, `client_secret` (only for a client with a secret, shown once), `redirect_uris`, `token_endpoint_auth_method`, `grant_types: ["authorization_code"]` and `scope`. A callback that breaks the rules answers `400 invalid_redirect_uri`.
+The server metadata at `/.well-known/oauth-authorization-server/mcp-oauth-dynamic` lists the same: the `authorization_code` grant only, `S256` only, and three ways to send client credentials: HTTP Basic, the secret in the body, or none.
+
+## Limits
+
+- **Registration**: 60 an hour from one client address. The request over it answers `429`; wait the seconds in `Retry-After`.
+- **The token request and the authorization check** have no limit of their own.
+- **API calls with a `pos_` token** count against the workspace's hourly public API limits, together with its API key: see [Limits and errors](/public-api/limits-and-errors).
 
 ## Full example (Node.js)
 
-<Accordion title="Express: redirect, callback, token exchange and a first call" icon="code">
+A complete server with no dependencies: Node.js 18 or later, its built-in `fetch`, `http` and `crypto`. Set your app's **Redirect URL** to `http://localhost:3000/callback`, then run it and open `http://localhost:3000/connect`.
 
-```javascript
-import express from "express";
-import session from "express-session";
+```javascript server.mjs
+// PQ_CLIENT_ID=pca_... PQ_CLIENT_SECRET=pcs_... node server.mjs
+import http from "node:http";
 import crypto from "node:crypto";
 
-const CLIENT_ID = process.env.PQ_CLIENT_ID;         // pca_...
-const CLIENT_SECRET = process.env.PQ_CLIENT_SECRET; // pcs_...
-// The callback below must live at the Redirect URL you set on the app.
+const CLIENT_ID = process.env.PQ_CLIENT_ID;
+const CLIENT_SECRET = process.env.PQ_CLIENT_SECRET;
+const PORT = 3000;
+const pendingStates = new Set(); // each state works once
 
-const app = express();
-app.use(session({ secret: "change-me", resave: false, saveUninitialized: false }));
+const json = (res, status, body) =>
+  res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body, null, 2));
 
-app.get("/connect", (req, res) => {
-  const state = crypto.randomBytes(16).toString("hex");
-  req.session.oauthState = state;
-  const params = new URLSearchParams({ client_id: CLIENT_ID, response_type: "code", state });
-  res.redirect(`https://app.postqueen.ai/oauth/authorize?${params}`);
-});
+http
+  .createServer(async (req, res) => {
+    const url = new URL(req.url, `http://localhost:${PORT}`);
 
-app.get("/callback", async (req, res) => {
-  const { code, state, error } = req.query;
-  if (error === "access_denied") return res.send("Access was denied.");
-  if (!state || state !== req.session.oauthState) return res.status(403).send("Invalid state");
+    // 1. Send the person to PostQueen's consent screen.
+    if (url.pathname === "/connect") {
+      const state = crypto.randomBytes(16).toString("hex");
+      pendingStates.add(state);
+      const consent = new URL("https://app.postqueen.ai/oauth/authorize");
+      consent.search = new URLSearchParams({ client_id: CLIENT_ID, response_type: "code", state });
+      return res.writeHead(302, { Location: consent.toString() }).end();
+    }
 
-  const tokenRes = await fetch("https://api.postqueen.ai/oauth/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      grant_type: "authorization_code",
-      code,
-      client_id: CLIENT_ID,
-      client_secret: CLIENT_SECRET,
-    }),
-  });
-  if (!tokenRes.ok) return res.status(502).json(await tokenRes.json());
-  const { access_token } = await tokenRes.json();
+    // 2. PostQueen sends them back here.
+    if (url.pathname === "/callback") {
+      const state = url.searchParams.get("state");
+      if (!state || !pendingStates.delete(state)) return json(res, 403, { error: "unknown state" });
+      if (url.searchParams.get("error")) return json(res, 400, { error: url.searchParams.get("error") });
 
-  // Store access_token for this user. Then, for example, list their channels:
-  const channels = await fetch("{{apiBase}}/integrations", {
-    headers: { Authorization: access_token },
-  }).then((r) => r.json());
+      // 3. Exchange the code for a token, server to server.
+      const tokenRes = await fetch("https://api.postqueen.ai/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          grant_type: "authorization_code",
+          code: url.searchParams.get("code"),
+          client_id: CLIENT_ID,
+          client_secret: CLIENT_SECRET,
+        }),
+      });
+      const token = await tokenRes.json();
+      if (!tokenRes.ok) return json(res, 502, token);
 
-  res.json({ connected: true, channels });
-});
+      // 4. Store token.access_token with token.id (their workspace), then call the API.
+      const channelsRes = await fetch("{{apiBase}}/integrations", {
+        headers: { Authorization: token.access_token },
+      });
+      return json(res, 200, { workspace: token.id, channels: await channelsRes.json() });
+    }
 
-app.listen(3000);
+    json(res, 404, { error: "not found" });
+  })
+  .listen(PORT, () => console.log(`Open http://localhost:${PORT}/connect`));
 ```
 
-</Accordion>
+In production, keep the states in your session store instead of memory, store the token encrypted, and serve the callback over `https`.
 
 ## Errors
 
-| Error | Where | What it means |
-|---|---|---|
-| `Invalid client_id` | Consent screen | The Client ID does not exist, or its app was deleted |
-| `Invalid redirect_uri` | Consent screen | The app's saved **Redirect URL** is not a full `https://` or `http://` address. Edit the app and save one |
-| "The selected workspace changed, reload the page and try again" | Consent screen | The active workspace changed, for example in another tab, after the page named it. Reload the page |
-| `access_denied` | Your callback | The person chose **Deny** |
-| `invalid_client` (`401`) | Token request | Unknown Client ID, or a wrong or missing secret |
-| `invalid_grant` (`400`) | Token request | The code is wrong, used or older than 10 minutes, `code_verifier` or `redirect_uri` does not match, or the refresh token no longer works |
-| `invalid_request` (`400`) | Token request | A refresh without `refresh_token` |
-| `unsupported_grant_type` (`400`) | Token request | `grant_type` is not `authorization_code` or `refresh_token`, or a registered client asked for a refresh |
+| Where | Status | Error or message | What it means |
+|---|---|---|---|
+| Consent screen | | "Missing required parameters (client_id, response_type)" | A required parameter is missing from the consent URL |
+| Consent screen | | "Only response_type=code is supported" | `response_type` is not `code` |
+| Consent screen | `400` | `Invalid client_id` | The Client ID does not exist, or its app was deleted |
+| Consent screen | `400` | `Invalid redirect_uri` | An app under OAuth apps: its saved **Redirect URL** is not a full `https://` or `http://` address. A registered client: the `redirect_uri` is missing or not one of its `redirect_uris` |
+| Consent screen | `400` | `code_challenge is required for this client` | A registered client without a secret sent no PKCE challenge |
+| Consent screen | `400` | `Only the S256 code_challenge_method is supported` | Another PKCE method |
+| Consent screen | `402` | "Only a workspace admin can do this. Please ask an admin of this workspace." | A member who is not an admin chose **Authorize** |
+| Consent screen | `409` | "The selected workspace changed, reload the page and try again" | The active workspace changed, for example in another tab, after the page named it |
+| Your callback | | `error=access_denied` | The person chose **Deny** |
+| Token request | `400` | `unsupported_grant_type` | `grant_type` is not `authorization_code` or `refresh_token`, or a registered client asked for a refresh |
+| Token request | `401` | `invalid_client` | No Client ID, an unknown one, or a wrong or missing secret. The answer does not say which |
+| Token request | `400` | `invalid_grant` | The code is unknown, already used or belongs to another app, or the refresh token no longer works |
+| Token request | `400` | `invalid_grant`: "Code has expired" | The code is older than 10 minutes. Start again from the consent screen |
+| Token request | `400` | `invalid_grant`: "code_verifier is required", "Invalid code_verifier" | PKCE: the verifier is missing or does not match the challenge |
+| Token request | `400` | `invalid_grant`: "redirect_uri does not match the authorization request" | A registered client sent another `redirect_uri` than on the consent URL |
+| Token request | `400` | `invalid_request`: "refresh_token is required" | A refresh without `refresh_token` |
+| Token request | `400` | "code should not be null or undefined" | The `code` field is missing |
+| Registration | `400` | `invalid_redirect_uri` | A callback breaks the rules in the table above |
+| Registration | `400` | `invalid_client_metadata`: "Only the authorization_code grant type is supported" | `grant_types` asks for something else |
+| Registration | `429` | `ThrottlerException: Too Many Requests` | More than 60 registrations in an hour from one address |
+| API call | `401` | "Invalid OAuth token" | The token was revoked, replaced or never existed |
+| API call | `401` | "No subscription found" | The person's workspace has no active plan |
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Check an authorization request" icon="user-check" href="/public-api/oauth/authorize">
-    The call behind the consent screen, useful to test a Client ID.
+  <Card title="Build on PostQueen" icon="blocks" href="/public-api/build-on-postqueen">
+    API key, OAuth, MCP, CLI, SDK or n8n: which one fits.
   </Card>
   <Card title="Get an access token" icon="key" href="/public-api/oauth/token">
     The token request, field by field.

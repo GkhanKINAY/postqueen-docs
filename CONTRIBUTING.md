@@ -22,7 +22,7 @@ Run them all before you push. CI runs the same ones on every push and pull reque
 | Command | What it checks |
 |---|---|
 | `npm run check` | Navigation, orphans, redirects, snippet imports, card icons, internal links, frontmatter (title, description, and an icon except on endpoint pages), alt text, no em dash, no self-hosting words outside the Self-hosting tab |
-| `npm run check:facts` | Banned facts (old tool counts, removed routes, the old API key location and more), channel and agent status lines against `facts/facts.json`, the MCP tool list against the app, prices, trial, refund and withdrawal numbers, refund promises the rule does not give, the removed withdrawal waiver, undefined `{{variables}}` and the `docs.json` variables against `facts/facts.json` |
+| `npm run check:facts` | Banned facts (old tool counts, removed routes, the old API key location and more), channel and agent status lines against `facts/facts.json`, the MCP tool list against the app, prices, trial, refund and withdrawal numbers, refund promises the rule does not give, the removed withdrawal waiver, undefined `{{variables}}`, the `docs.json` variables against `facts/facts.json`, and the network matrix in `channels/compare.mdx` against what `scripts/build-compare.py` renders from `facts/facts.json` |
 | `npm run validate` | `mint validate`: the build, failing on warnings |
 | `npm run links` | `mint broken-links` |
 | `npm run a11y` | `mint a11y`: contrast and alt text |
@@ -38,11 +38,14 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
 | `introduction.mdx`, `quickstart.mdx`, `concepts.mdx`, `using/`, `channels/` | Guide tab |
 | `agents/`, `mcp/`, `cli/` | AI agents tab |
 | `public-api/` | API tab; `public-api/openapi.json` drives the endpoint pages and the playground |
+| `public-api/build-on-postqueen.mdx`, `public-api/oauth.mdx`, `public-api/oauth/` | Add PostQueen to your app tab |
 | `cloud/` | Plans and billing tab |
-| `support.mdx`, `faq.mdx`, `troubleshooting/`, `security-and-privacy.mdx` | Help tab (`troubleshooting/self-host` belongs to Self-hosting) |
-| `installation/`, `reverse-proxies/`, `configuration/` | Self-hosting tab |
+| `whats-new.mdx`, `support.mdx`, `faq.mdx`, `troubleshooting/`, `security-and-privacy.mdx` | Help tab (`troubleshooting/self-host` belongs to Self-hosting) |
+| `installation/`, `reverse-proxies/`, `configuration/` | Self-hosting tab (`installation/development` and `configuration/create-provider` belong to Contribute) |
+| `contributing/` | Contribute tab |
 | `snippets/` | Reusable blocks, imported into pages |
-| `facts/facts.json` | The facts pages repeat: prices, trial, the refund rule and the right of withdrawal, MCP addresses and tools, channel and agent status. Generated, never edited by hand |
+| `facts/facts.json` | The facts pages repeat: prices, trial, the refund rule and the right of withdrawal, MCP addresses and tools, channel and agent status, and each network's matrix row (API names, how it connects, formatting, analytics), checked against the app's provider code. Generated, never edited by hand |
+| `scripts/build-compare.py` | Writes the network matrix in `channels/compare.mdx` from `facts/facts.json`. Run it after the facts change |
 | `_templates/` | Page templates to copy. Listed in `.mintignore`, so Mintlify never publishes them |
 | `style.css`, `fonts/`, `logo/`, `images/og/` | The theme |
 
@@ -105,10 +108,13 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
   note ("In review", "testers", "until Meta approves" ...) or an agent test status.
 - Examples may use any network. Bluesky, WordPress, DEV and Nostr need no sign-in page, so they are the easiest to
   try.
-- User tabs (Guide, AI agents, API, Plans and billing, Help) never mention self-hosting, PostQueen as open source,
-  AGPL, Docker, `.env` or a server environment variable (`scripts/env-names.txt`). The CLI's `POSTQUEEN_API_KEY` is
-  fine. The docs home carries the one fork line, and its **Pick your path** cards are the only links into Self-hosting
-  (the overview and the development setup).
+- User tabs (Guide, AI agents, API, Add PostQueen to your app, Plans and billing, Help) never mention self-hosting,
+  PostQueen as open source, AGPL, Docker, `.env` or a server environment variable (`scripts/env-names.txt`). The CLI's
+  `POSTQUEEN_API_KEY` is fine. The docs home carries the one fork line, and its **Pick your path** cards link into
+  Self-hosting and Contribute. Two pages are allowed the words, never the variables: the Plans and billing overview,
+  for its table of the cloud against your own server (owner, 2026-12-09), and What's new, whose lines for your own
+  server start with **Self-hosting:**. The Contribute tab is for people who run the code and follows the Self-hosting
+  rules.
 - Never document `/mcp-oauth-claude` or `/mcp-oauth-chatgpt`. Clipping is documented, as **Soon** until the app
   switches it on. The API key is under
   **Connections > API key**, and only a workspace Admin or Super Admin can reveal it.

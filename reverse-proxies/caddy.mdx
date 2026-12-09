@@ -1,0 +1,139 @@
+---
+title: "Put Caddy in front of PostQueen"
+sidebarTitle: "Caddy"
+description: "Caddy on the host or as a service in the same Docker Compose project, the API host MCP sign-in needs, how to check it, and fixes for the usual Caddy problems."
+icon: "shield-check"
+keywords:
+  - caddy
+  - caddyfile
+  - reverse proxy
+  - https
+  - lets encrypt
+---
+
+Caddy is the shortest way to put PostQueen on your own domain over HTTPS: it gets and renews the certificate itself, sets the forwarding headers, streams responses as they arrive and does not cap upload size. Two lines of Caddyfile are the whole configuration. [Domain and HTTPS](/installation/domain-and-https) explains why the proxy is needed and which public addresses to set afterwards.
+
+## Before you start
+
+- The domain's **A record** points at the server: `dig +short postqueen.example.com` prints its IP.
+- Ports **80 and 443** are open. Caddy uses port 80 to prove to Let's Encrypt that it controls the domain.
+- PostQueen runs with [Docker Compose](/installation/docker-compose), so it answers on `localhost:4007`.
+
+## Choose where Caddy runs
+
+<Tabs>
+  <Tab title="On the host">
+    Install Caddy from its package repository, as on [Domain and HTTPS](/installation/domain-and-https#set-up-caddy), then replace `/etc/caddy/Caddyfile` with:
+
+    ```caddy /etc/caddy/Caddyfile
+    postqueen.example.com {
+        reverse_proxy localhost:4007
+    }
+    ```
+
+    Reload it and watch for the certificate:
+
+    ```bash
+    sudo systemctl reload caddy
+    sudo journalctl -u caddy -f
+    ```
+
+    Wait for `certificate obtained successfully`, then press `Ctrl+C`.
+  </Tab>
+  <Tab title="In Docker Compose">
+    Add a `caddy` service to `docker-compose.yaml` from the [Compose repository](https://github.com/GkhanKINAY/postqueen-docker-compose), on the same network as PostQueen, and remove the `ports:` lines of the `postqueen` service so it is reachable only through Caddy:
+
+    ```yaml docker-compose.yaml
+    services:
+      postqueen:
+        # ...everything else stays as shipped, minus the ports: lines
+
+      caddy:
+        image: caddy:2
+        container_name: caddy
+        restart: always
+        ports:
+          - "80:80"
+          - "443:443"
+          - "443:443/udp"
+        volumes:
+          - ./Caddyfile:/etc/caddy/Caddyfile:ro
+          - caddy-data:/data
+          - caddy-config:/config
+        networks:
+          - postqueen-network
+
+    volumes:
+      caddy-data:
+      caddy-config:
+    ```
+
+    Keep the existing `volumes:` entries and add the two new ones. Next to `docker-compose.yaml`, create the `Caddyfile`. Inside the network PostQueen listens on port 5000:
+
+    ```caddy Caddyfile
+    postqueen.example.com {
+        reverse_proxy postqueen:5000
+    }
+    ```
+
+    Start it and watch for the certificate:
+
+    ```bash
+    docker compose up -d
+    docker compose logs -f caddy
+    ```
+
+    `caddy-data` holds the certificates. Keep the volume, or Caddy requests new ones at every start and can hit Let's Encrypt's rate limit.
+  </Tab>
+</Tabs>
+
+Then set `MAIN_URL`, `FRONTEND_URL` and `NEXT_PUBLIC_BACKEND_URL` to the `https://` address and recreate the container, as [Tell PostQueen its address](/installation/domain-and-https#tell-postqueen-its-address) shows.
+
+## Add the API host for MCP sign-in
+
+AI agents that sign in to MCP with OAuth look for the sign-in metadata at the root of the backend's host. Under `/api` that lookup lands on the web app, so give the backend a host of its own. Add a second block to the same Caddyfile:
+
+```caddy
+api.postqueen.example.com {
+    rewrite * /api{uri}
+    reverse_proxy localhost:4007
+}
+```
+
+In Compose, use `reverse_proxy postqueen:5000`. Point the new name's A record at the server, then set `NEXT_PUBLIC_OVERRIDE_BACKEND_URL=https://api.postqueen.example.com` and recreate the container. Agents then sign in at `https://api.postqueen.example.com/mcp-oauth-dynamic`. [MCP on your server](/configuration/mcp) has the checks.
+
+## Check it
+
+```bash
+curl -I https://postqueen.example.com
+curl -s https://postqueen.example.com/api/public/v1/is-connected -H "Authorization: YOUR_API_KEY"
+```
+
+The first prints a `200` or a redirect to the login page. The second prints `{"connected":true}` once you have created a workspace and copied its API key.
+
+## Good to know
+
+- **No extra settings.** PostQueen uses no WebSockets in production, and Caddy streams the AI Copilot's answers and MCP's event streams without buffering. Caddy has no upload size cap; PostQueen takes up to 1 GB per file.
+- **Client addresses.** PostQueen trusts the forwarding headers of a proxy on the same machine or on a private network, so per-address limits see each visitor's own address. Caddy on the host or in the Compose network is such a proxy. A proxy on another machine with a public address is not, and every visitor would then count as that proxy.
+- **A private network.** Where Let's Encrypt cannot reach the name, add `tls internal` inside the block. Browsers trust Caddy's own certificate only after you install its local authority on each device.
+
+## If it does not work
+
+| Symptom | What to do |
+|---|---|
+| `certificate obtained successfully` never appears | The A record does not point here yet, or port 80 is blocked. Caddy's log names the reason |
+| `502 Bad Gateway` | Caddy cannot reach PostQueen. On the host, check `curl -I http://localhost:4007`. In Compose, check that both services are on `postqueen-network` and that the Caddyfile says port `5000`, not 4007 |
+| Signing in returns to the login page | `FRONTEND_URL` is not the `https://` address in the browser, exactly. Fix it and recreate the container |
+| Saving fails with `403` `Invalid origin` | The same cause: the browser's address and `FRONTEND_URL` differ. See [Nginx](/reverse-proxies/nginx) for how to read the log line |
+| An agent cannot sign in to MCP, while the key address works | The API host is missing, or `NEXT_PUBLIC_OVERRIDE_BACKEND_URL` does not name it. [MCP on your server](/configuration/mcp) has a check for each step |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Domain and HTTPS" icon="lock" href="/installation/domain-and-https">
+    Why the proxy is needed, and the three public addresses.
+  </Card>
+  <Card title="Split deployments" icon="split" href="/reverse-proxies/split-deployments">
+    The paths a proxy routes when the frontend and backend run apart.
+  </Card>
+</CardGroup>

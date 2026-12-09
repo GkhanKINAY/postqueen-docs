@@ -1,0 +1,84 @@
+---
+title: "Fix a failed upload: file size, format, video processing and links"
+sidebarTitle: "Uploads"
+description: "Why a file will not upload, a video stays on Processing, a link cannot be fetched or a network refuses your media, with the exact message for each and what to do."
+icon: "upload"
+keywords:
+  - upload failed
+  - file too large
+  - video processing
+  - unsupported file type
+  - failed to fetch url
+  - media
+---
+
+**Where:** the **Media** page in the left rail, the media buttons in the composer, and the upload endpoints of the API, the CLI and MCP.
+
+An upload goes through three stages, and each has its own problems: the file reaches PostQueen, a video is prepared, then each network takes the media when the post publishes. Find the stage where it stops.
+
+## What PostQueen accepts
+
+| | |
+|---|---|
+| Images | JPG, PNG, GIF and WebP |
+| Video | MP4, and MOV, which PostQueen converts to MP4 |
+| One file | Up to 1 GB |
+| Files added at once | Up to 1 GB together |
+| Uploads through the API, the CLI or MCP | 300 an hour per workspace |
+
+Each network takes less than that. Its page in [All channels](/channels/overview) lists its own sizes, lengths and counts.
+
+## The file does not upload
+
+| Message | What to do |
+|---|---|
+| "File is too large. Maximum size allowed is 1GB." | Compress the video, or upload a shorter one. |
+| "Upload size limit exceeded. Maximum 1 GB per upload session." | Add fewer files at once, then the rest. |
+| A file type "is not allowed" | Convert it to one of the formats above. The message lists what that place accepts: some only take images. |
+| "Could not upload" and a file name | The connection dropped. Upload the file again. |
+| `ThrottlerException: Too Many Requests` (`429`) from the API | The workspace made 300 uploads this hour. Wait for the hour to pass: see [Limits and errors](/public-api/limits-and-errors). |
+
+## A video stays on Processing
+
+After upload, PostQueen checks every video and converts one that does not fit the common format networks expect: H.264, at most 1080 pixels on the short side, at most 60 frames per second, upright and not HDR. This takes from a few seconds to a few minutes. [How PostQueen prepares a video](/using/media-library#how-postqueen-prepares-a-video) has the details.
+
+| What you see | What to do |
+|---|---|
+| **Processing** for a few minutes | Wait. A long or high-resolution video takes longer. |
+| "The video could not be converted." | Export the video as an H.264 MP4 yourself and upload it again. |
+| "The video could not be optimized and was kept as it came." | Nothing to do: the MP4 is used as you uploaded it. |
+| `"status": "processing"` from the API | Ask [Get media status](/public-api/uploads/media-status) again until it says `ready`, then use the `path` from that answer: a converted file has a new path. Agents use `mediaStatusTool`. |
+| `"status": "failed"` from the API | Read `processingError`, then upload another file. |
+
+## A link cannot be fetched
+
+Uploading from a link, in the API, the CLI or an agent, needs a public `https://` address that opens without signing in, whose path ends in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.mp4`.
+
+| Message | What to do |
+|---|---|
+| `Failed to fetch URL` | The server did not send the file in time, or answered with an error. Open the link in a private browser window: if it asks you to sign in, PostQueen cannot fetch it. Download the file and upload it instead. |
+| `Unsupported file type.` | The file behind the link is not an image or video PostQueen accepts, whatever its name says. |
+| A `400` with a list of reasons | The link is `http`, has another extension, or points at a private or local address. |
+
+## The network refuses the media
+
+A post can save and then fail when it publishes, because each network has rules of its own. PostQueen checks most of them before scheduling, with messages such as "Should have at least one media" or "Item must be a video": [Why a post will not save](/using/post-checks) lists them. What a network refuses at publish time shows on the failed post: [A post did not go out](/troubleshooting/post-failed) covers reading it.
+
+If a post fails with "The media file for this post was not found, so it was not published. Attach the media again, then schedule the post.", the file is no longer in storage. Upload it again, attach it to the post and schedule it.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Media library" icon="images" href="/using/media-library">
+    Upload, find, preview and delete files.
+  </Card>
+  <Card title="Add media to a post" icon="image-plus" href="/using/post-media">
+    Attach media, thumbnails and alt text.
+  </Card>
+  <Card title="Upload a file with the API" icon="upload" href="/public-api/uploads/upload-file">
+    The upload endpoint, field by field.
+  </Card>
+  <Card title="Troubleshooting" icon="life-buoy" href="/troubleshooting/overview">
+    Every problem, by where it shows up.
+  </Card>
+</CardGroup>
