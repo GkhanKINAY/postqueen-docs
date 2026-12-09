@@ -94,7 +94,9 @@ Most mail goes out through Temporal, on two task queues the orchestrator serves:
 
 Once mail can go out (a provider named in `EMAIL_PROVIDER` and both sender values), a new email-and-password account confirms its address before it can be used: PostQueen emails "Activate your PostQueen account" with a link, and the account waits for it. Without a provider there is nothing to send the link with, so sign-ups go straight into the app.
 
-Signing in with an emailed code confirms the address too, and so do Google and Apple when they report the address as verified. Sign-ups through Google, Apple, GitHub or your own single sign-on never wait for the link. Accounts that existed before v3.6.187 count as confirmed.
+Signing in with an emailed code confirms the address too, and so do Google and Apple when they report the address as verified. Sign-ups through Google, Apple, GitHub or your own single sign-on never wait for the link.
+
+Accounts that existed before v3.6.187 count as confirmed. An account made while `REQUIRE_EMAIL_ACTIVATION=true` that never followed its link still waits for it after the upgrade: it opens with the link, **Resend Activation Email** or a sign-in code, and keeps its password.
 
 To let email-and-password sign-ups in without the link even with a provider:
 
@@ -102,13 +104,13 @@ To let email-and-password sign-ups in without the link even with a provider:
 REQUIRE_EMAIL_ACTIVATION=false
 ```
 
-Only the exact value `false` turns it off.
+Only the exact value `false` turns it off. Those sign-ups still count as unconfirmed, so the first sign-in with a code, Google or Apple removes their password, as described below.
 
 <Warning>
 **Check the provider before people sign up.** With a provider named but its credentials wrong or missing, for example `EMAIL_PROVIDER=resend` without `RESEND_API_KEY`, every new email-and-password account waits for a link that never arrives. Fix the provider, or set `REQUIRE_EMAIL_ACTIVATION=false` until it works.
 </Warning>
 
-Google or Apple sign-in joins an existing account with the same address only when the provider reports the address as verified. If that account's address had never been confirmed, its password and its other sign-ins are removed and its sessions end before the new sign-in opens it, so an account someone else opened with that address cannot keep access. The inbox gets an email saying so, unless the account was still waiting for its link.
+Google or Apple sign-in joins an existing account with the same address only when the provider reports the address as verified. When a sign-in code, Google or Apple opens an account whose address had never been confirmed, the account's password and its other sign-ins are removed and its sessions end first, so an account someone else opened with that address cannot keep access. That includes the password chosen at sign-up when the account is still waiting for its link, and in that case no email is sent; otherwise the inbox gets an email saying so. The activation link itself and a password reset keep the password.
 
 ## If mail does not arrive
 
@@ -129,7 +131,7 @@ Google or Apple sign-in joins an existing account with the same address only whe
     Many hosting providers block outbound mail ports until you ask. Test from the server: `nc -zv smtp.example.com 465`.
   </Accordion>
   <Accordion title="New accounts stay inactive">
-    The confirmation link is not getting out. Fix the provider, then have the person choose **Resend Activation Email** on the sign-in page, or sign in with an emailed code. To let sign-ups in without the link meanwhile, set `REQUIRE_EMAIL_ACTIVATION=false`.
+    The confirmation link is not getting out. Fix the provider, then have the person choose **Resend Activation Email** on the sign-in page. Signing in with an emailed code also opens the account, but removes the password chosen at sign-up. To let sign-ups in without the link meanwhile, set `REQUIRE_EMAIL_ACTIVATION=false`.
   </Accordion>
 </AccordionGroup>
 

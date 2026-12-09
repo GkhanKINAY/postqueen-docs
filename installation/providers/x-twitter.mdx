@@ -43,6 +43,8 @@ Without the OAuth 2.0 keys, PostQueen connects X accounts with OAuth 1.0a and th
     - **Callback URI / Redirect URL**: the callback URL below.
     - **Website URL**: your public site.
 
+    If you change the permissions later, every X account that already connected has to reconnect: its token keeps the old permissions.
+
     If your channels still connect with OAuth 1.0a, keep OAuth 1.0a switched on for the app until all of them are on OAuth 2.0: see [Move existing channels](#move-existing-channels).
   </Step>
   <Step title="Register the callback URL">
@@ -105,7 +107,7 @@ With billing on (both `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` set), a w
 
 ## Move existing channels
 
-Channels connected before you set `X_CLIENT_ID` and `X_CLIENT_SECRET` hold OAuth 1.0a tokens. Nobody has to reconnect them: every time the orchestrator starts with both keys set, it exchanges those tokens for OAuth 2.0 tokens through X's token exchange, once per X account. A pass that leaves accounts for later, for example because X did not answer, runs again 30 minutes later, up to four times, and the next start picks up the rest.
+Channels connected before you set `X_CLIENT_ID` and `X_CLIENT_SECRET` hold OAuth 1.0a tokens. Nobody has to reconnect them: every time the orchestrator starts with both keys set, it exchanges those tokens for OAuth 2.0 tokens through X's token exchange, once per X account. Each start runs at most four passes: when a pass leaves accounts for later, for example because X did not answer, the next one runs 30 minutes after it, so there are at most three re-runs, and the next start picks up the rest.
 
 The orchestrator log shows each pass that changed something:
 
@@ -123,7 +125,7 @@ docker compose logs postqueen | grep "X token exchange"
 Keep OAuth 1.0a switched on in the app's settings, and keep `X_API_KEY` and `X_API_SECRET`, until a pass reports nothing left for later and no channel needs a reconnect. Removing `X_CLIENT_ID` and `X_CLIENT_SECRET` afterwards disconnects the channels that are on OAuth 2.0.
 
 <Warning>
-**Use the OAuth 2.0 keys of the app the channels connected with.** X refuses to exchange a token another app issued. When that happens for three accounts in a row before any exchange works, PostQueen stops asking and logs "X: stopped exchanging stored tokens", ending with "Check that the keys belong to the app the channels connected with. Nothing more was asked." Fix the keys and recreate the container.
+**Use the OAuth 2.0 keys of the app the channels connected with.** X refuses to exchange a token another app issued. When three accounts get such an answer before any exchange has worked, PostQueen stops asking and logs "X: stopped exchanging stored tokens", ending with "Check that the keys belong to the app the channels connected with. Nothing more was asked." Fix the keys and recreate the container.
 </Warning>
 
 ## App review
