@@ -7,7 +7,7 @@
       "name": "MIT",
       "identifier": "MIT"
     },
-    "description": "Schedule posts, upload media, read analytics and manage the channels of your PostQueen workspace.\n\n## Authentication\n\nSend your API key in the `Authorization` header as it is:\n\n```\nAuthorization: YOUR_API_KEY\n```\n\n`Authorization: Bearer YOUR_API_KEY` works too. The key is under **Connections > API key** in the app. Only a workspace Admin or Super Admin can reveal or rotate it. An app your users sign in to with OAuth sends its `pos_` access token in the same header, the same way. The workspace needs a subscription, and the free trial counts.\n\n## Rate limits\n\nA workspace can send 30 `POST /posts` requests an hour. A request refused with `400` or `422` during validation gets its slot back; one refused once the posts are being created counts. `POST /upload` and `POST /upload-from-url` allow 300 requests an hour each, per workspace. Nothing else is limited. A limited endpoint answers with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers, and over the limit with `429` and `Retry-After` (seconds).\n\n## Terminology\n\nThe app says channel, the API says integration. They are the same thing: a connected account on a network."
+    "description": "Schedule posts, upload media, read analytics and manage the channels of your PostQueen workspace.\n\n## Authentication\n\nSend your API key in the `Authorization` header as it is:\n\n```\nAuthorization: YOUR_API_KEY\n```\n\n`Authorization: Bearer YOUR_API_KEY` works too. The key is under **Connections > API key** in the app. Only a workspace Admin or Super Admin can reveal or rotate it. An app your users sign in to with OAuth sends its `pos_` access token in the same header, the same way. The workspace needs a subscription, and the free trial counts.\n\n## Rate limits\n\nA workspace can send 30 `POST /posts` requests an hour. A request refused with `400` or `422` counts too. `POST /upload` and `POST /upload-from-url` allow 300 requests an hour each, per workspace. Nothing else is limited. A limited endpoint answers with `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers, and over the limit with `429` and `Retry-After` (seconds).\n\n## Terminology\n\nThe app says channel, the API says integration. They are the same thing: a connected account on a network."
   },
   "servers": [
     {
@@ -268,12 +268,12 @@
                   "allowMultiple": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Lets the person pick several pages, accounts or locations after the sign-in, up to the channels left on your plan, on the networks that list them: `facebook`, `instagram`, `linkedin-page`, `gmb`, `youtube` and `tumblr`. Without it they pick one. Other networks ignore it"
+                    "description": "Lets the person pick several pages, accounts or locations after the sign-in, up to the channels left on your plan, on `facebook`, `instagram`, `linkedin-page` and `gmb`. Without it they pick one. `youtube` and `tumblr` also list channels or blogs after the sign-in but add one per sign-in, and other networks ignore it"
                   }
                 }
               },
               "example": {
-                "integration": "youtube",
+                "integration": "facebook",
                 "redirectUrl": "https://example.com/settings/social",
                 "allowMultiple": true
               }
@@ -355,19 +355,6 @@
                   "statusCode": 402,
                   "message": "You have reached the maximum number of channels for your subscription. Please upgrade your subscription to add more channels.",
                   "url": "https://app.postqueen.ai/billing"
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "During the free trial, a network that unlocks when the trial ends (X)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageError"
-                },
-                "example": {
-                  "msg": "X unlocks when your free trial ends. End the trial to connect it now."
                 }
               }
             }
@@ -1143,7 +1130,7 @@
             }
           },
           "400": {
-            "description": "The body failed validation (`message` is a list), `type` is not one of the four, a channel id is not in your workspace or the channel was deleted (`Integration with id <id> not found`), an `update` whose `value[0].id` is not a main post of the workspace, the post breaks a network rule (`provider`, `name` and `message`), a `schedule` or `now` post goes to a channel that is turned off, needs reconnecting or never finished connecting (`provider`, `name` and `message`), or it would publish an already published post again without `republish`",
+            "description": "The body failed validation (`message` is a list), `type` is not one of the four, a channel id is not in your workspace or the channel was deleted (`Integration with id <id> not found`), an `update` whose `value[0].id` is not a main post of the workspace, the post breaks a network rule (`provider`, `name` and `message`), a `draft` names a post that was already published (use `update`), it names a failed post PostQueen is still sending, or, without `republish`, it would publish an already published post again or queue a draft that came from a post that may already be live. A post to a channel that is turned off, needs reconnecting or never finished connecting is accepted, and fails at its time",
             "content": {
               "application/json": {
                 "schema": {
@@ -1187,13 +1174,12 @@
                       "statusCode": 400
                     }
                   },
-                  "disabled": {
-                    "summary": "A channel that cannot publish",
+                  "publishedDraft": {
+                    "summary": "A draft of a published post",
                     "value": {
-                      "statusCode": 400,
-                      "provider": "bluesky",
-                      "name": "PostQueen",
-                      "message": "This channel is disabled. Enable it from Channels before you schedule posts to it."
+                      "message": "This post was already published, so it cannot be saved as a draft. To edit it without publishing it again, use type 'update'.",
+                      "error": "Bad Request",
+                      "statusCode": 400
                     }
                   },
                   "type": {
@@ -1541,7 +1527,7 @@
           "Posts"
         ],
         "summary": "Change post status",
-        "description": "Moves a post between draft and scheduled. `schedule` queues it for its stored date, and a stored date that has already passed publishes it at once. A draft is checked first, with the same rules [Create a post](/public-api/posts/create) applies to a scheduled post: text or media present, the network's required settings, its media rules and its length. A draft that fails answers 400 with the channel name and the reason, and stays a draft. `draft` stops any pending publish and keeps the post as a draft. The date does not change. Published and failed posts cannot change.",
+        "description": "Moves a post between draft and scheduled. `schedule` queues it for its stored date, and a stored date that has already passed publishes it at once. A draft is checked first, with the same rules [Create a post](/public-api/posts/create) applies to a scheduled post: text or media present, the network's required settings, its media rules and its length. A draft that fails answers 400 with the channel name and the reason, and stays a draft. `draft` stops any pending publish and keeps the post as a draft. The date does not change. A published post cannot change. A failed post can move to `draft`, keeping its link and error, or be queued with `schedule`, unless PostQueen is still sending it. `schedule` is also refused when the post may already be live.",
         "operationId": "changePostStatus",
         "parameters": [
           {
@@ -1608,7 +1594,7 @@
             }
           },
           "400": {
-            "description": "`Post not found`, `Cannot change status of a published or errored post`, a `status` that is not `draft` or `schedule`, or `<channel name>: <reason>` when a draft moved to `schedule` fails its checks",
+            "description": "`Post not found`, `Cannot change status of a published post`, `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.`, `This post may be live on <network> already. …`, a `status` that is not `draft` or `schedule`, or `<channel name>: <reason>` when a post moved to `schedule` fails its checks",
             "content": {
               "application/json": {
                 "schema": {
@@ -1616,9 +1602,9 @@
                 },
                 "examples": {
                   "published": {
-                    "summary": "Published or failed post",
+                    "summary": "Published post",
                     "value": {
-                      "message": "Cannot change status of a published or errored post",
+                      "message": "Cannot change status of a published post",
                       "error": "Bad Request",
                       "statusCode": 400
                     }
@@ -1872,7 +1858,7 @@
           "Media"
         ],
         "summary": "Upload a file",
-        "description": "Uploads a file to the media library, as multipart form data in a field named `file`. PostQueen reads the type from the file itself: JPEG, PNG, GIF, WebP, AVIF, BMP, TIFF, MP4 or MOV, up to 1 GB. A video comes back `processing` while it is prepared in the background (a MOV becomes an MP4): poll Get media status until it is `ready`, then use the `path` that returns.\n\nA post takes media whose path ends in .png, .jpg, .jpeg, .gif, .webp or .mp4, so an AVIF, BMP or TIFF file can be stored but not posted.",
+        "description": "Uploads a file to the media library, as multipart form data in a field named `file`. PostQueen reads the type from the file itself: JPEG, PNG, GIF, WebP, AVIF, BMP, TIFF, MP4 or MOV, an image up to 10 MB and a video up to 1 GB. A video comes back `processing` while it is prepared in the background (a MOV becomes an MP4): poll Get media status until it is `ready`, then use the `path` that returns.\n\nA post takes media whose path ends in .png, .jpg, .jpeg, .gif, .webp or .mp4, so an AVIF, BMP or TIFF file can be stored but not posted.",
         "operationId": "uploadFile",
         "requestBody": {
           "required": true,
@@ -1964,7 +1950,7 @@
           "Media"
         ],
         "summary": "Upload from a URL",
-        "description": "PostQueen downloads a file from a public HTTPS URL into the media library. The URL's path must end in .png, .jpg, .jpeg, .gif, .webp or .mp4 (a query string is ignored), and it cannot point at a private or local address. The download may take up to 5 minutes and 1 GB, and the type is then read from the file itself. A video comes back `processing`, as with Upload a file.",
+        "description": "PostQueen downloads a file from a public HTTPS URL into the media library. The URL's path must end in .png, .jpg, .jpeg, .gif, .webp or .mp4 (a query string is ignored), and it cannot point at a private or local address. The download may take up to 5 minutes and 1 GB, and the type is then read from the file itself. An image is kept up to 10 MB and a video up to 1 GB. A video comes back `processing`, as with Upload a file.",
         "operationId": "uploadFromUrl",
         "requestBody": {
           "required": true,
@@ -2383,20 +2369,6 @@
               }
             }
           },
-          "406": {
-            "description": "Clipping during the free trial: `Clipping is not available during the trial.`, followed by where to end the trial",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NestError"
-                },
-                "example": {
-                  "statusCode": 406,
-                  "message": "Clipping is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial."
-                }
-              }
-            }
-          },
           "429": {
             "description": "`Another clipping is being started`, `A clipping is already running, wait for it to finish`, or `Too many clippings were started today, try again tomorrow`. These come from clipping itself, not from an hourly limit, and carry no `Retry-After`",
             "content": {
@@ -2691,20 +2663,6 @@
               }
             }
           },
-          "406": {
-            "description": "`seedance` during the free trial. End the trial, or use `image-text-slides`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NestError"
-                },
-                "example": {
-                  "statusCode": 406,
-                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial. Only an admin of this workspace can end the trial and pay."
-                }
-              }
-            }
-          },
           "409": {
             "description": "Another request with the same `Idempotency-Key` is starting its video at this moment. Wait a few seconds and send the request again",
             "content": {
@@ -2892,20 +2850,6 @@
                   "code": "insufficient_credits",
                   "required": 20,
                   "balance": 12.5
-                }
-              }
-            }
-          },
-          "406": {
-            "description": "`seedance` during the free trial. End the trial, or use `image-text-slides`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NestError"
-                },
-                "example": {
-                  "statusCode": 406,
-                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial. Only an admin of this workspace can end the trial and pay."
                 }
               }
             }
@@ -5092,7 +5036,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Labels a post, carousel or Reel as made with AI (Instagram's AI info label). Ignored on a story. Left out, it is not sent, even for media PostQueen's AI made"
+            "description": "Labels a post, carousel, Reel or story as made with AI (Instagram's AI info label). Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
           }
         }
       },
@@ -5643,7 +5587,7 @@
       "GmbSettings": {
         "title": "Google Business Profile",
         "type": "object",
-        "description": "An EVENT or OFFER post needs `eventTitle`, `eventStartDate` and `eventEndDate` (an offer uses them for its title and dates).",
+        "description": "An EVENT post needs `eventTitle`; without dates it is dated on the day it is published, and without `eventEndDate` it ends on `eventStartDate`. An OFFER post needs `eventTitle`, `eventStartDate` and `eventEndDate` for its title and dates. An end date needs a start date, and cannot come before it or have passed.",
         "properties": {
           "__type": {
             "type": "string",
@@ -5686,11 +5630,11 @@
           },
           "eventStartDate": {
             "type": "string",
-            "description": "Start date, YYYY-MM-DD (required for EVENT and OFFER)"
+            "description": "Start date, YYYY-MM-DD (required for OFFER, optional for EVENT)"
           },
           "eventEndDate": {
             "type": "string",
-            "description": "End date, YYYY-MM-DD (required for EVENT and OFFER)"
+            "description": "End date, YYYY-MM-DD (required for OFFER, optional for EVENT; needs a start date)"
           },
           "eventStartTime": {
             "type": "string",
@@ -5730,7 +5674,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "Optional link URL to include in the post"
+            "description": "A link sent with the post. Sent with text and photo posts, not with video posts or stories"
           },
           "post_type": {
             "type": "string",
@@ -5750,7 +5694,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Labels a text, link or photo post as made with AI, right after it is live. Ignored on videos and stories. Left out, it is not sent, even for media PostQueen's AI made"
+            "description": "Labels a text, link or photo post, or the video of a story, as made with AI, right after it is live. Ignored on video posts and photo stories. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
           }
         }
       },

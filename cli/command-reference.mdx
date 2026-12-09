@@ -52,7 +52,7 @@ A login saved in `~/.postqueen/credentials.json` takes priority over both `POSTQ
 | `posts:create` | See the table below | Creates a post on one or more channels: scheduled by default, or a draft |
 | `posts:list` | `--startDate`, `--endDate` (ISO 8601), `--customer <id>` | Lists posts between two dates. Default: 30 days back to 30 days ahead |
 | `posts:delete <id>` | | Deletes the post and its comments or thread items on that channel, and stops it from going out. Other channels' posts stay |
-| `posts:status <id>` | `-s, --status draft\|schedule` (required) | Moves a post between draft and scheduled, keeping its date. A draft whose date has already passed publishes at once when you schedule it. Refused for a published or failed post |
+| `posts:status <id>` | `-s, --status draft\|schedule` (required) | Moves a post between draft and scheduled, keeping its date. A draft whose date has already passed publishes at once when you schedule it. A failed post can go to either. Refused for a published post |
 | `posts:settings <id>` | `--settings <json>` (required) | Changes the network settings of a draft or of a scheduled post whose time has not passed. Only the keys you pass change. If you copy settings from `posts:list`, leave out `__type` |
 | `posts:missing <id>` | | For a published post whose network ID is missing, lists the channel's recent posts. TikTok only; other networks answer `[]` |
 | `posts:connect <id>` | `--release-id <id>` (required) | Connects the post to its published copy, so its analytics work |
@@ -190,7 +190,7 @@ The CLI sends your key in the `Authorization` header exactly as it is, with noth
 
 `auth:login` calls none of these. It calls the sign-in routes above, or only the server you give it with `--auth-server`.
 
-A workspace can run `posts:create` 30 times an hour, shared with every other script and app that uses its API, and a run the API refuses with `400` during validation, such as a missing setting, does not count. `upload` has its own allowance of 300 an hour. One `posts:create` can carry many channels, so list several IDs in `-i` rather than running it once per channel. The limits are on [limits and errors](/public-api/limits-and-errors).
+A workspace can run `posts:create` 30 times an hour, shared with every other script and app that uses its API. A run the API refuses, such as one with a missing setting, counts too. `upload` has its own allowance of 300 an hour. One `posts:create` can carry many channels, so list several IDs in `-i` rather than running it once per channel. The limits are on [limits and errors](/public-api/limits-and-errors).
 
 ## Scripts and scheduled jobs
 

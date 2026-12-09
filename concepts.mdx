@@ -45,6 +45,7 @@ flowchart TD
     P -->|refused| F["Failed"]
     P -->|no answer| U["Sent, not confirmed"]
     F -->|fix it, send it again| S
+    F -->|keep it for later| D
     U -->|check the network first| S
     OK -.->|a repeating post| P
 ```
@@ -81,14 +82,14 @@ Some networks need more than text: a title, a post type, a board, a privacy leve
 | Scheduled | The post at its time, and the **Scheduled** tab | `QUEUE` | PostQueen publishes it at that minute. |
 | Publishing | **Publishing**, once its time has passed | `QUEUE` | PostQueen waits for the network to confirm it. Some networks publish a while later. |
 | Published | The **Posted** tab, and **Go to post** | `PUBLISHED` | Statistics, on networks that report them. A repeating post goes out again after its interval. |
-| Failed | A red **!**, and **Error** in the Posts list | `ERROR` | Nothing sends it again once PostQueen stops trying. Fix the cause and send it again. |
+| Failed | A red **!**, and **Error** in the Posts list | `ERROR` | Nothing sends it again once PostQueen stops trying. Fix the cause and send it again, or move it to drafts. |
 | Sent, not confirmed | Failed, with "Your post was sent to" and the network's name as its reason | `ERROR` | It may be live. Check the network before you send it again. |
 
 **Retries.** PostQueen makes up to 5 attempts at one post, and tries again after most errors. It stops at once when the network refused the content, when the channel needs reconnecting, or when the post may be live: it was sent without an answer, or the network failed while it was being published. It never sends a post again after an error that may have published it. A post is marked failed after its first failed attempt, and turns into a published one if a later attempt works. If all 5 fail, it is marked sent, not confirmed. Details: [A post did not go out](/troubleshooting/post-failed#how-postqueen-retries).
 
 ## Time slots
 
-Each channel keeps a short list of times of day. **New post** on a channel's page, **AI post** and RSS Auto Post start a post at the next slot no post in the workspace uses. **Create Post** in the header starts at the first free quarter hour, one to four hours ahead. See [Posting times](/using/posting-times).
+Each channel keeps a short list of times of day. **Create Post** in the header, **Duplicate Post**, **New post** on a channel's page, **AI post** and RSS Auto Post start a post at the next slot no post in the workspace uses. See [Posting times](/using/posting-times).
 
 ## Sets, signatures and tags
 

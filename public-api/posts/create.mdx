@@ -14,10 +14,10 @@ A step-by-step guide, from finding the channel id to checking the result, is [Sc
 |---|---|
 | `schedule` | The post goes out at `date`, in UTC. A `date` that has already passed publishes at once. |
 | `now` | The post goes out at once. `date` is still required, and PostQueen stamps the current minute instead. |
-| `draft` | Saved on the channel's calendar without publishing. Move it to scheduled later with [Change post status](/public-api/posts/change-status). |
+| `draft` | Saved on the channel's calendar without publishing. Move it to scheduled later with [Change post status](/public-api/posts/change-status). A `draft` that names a post already published is refused with `400`: `This post was already published, so it cannot be saved as a draft. To edit it without publishing it again, use type 'update'.` |
 | `update` | Changes existing posts in place, named by `value[].id`, without starting a new publish. A scheduled post whose `date` it changes publishes at the new time. The first id must be a post of your workspace, or the request is refused: see [Changing or copying a post](#changing-or-copying-a-post). |
 
-Without `type`, the post is scheduled as with `schedule`, with every check a scheduled post gets: the network's rules, credits for X, the republish guard and the channel check below. Any other value is refused with `400` and `type must be one of: draft, schedule, now, update`.
+Without `type`, the post is scheduled as with `schedule`, with every check a scheduled post gets: the network's rules, credits for X and the republish guard. Any other value is refused with `400` and `type must be one of: draft, schedule, now, update`.
 
 <Note>
 A draft is checked too: the body, each network's required settings, and that every item has text or media. The network's rules on length and media are checked only when the post is set to go out (`schedule`, `now` and `update`), and again when you move a draft to `schedule` with [Change post status](/public-api/posts/change-status). So a draft that was accepted can still be refused then.
@@ -25,15 +25,7 @@ A draft is checked too: the body, each network's required settings, and that eve
 
 ## A channel that cannot publish
 
-`schedule` and `now` are refused with `400` before anything is saved when a channel cannot publish. The answer names the channel, as for [a network's rule](/public-api/limits-and-errors#error-bodies), with one of these messages:
-
-| Channel | `message` |
-|---|---|
-| Turned off | “This channel is disabled. Enable it from Channels before you schedule posts to it.” |
-| Needs reconnecting | “This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.” |
-| Never finished connecting, such as a page that was never picked | “The connection of this channel was not finished. Please finish connecting it from Channels and select the page or account to post to, then try again.” |
-
-A `draft` or an `update` is saved on such a channel. Moving a draft to `schedule` with [Change post status](/public-api/posts/change-status) is refused with the channel's name and the same message. Fix the channel in the app under **Channels**, then send the post again.
+A post to a channel that is turned off, needs reconnecting or never finished connecting (a page that was never picked, for example) is accepted and saved, whatever its `type`. At its time it fails before anything is sent or charged, and PostQueen sends the notice that says how to fix the channel. [List channels](/public-api/integrations/list) shows a turned-off channel with `"disabled": true`. Fix the channel in the app under **Channels** before the post's time.
 
 ## Two fields that are easy to miss
 
@@ -80,7 +72,7 @@ The id is a `postId` from this endpoint's answer or an `id` from [List posts](/p
 | Whop | `company`, `experience` |
 | MeWe | `postType`, and `group` for a group post |
 | Farcaster | `subreddit` list of channels |
-| Google Business Profile | None; an event or offer needs `eventTitle`, `eventStartDate` and `eventEndDate` |
+| Google Business Profile | None; an event needs `eventTitle`, and an offer needs `eventTitle`, `eventStartDate` and `eventEndDate` |
 | LinkedIn, Mastodon, Telegram, VK, Kick, Twitch, Tumblr | None |
 
 ## What comes back
@@ -118,6 +110,7 @@ Every status the endpoint returns, and what to do about it, is on [Limits and er
   Take the ids from [List posts](/public-api/posts/list). Later items of `value` with a new id, or none, are added to the post as new comments or thread items.
 - **Give each X channel its own text.** X forbids the same text on more than one account, so a `schedule`, `now` or `update` that gives two X channels the same text is refused with `400`, naming the second channel: `X does not allow the same text on more than one account. Give each X account its own text.` A `draft` is not checked.
 - **Publish a post again.** `schedule` or `now` with the id of a post that was already published is refused with `400`. Add `"republish": true` if you mean it.
+- **Send a failed post again.** `schedule` or `now` with the id of a failed post queues it again. While PostQueen is still trying to send it, the request is refused with `400`: `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.` A draft that came from a failed post that may already be live, because PostQueen could not confirm it went out or the post kept its link, is refused too: `This post may be live on <network> already. Please check your <channel> account first, to avoid duplicates. If it is not there, duplicate the post and schedule the copy. To intentionally publish it again, pass republish: true.`
 - **Copy a post.** There is no copy endpoint. Read the post with [List posts](/public-api/posts/list), parse its `settings` and `image` (they come back as JSON strings), and send the content as a new post without any post ids or `group`.
 
 ## Size and rate limits
@@ -127,5 +120,5 @@ Do not put file data in the body. This endpoint takes about 100 kB of JSON, whic
 </Warning>
 
 <Note>
-A workspace can send 30 `POST /posts` requests an hour. A request refused with `400` during validation, such as a missing setting or a post that is too long, gets its slot back. A refusal once the posts are being created, such as a republish without `republish` or "Media not found", counts. One request can carry many channels and a whole thread, and it counts once. See [Limits and errors](/public-api/limits-and-errors).
+A workspace can send 30 `POST /posts` requests an hour. A refused request counts too, such as one with a missing setting, a post that is too long or a republish without `republish`. One request can carry many channels and a whole thread, and it counts once. See [Limits and errors](/public-api/limits-and-errors).
 </Note>

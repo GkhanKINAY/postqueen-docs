@@ -13,7 +13,7 @@ Every image and video uploaded to PostQueen, from the media library, the compose
 | `local`, the default | A folder on the server, served under `/uploads/` | A persistent volume, and a public HTTPS address for networks that fetch media by URL |
 | `cloudflare` | A Cloudflare R2 bucket | An R2 account, a token and a public address for the bucket: see [Cloudflare R2](/configuration/r2) |
 
-Each file can be up to **1 GB**. Accepted types are JPEG, PNG, GIF, WebP, AVIF, BMP and TIFF images, and MP4 and MOV video. What a network will publish is usually far smaller, and each network decides that itself.
+An image can be up to **10 MB** and a video up to **1 GB**. The app compresses a JPEG, PNG or WebP image before uploading it, so it takes up to 30 MB of those, unless `DISABLE_IMAGE_COMPRESSION` is set. Accepted types are JPEG, PNG, GIF, WebP, AVIF, BMP and TIFF images, and MP4 and MOV video. What a network will publish is usually far smaller, and each network decides that itself.
 
 ## Networks fetch your media by URL
 

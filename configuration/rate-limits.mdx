@@ -85,7 +85,7 @@ Separate from the sign-in limits, three hourly caps apply per workspace:
 
 | Variable | What it counts | Default |
 |---|---|---|
-| `API_LIMIT` | Requests to `POST /public/v1/posts`, whatever the number of posts in each. A request refused with `400` or `422` during validation gets its slot back; one refused once the posts are being created counts | 90 per hour. The Compose file sets 30. |
+| `API_LIMIT` | Requests to `POST /public/v1/posts`, whatever the number of posts in each. A request refused with `400` or `422` counts too | 90 per hour. The Compose file sets 30. |
 | `UPLOAD_LIMIT` | Uploads. Each upload route keeps its own count. An agent's upload from a URL over MCP counts with `POST /public/v1/upload-from-url` | 300 per hour |
 | `MCP_POST_LIMIT` | Posts an agent schedules over MCP, each channel and time one post. A call bigger than what is left of the hour creates nothing and uses nothing. The app's own AI Copilot is not counted | 300 per hour. `0` turns it off |
 

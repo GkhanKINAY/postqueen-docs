@@ -16,7 +16,7 @@ Every post to Google Business Profile carries a `settings` object with `"__type"
 | `callToActionType` | string | No | The button on an update or an event: `NONE`, `BOOK`, `ORDER`, `SHOP`, `LEARN_MORE`, `SIGN_UP` or `CALL`. Left out, there is no button. Not sent on an offer, where Google shows its own. |
 | `callToActionUrl` | string | No | Where the button goes. A button other than `CALL` is sent only when this is set. `CALL` takes no link: it dials the phone number verified on the profile. |
 | `eventTitle` | string | For events and offers | The title of the event or the offer. |
-| `eventStartDate`, `eventEndDate` | string | For events and offers | The first and last day, as `YYYY-MM-DD`. |
+| `eventStartDate`, `eventEndDate` | string | For offers | The first and last day, as `YYYY-MM-DD`. Optional on an event: without either, the event is dated on the day the post is published, and without `eventEndDate` it ends on `eventStartDate`. |
 | `eventStartTime`, `eventEndTime` | string | No | Start and end times of an event or an offer, as `HH:MM` in 24-hour time. |
 | `offerCouponCode` | string | No | A coupon code shown on the offer. |
 | `offerRedeemUrl` | string | No | Where the offer is redeemed online. Must be a valid URL. |
@@ -36,9 +36,12 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | The photo is at least 250 px on each side, skipped when it cannot be read | “Google Business Profile photos must be at least 250 px on each side. Use a larger photo.” |
 | No video | “Google Business Profile posts do not support video attachments” |
 | An event has `eventTitle` | “Event posts require an event title” |
-| An event has `eventStartDate` and `eventEndDate` | “Event posts require a start and an end date” |
 | An offer has `eventTitle` | “Offer posts require an offer title” |
 | An offer has `eventStartDate` and `eventEndDate` | “Offer posts require a start and an end date” |
+| An event's `eventEndDate` comes with an `eventStartDate` | “Set a start date for this event. Without one it starts on the day it is published, which may be after its end date.” |
+| The end date is not before the start date | “This event ends before it starts. Set an end date on or after the start date.” (or “This offer…”) |
+| The end date has not passed | “This event ended on a day that has passed. Set an end date that is still ahead.” (or “This offer…”) |
+| On one day, `eventEndTime` is not before `eventStartTime` | “This event ends before it starts. Set an end time after the start time, or a later end date.” (or “This offer…”) |
 | Text up to 1,500 characters | “post is too long, please fix it” |
 | `topicType` and `callToActionType` from the lists above, `callToActionUrl` and `offerRedeemUrl` valid URLs | A validation error naming the field |
 
@@ -49,7 +52,7 @@ The error body names the channel and the rule:
   "statusCode": 400,
   "provider": "gmb",
   "name": "Your channel name",
-  "message": "Event posts require a start and an end date"
+  "message": "Event posts require an event title"
 }
 ```
 
