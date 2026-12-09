@@ -4,9 +4,9 @@ description: "Check a Client ID and get the app name and picture PostQueen shows
 openapi: "GET /oauth/authorize"
 ---
 
-You do not need this call to run the OAuth flow. Send people to `https://app.postqueen.ai/oauth/authorize` with your `client_id`, `response_type=code` and `state`: that page makes this call, shows your app's name, description and picture, and asks the person to **Authorize** or **Deny**. The whole flow is on [OAuth apps](/public-api/oauth).
+You do not need this call to run the OAuth flow. Send people to `https://app.postqueen.ai/oauth/authorize` with your `client_id`, `response_type=code` and `state`: that page makes this call, shows your app's name, description and picture, and asks the person to **Authorize** or **Deny**. The whole flow is on [OAuth2 authentication](/public-api/oauth).
 
-It is useful to check a Client ID from your own code: a valid one answers `200` with the app's details, and an unknown one `400 Invalid client_id`.
+It is useful to check a Client ID from your own code: a valid one answers `200` with the app's details, and an unknown one `400 Invalid client_id`. The answer also says whether the client registered itself, in `dynamic`, and for such a client the host it sends people back to, in `redirectHost`: the consent screen names that host.
 
 <Note>
 This endpoint is outside `/public/v1` and takes no API key. A client that registered itself must also send one of its `redirect_uris`, and one without a secret must send a PKCE `code_challenge` with method `S256`.

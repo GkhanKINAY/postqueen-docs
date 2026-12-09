@@ -13,7 +13,8 @@
 4. Channel and agent pages describe the product in production (owner,
    2026-09-24): no status line or Soon/In review tag on a network, no platform-review
    note ("In review", "testers", "until Meta approves" ...), no agent test status.
-5. mcp/tools names exactly facts.json's tools.
+5. mcp/tools names exactly facts.json's tools, and channels/compare.mdx carries the
+   network matrix scripts/build-compare.py renders from facts.json.
 6. Prices, trial days, refund and withdrawal days and monthly credits written in
    a page equal facts.json, and no page promises a refund the rule does not
    give (Terms section 9, owner 2026-10-21): a full refund of any charge, yearly
@@ -290,6 +291,18 @@ def check_tools_page(text: str, facts: dict, pending: bool) -> None:
         report(pending, f"mcp/tools.mdx: `{name}` is not an MCP tool in facts.json")
 
 
+def check_compare(facts: dict) -> None:
+    """channels/compare.mdx carries the network matrix scripts/build-compare.py renders."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_compare", ROOT / "scripts" / "build-compare.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    text = mod.PAGE.read_text()
+    if mod.splice(text, mod.render(facts)) != text:
+        ERRORS.append("channels/compare.mdx: the network matrix differs from facts/facts.json; "
+                      "run python3 scripts/build-compare.py")
+
+
 def main() -> int:
     facts = json.loads((ROOT / "facts" / "facts.json").read_text())
     docs = json.loads((ROOT / "docs.json").read_text())
@@ -326,6 +339,8 @@ def main() -> int:
             check_agent(rel, text, agents[slug], pending)
         if slug == "mcp/tools":
             check_tools_page(text, facts, pending)
+
+    check_compare(facts)
 
     spec_path = ROOT / "public-api" / "openapi.json"
     spec_text = spec_path.read_text()

@@ -1,0 +1,88 @@
+---
+title: "Move to a smaller plan: what changes and when"
+sidebarTitle: "Downgrades"
+description: "What happens to your channels, team, webhooks, Auto Post feeds, credits and scheduled posts when you move to a smaller plan or your plan ends, and how to choose what stays on."
+icon: "circle-arrow-down"
+keywords:
+  - downgrade
+  - smaller plan
+  - cheaper plan
+  - switched off
+  - channel limit
+  - plan ends
+---
+
+**Where:** **Billing**, the **Downgrade to** button on a smaller plan's card. Only Admins and Super Admins see Billing.
+
+A smaller plan takes effect at your next renewal, so you keep everything you paid for until then. On the day it starts, PostQueen fits the workspace to the new plan's limits. Nothing is deleted: what goes over a limit is switched off and comes back when you upgrade again.
+
+## When the change takes effect
+
+| Change | When it applies | What you pay |
+|---|---|---|
+| A cheaper plan, same billing period | At the end of the current period | Nothing now, and no credit for the unused time |
+| Yearly to monthly, any plan | At the end of the yearly period | Nothing now |
+| Monthly to yearly on a lower plan | At the end of the monthly period | The yearly price, then |
+| Any change during the free trial | At once | Nothing has been charged yet |
+
+The smaller plan's card then reads **Changes on** and the date, and a message confirms that you keep your current plan until then. Choosing another plan before that day replaces the pending change. [Manage your subscription](/cloud/subscription#change-your-plan) covers upgrades, which are charged and applied at once.
+
+## What a smaller plan changes
+
+| What | What happens on the day the smaller plan starts |
+|---|---|
+| **Channels** over the new plan's limit | Switched off, the most recently connected first. They stay in **Channels** with their posts and settings, and do not publish. |
+| **Scheduled posts** on a switched-off channel | Fail when they come due: "This channel is turned off. Turn it on in Channels, then schedule the post again." The API reports `Channel disabled`. Credits set aside for them go back to the balance. |
+| **Team members** | Moving to Creator, which has no team members, switches off everyone but the Super Admins. Growth, Pro and Ultimate keep the team. |
+| **Webhooks** | Keep working, even over the new plan's limit. You cannot add another until you are under it. |
+| **Auto Post feeds** | Keep running: every plan includes Auto Post. |
+| **Credits** | Your next credits are the new plan's. Plan credits do not carry over from one period to the next, so what is left of the old plan's credits is replaced at the renewal. Credits you bought in packs stay until they expire, 12 months after you bought them. |
+| **AI, customers, signatures and sets** | Unchanged. Every plan includes them. |
+
+The limits of each plan are on [Plans](/cloud/plans), and every limit with its message on [Limits](/cloud/limits).
+
+## Choose which channels stay on
+
+PostQueen counts the channels that are on. If more are on than the new plan allows, it switches off the most recently connected ones, and you cannot pick them on the day. To decide yourself, turn off or delete the channels you can do without before the change applies: [Manage a channel](/using/manage-a-channel) has the steps. Channels you switch off yourself are not counted.
+
+When channels are switched off, the bell says so: "Your plan now allows fewer channels, so" and their names "were switched off and will not publish. Upgrade, or remove another channel, to turn them back on." Every member of the workspace also gets an email titled, for example, "2 channels were switched off", with **See plans** and **Manage channels** buttons.
+
+## Upgrade again
+
+A larger plan turns back on the channels the smaller plan switched off, the ones switched off longest ago first, up to the new limit. Channels you switched off yourself stay off, and so do channels that need reconnecting. The bell says so, and the email is titled, for example, "2 channels are back on". A plan with team members switches the members back on.
+
+## When the plan ends
+
+Canceling, or a payment that cannot be collected, ends the plan at the end of the period. A workspace without a plan:
+
+- has every channel switched off and every Auto Post feed stopped. Choosing a plan again turns them back on: the channels up to the new plan's limit, the longest switched off first, and the feeds the plan end stopped. Channels and feeds you switched off yourself stay off;
+- has its team members switched off, except the Super Admins;
+- loses what is left of the plan's, the trial's and the monthly gift's credits. Pack credits stay;
+- shows the plan picker to Admins and Super Admins, and "A subscription is needed" to everyone else, in place of the app. See [Without a subscription](/cloud/overview#without-a-subscription).
+
+Your posts, channels and settings stay until you delete them. [Manage your subscription](/cloud/subscription#cancel) covers canceling and the offer you may get.
+
+## If something goes wrong
+
+| Message | What to do |
+|---|---|
+| "Your team members will be disabled and lose access to your organization until you choose a plan that includes team members again." | Shown before you move to Creator with others in the team. Choose **Yes, continue** to go ahead, or keep a plan with team members. |
+| "This channel is turned off. Turn it on in Channels, then schedule the post again." on a failed post | The plan, or you, switched its channel off. Turn the channel back on with room on your plan, then reschedule the post. |
+| "You have reached the maximum number of webhooks for your subscription. Please upgrade your subscription to add more webhooks." | The workspace is at or over the webhook limit. Delete a webhook first, or upgrade. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Manage your subscription" icon="credit-card" href="/cloud/subscription">
+    Change plan, buy credits, update the card or cancel.
+  </Card>
+  <Card title="Plans" icon="layers" href="/cloud/plans">
+    What each plan includes.
+  </Card>
+  <Card title="Credits" icon="coins" href="/cloud/credits">
+    How plan credits and pack credits are spent.
+  </Card>
+  <Card title="Codes and offers" icon="ticket-percent" href="/cloud/codes-and-offers">
+    Coupons at checkout and the offer when you cancel.
+  </Card>
+</CardGroup>

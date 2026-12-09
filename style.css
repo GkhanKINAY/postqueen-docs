@@ -964,6 +964,29 @@ pre *,
     white-space: nowrap;
   }
 }
+/* Seven tabs since Contribute joined (2026-12-09). The 30px gap of section 12
+   fits from 1440px; below that the gap narrows so the centred row keeps clear
+   of Pricing, and below 1280px, where Mintlify lays the row out against the
+   buttons, the words go to 14px. Below 1180px Pricing leaves the header (it
+   stays in the footer) so the logo keeps its room. */
+@media (max-width: 1439px) {
+  #navbar .nav-tabs {
+    column-gap: 22px;
+  }
+}
+@media (max-width: 1279px) {
+  #navbar .nav-tabs {
+    column-gap: 18px;
+  }
+  .nav-tabs-item {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1179px) {
+  #navbar li.navbar-link:has(a[href$="/pricing"]) {
+    display: none;
+  }
+}
 
 /* 14. A wide page (mode: wide; today only agents/overview, for its
    six-column agent tables) drops the "On this page" rail but keeps a

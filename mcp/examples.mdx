@@ -1,6 +1,6 @@
 ---
 title: "Prompts and tool calls"
-description: "Prompts that work with PostQueen's MCP server, and the tool calls an agent makes for each: posts, threads, articles, media, video, changes and analytics."
+description: "Prompts that work with PostQueen's MCP server, and the tool calls an agent makes for each: posts, threads, articles, media, video, new channels, changes and analytics."
 icon: "messages-square"
 keywords:
   - mcp examples
@@ -11,11 +11,14 @@ keywords:
   - generateVideoTool
   - analyticsPostsTool
   - deletePostTool
+  - integrationConnectTool
+  - postAttachmentsTool
+  - integrationAnalyticsTool
 ---
 
 import NextStepsAgent from '/snippets/next-steps-agent.mdx';
 
-You say what you want and the agent makes the calls. This page shows prompts that work and the calls behind them, so you can tell what went wrong when a result looks off. The examples use Bluesky, WordPress and DEV. The analytics example uses Instagram.
+You say what you want and the agent makes the calls. This page shows prompts that work and the calls behind them, so you can tell what went wrong when a result looks off. The examples use Bluesky, WordPress and DEV. The analytics examples use Instagram, and the connect example a LinkedIn page.
 
 Most requests follow the same order: find the channel with `integrationList`, read its rules with `integrationSchema`, look up any value a setting needs with `triggerTool`, bring in media, then create the post with `integrationSchedulePostTool`. Every tool is on [MCP tools](/mcp/tools).
 
@@ -322,6 +325,64 @@ The post analytics tools do not cover Bluesky, WordPress and DEV, so this exampl
 ```
 
 The window picks posts by publish date, and the numbers are each post's totals so far. `null` means the network does not report that number. The networks that report numbers are listed on [MCP tools](/mcp/tools#analytics).
+</Accordion>
+
+## Connect a new channel
+
+```text Prompt wrap
+Connect our company's LinkedIn page to PostQueen.
+```
+
+<Accordion title="The tool calls" icon="code">
+```json integrationConnectTool
+{ "platform": "linkedin-page" }
+```
+
+It returns a PostQueen page's address, which works for an hour. You open it, sign in to LinkedIn and pick the page; the agent cannot finish the sign-in for you. Afterwards `integrationList` shows the new channel. With `"allowMultiple": true` you can pick several pages with one sign-in, up to the channels left on your plan. Networks that connect with a key, a password or the browser extension, such as Bluesky or Skool, are added in the app instead.
+</Accordion>
+
+## Reuse a file from the media library
+
+```text Prompt wrap
+Use the spring-menu photo I uploaded last week for Friday's Bluesky post.
+```
+
+<Accordion title="The tool calls" icon="code">
+```json mediaListTool
+{ "search": "spring-menu" }
+```
+
+It lists matching files, newest first, 18 to a page, each with its `id` and `path`. The `path` goes into the post's `attachments` as in [Add an image](#add-an-image), so nothing is uploaded twice. A video still being converted is not listed yet: the agent searches again a few seconds later.
+</Accordion>
+
+## Swap the image on a scheduled post
+
+```text Prompt wrap
+Replace the photo on next Thursday's Bluesky post with the one at https://example.com/spring-menu-v2.jpg.
+```
+
+<Accordion title="The tool calls" icon="code">
+The agent finds the post with `postsListTool`, brings the new file in with `uploadFromUrlTool`, then replaces the attachments:
+
+```json postAttachmentsTool
+{ "id": "the-post-id", "attachments": [ { "path": "https://cdn.example.com/u1v2w3x4y5.jpg", "alt": "The spring menu on a chalkboard" } ] }
+```
+
+The list replaces every attachment of the main post, so it carries all the media the post should keep, and an empty list removes them. Comments keep theirs. The text, the settings and the time stay as they are. A post that was already published cannot be changed.
+</Accordion>
+
+## See how a channel is growing
+
+```text Prompt wrap
+How did our Instagram account's followers and reach change over the last 30 days?
+```
+
+<Accordion title="The tool calls" icon="code">
+```json integrationAnalyticsTool
+{ "id": "your-instagram-channel-id", "days": 30 }
+```
+
+It answers with the channel's metrics for the period, each with its daily points and a total, the same numbers as the channel on the **Analytics** page. On Facebook, Threads, YouTube and LinkedIn pages a metric also carries the period before, for a comparison. X is never read here: the tool returns what the last **Refresh** on the Analytics page loaded. For the numbers of single posts, the agent uses the tools in [Ask how posts did](#ask-how-posts-did).
 </Accordion>
 
 ## Hand over the whole request

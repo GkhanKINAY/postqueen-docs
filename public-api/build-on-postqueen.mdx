@@ -1,0 +1,79 @@
+---
+title: "Build on PostQueen: API key, OAuth, MCP, CLI, SDK or n8n"
+sidebarTitle: "Build on PostQueen"
+description: "Pick the way to connect your code, product, agent or workflow to PostQueen: what each one is for, whose workspace it acts on, how it signs in and where to start."
+icon: "blocks"
+keywords:
+  - build on postqueen
+  - integrate postqueen
+  - api key or oauth
+  - postqueen sdk
+  - postqueen cli
+  - mcp
+  - n8n
+---
+
+Everything below schedules and publishes through the same PostQueen: posts made by the API, an agent or a workflow land on the same calendar as the ones you make in the app. The choice is about who is calling and whose workspace it acts on.
+
+## Pick your tool
+
+| You are building | Use | Acts on | Signs in with | Start |
+|---|---|---|---|---|
+| A script, a backend job or an automation for your own workspace | The REST API | Your workspace | Its API key | [API overview](/public-api/introduction) |
+| A product other PostQueen users connect to | An OAuth app | The workspace of each person who approves it | A `pos_` token per person | [OAuth2 authentication](/public-api/oauth) |
+| An AI agent that writes posts and hands them to PostQueen | The MCP server | Your workspace | The key in the address, the key as a Bearer token, or a sign-in a workspace admin approves | [MCP server](/mcp/introduction) |
+| Commands in a terminal, a CI job or a coding agent | The `postqueen` CLI | Your workspace | A browser sign-in, or the API key in `POSTQUEEN_API_KEY` | [CLI](/cli/introduction) |
+| A Node.js or TypeScript app | The `@postqueen/node` SDK | Your workspace, or a person's with their `pos_` token | The API key or a token | [Node.js SDK](/public-api/sdk) |
+| A no-code workflow | The n8n node | Your workspace | The API key | [n8n](/public-api/n8n) |
+| Something that reacts when a post goes out | Webhooks | Your workspace | PostQueen calls your URL | [Webhooks](/using/webhooks) |
+
+Official Zapier and Make apps are coming soon. Until then, call the API from their HTTP steps: [Zapier and Make](/public-api/zapier-and-make).
+
+## API key or OAuth
+
+- **One workspace, yours:** the API key. It belongs to the workspace, does not expire, and only an Admin or Super Admin can reveal or rotate it under **Connections > API key**.
+- **Many workspaces, other people's:** an OAuth app. Never ask people for their API key. They approve your app on PostQueen's consent screen and you get a token for their workspace, which they can revoke at any time.
+
+Both go in the same header, `Authorization`, and every endpoint takes either one.
+
+## Build the request body in the composer
+
+A post with several channels, a thread and per-network settings is easiest to write by example. PostQueen's composer can write the body of [Create a post](/public-api/posts/create) for you:
+
+<Steps>
+  <Step title="Open the request builder">
+    Signed in to PostQueen, open [app.postqueen.ai/modal/dark/all](https://app.postqueen.ai/modal/dark/all) in a new tab. It is the composer, with your own channels, in a mode that saves nothing.
+  </Step>
+  <Step title="Write the post">
+    Pick the channels, write the text, add media and fill in each network's settings, as you would for a real post.
+  </Step>
+  <Step title="Copy the body">
+    Choose **Create output**. Nothing is saved: an **Output** panel shows the request body as JSON. Choose **Copy Code**, and "Code copied to clipboard" confirms it.
+  </Step>
+</Steps>
+
+Send it to `POST {{apiBase}}/posts` with your key. The body carries your channels' real ids, so it works as it is for your workspace. Change the `date` before you send it.
+
+## Limits that apply to all of them
+
+- Requests made with the API key, the CLI, the SDK, n8n and OAuth tokens count against the same workspace limits: 30 `POST /posts` requests an hour, and 300 uploads an hour.
+- Posts an agent hands to PostQueen over MCP are counted apart, 300 an hour.
+
+[Limits and errors](/public-api/limits-and-errors) has the details and every status code.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Schedule a post with the API" icon="send" href="/public-api/schedule-a-post">
+    From your key to a scheduled post, step by step.
+  </Card>
+  <Card title="OAuth2 authentication" icon="key-round" href="/public-api/oauth">
+    Let other PostQueen users connect your product.
+  </Card>
+  <Card title="Connect an AI agent" icon="bot" href="/agents/overview">
+    Setup guides for Claude, ChatGPT, Cursor and other agents.
+  </Card>
+  <Card title="CLI command reference" icon="terminal" href="/cli/command-reference">
+    Every `postqueen` command and flag.
+  </Card>
+</CardGroup>

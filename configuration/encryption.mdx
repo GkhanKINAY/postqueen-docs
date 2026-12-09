@@ -1,0 +1,119 @@
+---
+title: "Encrypt stored secrets and rotate the key"
+sidebarTitle: "Encryption keys"
+description: "What PostQueen encrypts in its database, the ENCRYPTION_KEY, PREVIOUS_ENCRYPTION_KEY and ENCRYPT_INTEGRATION_TOKENS variables, how to set and rotate the key, and what a lost or changed key breaks."
+icon: "lock-keyhole"
+keywords:
+  - ENCRYPTION_KEY
+  - PREVIOUS_ENCRYPTION_KEY
+  - ENCRYPT_INTEGRATION_TOKENS
+  - key rotation
+  - encryption at rest
+  - JWT_SECRET
+---
+
+PostQueen encrypts the secrets that would let someone act as you on a network before it writes them to PostgreSQL: channel tokens, the passwords and keys you type in to connect a network, and the keys of the services under **Settings > Integrations**. One key encrypts them all, `ENCRYPTION_KEY`. Set it once, keep it safe, and keep the old one after a rotation.
+
+## The variables
+
+| Variable | What it does |
+|---|---|
+| `ENCRYPTION_KEY` | The key for everything below. Unset, PostQueen uses `JWT_SECRET`, so an install that never set it keeps working. |
+| `PREVIOUS_ENCRYPTION_KEY` | An older key to try when the current one cannot open a value. PostQueen tries `ENCRYPTION_KEY` first, then this, then `JWT_SECRET`. It never encrypts with it. |
+| `ENCRYPT_INTEGRATION_TOKENS` | On unless it is exactly `false`. With `false`, channel tokens are stored as the network issued them, and the next start writes the stored ones back that way. Values that are already encrypted are read either way. |
+
+Generate a key with `openssl rand -hex 32` and keep a copy outside the server, next to your database backups. A backup without its key cannot bring your channels back.
+
+## What is encrypted
+
+| Stored value | How | After a key change |
+|---|---|---|
+| Channel access and refresh tokens, the ones a network hands back after you sign in | AES-256-GCM with a random IV, stored with an `enc:v1:` prefix. The key is derived from `ENCRYPTION_KEY` with HKDF-SHA256 | Read with `PREVIOUS_ENCRYPTION_KEY`. Each one moves to the new key the next time the network gives PostQueen a new token |
+| The details typed in to connect Bluesky, Lemmy, Listmonk, WordPress, DEV and Hashnode, the Nostr private key, and the Skool session from the browser extension | AES-256-CBC with a key and IV derived from `ENCRYPTION_KEY` | Read with `PREVIOUS_ENCRYPTION_KEY`. Each one moves to the new key when you reconnect the channel |
+| API keys of the services under **Settings > Integrations**, such as HeyGen and Reel.Farm | The same | Read with `PREVIOUS_ENCRYPTION_KEY` |
+| OAuth app Client Secrets, authorization codes and `pos_` access tokens | The same. PostQueen finds them by encrypting what a client sends with the current key | **Stop matching.** `PREVIOUS_ENCRYPTION_KEY` is not tried here. See [Rotate the key](#rotate-the-key) |
+| The workspace API key | Generated as an encrypted random value and shown as it is stored. It is never decrypted | Unaffected. The key keeps working |
+
+Not encrypted: posts, media, webhooks, signatures and settings. Sessions are not stored: `JWT_SECRET` signs them. Treat the database and its dumps as sensitive all the same.
+
+## Set the key
+
+- **On a new install**, set `ENCRYPTION_KEY` to its own random value before there is any data. `JWT_SECRET` then only signs sessions and emailed links, and rotating it signs people out and ends password-reset and invite links already sent.
+- **On an install that never set it**, set `ENCRYPTION_KEY` to the current value of `JWT_SECRET` and recreate the container. Nothing needs re-encrypting, because that is the key already in use. From then on you can rotate `JWT_SECRET` freely.
+
+## Rotate the key
+
+<Steps>
+  <Step title="Keep the old key">
+    Copy the current `ENCRYPTION_KEY` into `PREVIOUS_ENCRYPTION_KEY`. On an install that never set `ENCRYPTION_KEY`, copy `JWT_SECRET` instead.
+  </Step>
+  <Step title="Set the new key">
+    Put a new random value in `ENCRYPTION_KEY`, then recreate the container: `docker compose up -d --no-deps --force-recreate postqueen`.
+  </Step>
+  <Step title="Rotate each OAuth app's secret">
+    Open **Connections > OAuth apps** and choose **Rotate Secret**, then give the new Client Secret to the app. Every `pos_` token issued before the change stops working too, so the people who approved an app, or signed an agent in over MCP, approve it again.
+  </Step>
+  <Step title="Leave both keys set">
+    Keep `PREVIOUS_ENCRYPTION_KEY` for good. A value moves to the new key only when something rewrites it, and the refresh token of a channel nobody touches may never be rewritten.
+  </Step>
+</Steps>
+
+Rotating `JWT_SECRET` while `ENCRYPTION_KEY` is unset rotates the encryption key too. Set `ENCRYPTION_KEY` to the old `JWT_SECRET` value first, as in [Set the key](#set-the-key).
+
+## What the log shows
+
+At every start the backend brings the stored channel tokens in line with `ENCRYPT_INTEGRATION_TOKENS`, without holding up the start. It logs a line only when it changed something:
+
+| Log line | Meaning |
+|---|---|
+| `Encrypted N stored channel token row(s)` | Tokens stored as the network issued them were encrypted |
+| `Decrypted N stored channel token row(s)` | `ENCRYPT_INTEGRATION_TOKENS=false`: encrypted tokens were written back as issued |
+| `Could not sync stored channel token encryption:` and a reason | The pass failed. It runs again at the next start |
+| `[integration-token] a stored token could not be decrypted with any configured key` | No configured key opens a channel's token. The channel asks to be reconnected |
+
+## Turn token encryption off
+
+Do this only before going back to an image older than v3.6.102, which cannot read encrypted channel tokens:
+
+<Steps>
+  <Step title="Switch it off">
+    Set `ENCRYPT_INTEGRATION_TOKENS=false` and recreate the container, still on the current image.
+  </Step>
+  <Step title="Wait for the log line">
+    Wait for `Decrypted N stored channel token row(s)` in `docker compose logs postqueen`.
+  </Step>
+  <Step title="Change the image">
+    Then set the older image tag. Keep every PostQueen process on one version while you do this.
+  </Step>
+</Steps>
+
+## If the key is lost
+
+Nothing can decrypt the values above without the key. PostQueen keeps running, and:
+
+- every channel asks to be reconnected;
+- Bluesky, Lemmy, Listmonk, WordPress, DEV, Hashnode, Nostr and Skool need their details entered again when you reconnect them;
+- the keys under **Settings > Integrations** need adding again;
+- every OAuth app needs **Rotate Secret**, and every app and agent that signed in needs approving again.
+
+The workspace API key, posts, media and settings are not affected.
+
+## If something goes wrong
+
+| Symptom | What to do |
+|---|---|
+| Every channel asks to be reconnected after an upgrade or a change to the environment | `ENCRYPTION_KEY` changed, or `JWT_SECRET` changed on an install without `ENCRYPTION_KEY`. Put the old value back and recreate the container: that recovers everything. Then rotate as above, with `PREVIOUS_ENCRYPTION_KEY` set |
+| An OAuth app gets `401` `invalid_client` after a key change | Choose **Rotate Secret** on the app and use the new Client Secret |
+| An app gets `401` "Invalid OAuth token" from the API, or an agent gets `invalid_token` "Invalid API Key or OAuth token" from MCP, after a key change | Approve it again. The old `pos_` token cannot be recovered |
+| Everyone was signed out after a restart | `JWT_SECRET` changed. See [Troubleshooting](/troubleshooting/self-host#sign-in) |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Configuration reference" icon="list" href="/configuration/reference#encryption-keys">
+    Every environment variable, grouped by purpose.
+  </Card>
+  <Card title="Backups and upgrades" icon="database-backup" href="/installation/backups-and-upgrades">
+    What to back up, and how to upgrade safely.
+  </Card>
+</CardGroup>

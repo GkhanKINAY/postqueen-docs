@@ -1,0 +1,199 @@
+---
+title: "What's new in PostQueen"
+sidebarTitle: "What's new"
+description: "Every PostQueen release since October 2026, newest first: what changed in the app, the channels, the API, MCP, the CLI and billing, in the words you see on screen."
+icon: "newspaper"
+rss: true
+keywords:
+  - changelog
+  - release notes
+  - what's new
+  - updates
+---
+
+Each release below lists what you notice: new features, changed behavior and fixes. Security fixes are named without the details. A line that starts with **Self-hosting:** concerns only PostQueen on your own server. Subscribe to this page's RSS feed to hear about the next one.
+
+<Update label="v3.6.184" description="9 December 2026">
+- **A post never goes out twice.** When a network fails a publish in a way that may still have put the post live, PostQueen stops instead of sending it again, and says the post may be live. While a post is being tried again, the calendar says so, and the "didn't go out" email waits until the last attempt has failed. See [How PostQueen retries](/troubleshooting/post-failed#how-postqueen-retries).
+- **Checked before scheduling:** a post with media for a network that cannot take it (Kick, Twitch, Moltbook, DEV, Hashnode, Listmonk) is stopped before it is scheduled. The calendar no longer takes a post dropped on an hour that has passed, and a post dropped on the current hour lands at the next five minutes. The channel filter lists only the selected customer's channels, and the media library can be searched by file name again.
+- **Made with AI is ticked for you** on images and videos made with PostQueen's AI, in Create Post on every network that has the label and for posts from agents and the API on X, YouTube and TikTok. Untick it to leave it off. See [Made with AI](/using/ai-images-and-video#made-with-ai).
+- **API and MCP:** AI videos can be started and checked later, and a request repeated with the same `Idempotency-Key` returns the same video instead of charging for a second one. A post sent without `type` is scheduled with every check a scheduled post gets, and publishing to a channel that is disabled, needs reconnecting or was never finished is refused with a message saying which. `GET /media` takes a `type` filter and a `search` term. Scheduling through MCP has its own hourly allowance. See [Start an AI video](/public-api/videos/start).
+- **Billing and security:** Billing shows the price Stripe charges for your plan, with tax and any discount. From 15 January 2027 every plan is on the current credit prices and every account on the current Terms of Service; credits already added stay. Webhooks and third-party apps can be changed by admins only, and an invite link works once, for the email it was sent to.
+- **Self-hosting:** stopping a container lets requests in flight finish and background workers stop cleanly. Give it a stop grace period of 60 seconds, as [Docker Compose](/installation/docker-compose) shows.
+</Update>
+
+<Update label="v3.6.183" description="8 December 2026">
+- The API key can also be sent as `Authorization: Bearer YOUR_API_KEY`. The raw key keeps working. See [Authentication](/public-api/introduction#authentication).
+- Security fixes for sign-in links. Nobody is signed out, and password-reset links sent before this release still work once.
+</Update>
+
+<Update label="v3.6.182" description="8 December 2026">
+- **Analytics compares with the previous period.** Channel tiles show the change against the period before, with more metrics where the network provides them. See [Analytics](/using/analytics).
+- **Search your posts** from the calendar by keyword, filtered by channel, customer and date. See [Search your posts](/using/calendar#search-your-posts).
+- **Pick several pages of one login, within your plan.** The picker shows which pages are already channels and how many channels your plan has left. Connect links from the API and MCP add one page unless you pass `allowMultiple: true`. See [Pick pages or accounts](/using/connect-a-channel#pick-pages-or-accounts).
+- Moving a scheduled post with **update** publishes it at the new time. Text sent through the API or MCP is posted as written, without `&amp;` or `&lt;`. An invite whose email could not be sent no longer fails: the link is copied for you to share.
+- The music picker plays and stops the attached track, with separate play and add buttons in search results. OAuth apps now get a `refresh_token` in the token answer. See [OAuth2 authentication](/public-api/oauth).
+</Update>
+
+<Update label="v3.6.181" description="8 December 2026">
+- Security fixes for sessions and sign-in. Nobody is signed out and no channel needs reconnecting.
+- App pages and public post previews can no longer be shown inside other websites. Link to a preview instead of embedding it.
+- A new channel is checked against your plan's channel limit on every way of connecting: the app, the API, connect links, MCP and the browser extension. Reconnecting a channel you already have always works.
+- The **Configure Channel** dialog stays open and shows why when a save is refused, and saving pages no longer switches on a channel you switched off.
+</Update>
+
+<Update label="v3.6.180" description="8 December 2026">
+- Security fixes for social sign-in, for posting to Discord, Telegram and WordPress, and for post previews. Nobody has to sign in again or reconnect a channel.
+- Text such as `<hi>` typed into a post now shows in the preview instead of disappearing.
+- OAuth apps accept only `https://` and `http://` redirects, and the consent screen names the workspace the access goes to. See [OAuth2 authentication](/public-api/oauth).
+</Update>
+
+<Update label="v3.6.179" description="26 November 2026">
+- The `ask_postqueen` MCP tool answers with the agent's reply only, so a one-line answer stays short. See [MCP tools](/mcp/tools).
+- A run that stops before it finishes, at its step limit or when credits run out, says so after any text it wrote, and that actions it took may already have run.
+</Update>
+
+<Update label="v3.6.178" description="26 November 2026">
+- The AI text features move to OpenAI's `gpt-6.2-sol`: the post generator, autopost, splitting a post into a thread, image and slide prompts, and the [AI Copilot](/using/ai-copilot). Image models are unchanged.
+- Splitting a post into a thread no longer fails on short posts. An empty answer is asked once more, and a second one fails with the credits returned.
+- **Self-hosting:** the OpenAI key you set must have access to `gpt-6.2-sol`.
+</Update>
+
+<Update label="v3.6.177" description="26 November 2026">
+- A media file that is really missing fails the post with "the media file was not found". A storage read that fails for a moment is tried again, and a YouTube upload resumes where it stopped.
+- A channel that never finished picking its page is treated as unfinished by the MCP channel list, the MCP schedule tool and autopost, the way the Channels page treats it, so a post to it no longer fails when it is due.
+- YouTube's official mark replaces the old icon everywhere the app shows a network.
+- Billing: a customer is never billed twice for two subscriptions, and a renewal paid late after its retries restores the plan.
+</Update>
+
+<Update label="v3.6.176" description="26 November 2026">
+- Soft line breaks (Shift+Enter and pasted line breaks) are kept in the editor and in every channel's output. See [Format the text](/using/format-the-text#line-breaks).
+- Saving or deleting a post that goes to several channels lets you choose the channels. See [Delete a post from several channels](/using/post-actions#delete-a-post-from-several-channels).
+- A post to a channel that never picked its page stops before any credits are used, and the channel shows its page picker again. Posts whose publish could not be confirmed now say why, and the composer asks you to check the network before posting one again.
+- **Made with AI** labels for YouTube, Facebook, Instagram (not stories) and Threads, and YouTube's own fields in the composer.
+- MCP adds connect links, channel analytics and replacing the attachments of an unpublished post: `integrationConnectTool`, `integrationAnalyticsTool` and `postAttachmentsTool`. That makes 28 tools with an API key and 27 with sign-in. `GET /public/v1/posts` returns a repeating post's occurrences only inside the requested window. See [MCP tools](/mcp/tools).
+</Update>
+
+<Update label="v3.6.175" description="25 November 2026">
+- Security fixes for channel connections and billing, and the November Next.js security release.
+- Billing status is shown to workspace admins only.
+</Update>
+
+<Update label="v3.6.174" description="2 November 2026">
+- When TikTok's daily limit on accounts posting through PostQueen is full, a refused post says so: "Your account is fine and your post is saved. Schedule it again later; the limit frees up within 24 hours." See [TikTok](/channels/tiktok#troubleshooting).
+</Update>
+
+<Update label="v3.6.173" description="2 November 2026">
+- An Instagram channel that loses its permission to publish is marked **Needs reconnecting**, and the message says what to check in Meta.
+- Reconnecting an Instagram account that is not linked to a Facebook Page is refused with "PostQueen could not find this Instagram account through the Facebook Pages you allowed." instead of reporting success. See [Instagram](/channels/instagram#troubleshooting).
+</Update>
+
+<Update label="v3.6.172" description="28 October 2026">
+- Stripe's script loads only on signed-in pages. The sign-in page and public post previews no longer load it or its cookies.
+- A public post preview shows the network's icon when the channel has no photo, instead of a broken image.
+</Update>
+
+<Update label="v3.6.171" description="28 October 2026">
+- `@postqueen/node` 1.0.8: its types follow the 30 networks the API has. See [Node SDK](/public-api/sdk).
+- **Self-hosting:** channels of a network PostQueen no longer has are removed at start, with their posts, the way removing a channel in the app does. A rollback does not bring them back.
+</Update>
+
+<Update label="v3.6.170" description="27 October 2026">
+- PostQueen lists 30 networks. See [Networks](/channels/overview).
+- **Self-hosting:** a channel whose network the build no longer has is left out of the Channels page, the API, the agent's tools and autopost, so it can no longer break the Channels page.
+</Update>
+
+<Update label="v3.6.169" description="27 October 2026">
+- Security fix: a post is checked in the form it will be saved, and the thread finisher is cleaned like every other part of the post.
+</Update>
+
+<Update label="v3.6.168" description="27 October 2026">
+- Posts an agent creates over MCP are cleaned the same way as posts from the API.
+- Before you delete your account, PostQueen says when a workspace you share keeps its plan renewing.
+- Security fixes for the post cleaner and for Bluesky mentions.
+</Update>
+
+<Update label="v3.6.167" description="27 October 2026">
+- **Pick your time zone.** **Settings > Account** has a **Timezone** select, and every date in the app, the composer and previews follows it. See [Your time zone](/using/settings#your-time-zone).
+- Security fixes for post content, AI chat messages and Bluesky requests.
+</Update>
+
+<Update label="v3.6.166" description="27 October 2026">
+- **Thumbnails and alt text** sit at the top of the composer's settings, and a video's thumbnail can be picked from the media library. See [Thumbnails and alt text](/using/post-media#thumbnails-and-alt-text).
+- MCP: agents can delete a post with `deletePostTool` (a published post is removed from PostQueen only, not from the network), check whether an uploaded video is ready with `mediaStatusTool`, and attach media with a thumbnail and alt text. See [MCP tools](/mcp/tools).
+- **End free trial** asks before it charges, and handles a bank check or a declined card. See [End the trial early](/cloud/trial#end-the-trial-early).
+- Cancelling or downgrading says team members are disabled, not removed. An owner with team members can now delete their account: the workspace goes with it and its other members are removed, unless it has another Super Admin. See [Delete your account](/using/settings#delete-your-account).
+- Pasted plain text and public post previews keep their blank lines, and Instagram refusals have clearer messages.
+</Update>
+
+<Update label="v3.6.165" description="27 October 2026">
+- Security fixes for sign-in, media and mentions.
+</Update>
+
+<Update label="v3.6.164" description="26 October 2026">
+- On phones and tablets, the action buttons stay on screen. The plan cards in Billing use the same words as the pricing page.
+</Update>
+
+<Update label="v3.6.163" description="24 October 2026">
+- Security fix for [RSS auto-post](/using/rss-auto-post): feeds are read through the same guarded connection as the rest of the app.
+</Update>
+
+<Update label="v3.6.162" description="24 October 2026">
+- Maintenance release. Nothing changes in how you use PostQueen.
+</Update>
+
+<Update label="v3.6.161" description="23 October 2026">
+- PostQueen runs on Node.js 22.23.4, the October 21 security release.
+</Update>
+
+<Update label="v3.6.160" description="23 October 2026">
+- New subscriptions get the current credits list: the plans' monthly credits and what images, video and X posts cost. The plan cards in Billing show what the credits buy. See [Credits](/cloud/credits).
+- Subscriptions started before 23 October 2026 keep the credits and prices they started with until 14 January 2027. From 15 January 2027 every subscription is on the current credits and prices, and credits already added stay.
+- X analytics **Refresh** shows its price before it runs, and charges only for what it read.
+</Update>
+
+<Update label="v3.6.159" description="23 October 2026">
+- A channel's own problem (it needs reconnecting, is turned off or was never finished) is reported once a day, not once for every post due on it. **Disable Channel** now warns that posts that come due while it is disabled will not be published. See [Notifications](/using/notifications).
+- A post made later from an uploaded video finds the converted file.
+</Update>
+
+<Update label="v3.6.158" description="22 October 2026">
+- Security updates to the MCP server's libraries and error reporting.
+</Update>
+
+<Update label="v3.6.157" description="22 October 2026">
+- Security updates to Next.js and other dependencies.
+</Update>
+
+<Update label="v3.6.156" description="22 October 2026">
+- Removing a YouTube channel also revokes PostQueen's access at Google, and what PostQueen received from YouTube for it is deleted. A YouTube channel left waiting for a reconnect has the same data deleted after a few weeks; its posts stay, so a reconnect fills the same channel. See [When you remove a channel](/security-and-privacy#when-you-remove-a-channel).
+</Update>
+
+<Update label="v3.6.155" description="22 October 2026">
+- AI images are made with `gpt-image-2.5-flare`. See [AI images and video](/using/ai-images-and-video).
+</Update>
+
+<Update label="v3.6.154" description="22 October 2026">
+- Signing in with GitHub uses the account's verified primary email address.
+</Update>
+
+<Update label="v3.6.153" description="22 October 2026">
+- Slack and VK rate limits are waited out instead of failing the post, and TikTok video sizes are checked.
+- A failure on PostQueen's side is no longer named as the network's in the notice.
+</Update>
+
+<Update label="v3.6.152" description="22 October 2026">
+- Connections offers Gemini CLI the PostQueen sign-in next to the key address. See [Gemini CLI](/agents/gemini-cli).
+</Update>
+
+<Update label="v3.6.151" description="22 October 2026">
+- Every network's refusal now says what happened and what to do next, and a post the network refused is no longer sent again. See [Why a post failed](/troubleshooting/post-failed).
+- A YouTube video stays live when only its thumbnail is refused, and the publish error names YouTube's daily upload quota when that is the cause.
+- Pinterest's temporary "Something went wrong on our end" error is tried again, and credits are returned for a post that failed before the network took it.
+</Update>
+
+<Update label="v3.6.150" description="22 October 2026">
+- A yearly plan bought from 22 October 2026 adds its credits once a month. See [Credits](/cloud/credits).
+- Checkout no longer asks you to give up the right of withdrawal. Every purchase says that a consumer in the EU, the EEA or the UK can withdraw within {{withdrawalDays}} days and get a full refund. See [Refunds and support](/cloud/refunds#right-of-withdrawal).
+- Every screen that creates an account shows the Terms of Service line.
+</Update>

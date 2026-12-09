@@ -6,6 +6,8 @@ openapi: "POST /oauth/register"
 
 Most integrations never call this. An MCP client that supports OAuth sign-in calls it on its own when you add PostQueen by its sign-in address. Call it yourself only when you build a client that registers itself (Dynamic Client Registration, RFC 7591).
 
-The answer carries a `pcd_` client id. A public client (`token_endpoint_auth_method: none`) gets no secret, so it must use PKCE with `S256` on the [consent URL](/public-api/oauth/authorize) and send the `code_verifier` in the [token exchange](/public-api/oauth/token). The other steps are the same as for an app made under **Connections > OAuth apps**; see [OAuth apps](/public-api/oauth). The consent screen then shows the host the client sends people back to, since nobody checked the name it gave itself.
+The answer carries a `pcd_` client id. A public client (`token_endpoint_auth_method: none`) gets no secret, so it must use PKCE with `S256` on the [consent URL](/public-api/oauth/authorize) and send the `code_verifier` in the [token exchange](/public-api/oauth/token). Every client sends the same `redirect_uri` on the consent URL and on the token request. The other steps are the same as for an app made under **Connections > OAuth apps**; see [OAuth2 authentication](/public-api/oauth#clients-that-register-themselves). The consent screen then shows the host the client sends people back to, since nobody checked the name it gave itself.
+
+A callback that breaks the rules answers `400 invalid_redirect_uri`, with the reason: an address that cannot be read, a scheme that is not allowed, `http` on a host other than the local machine, or an `https` domain PostQueen does not accept. `grant_types` other than `authorization_code` answer `400 invalid_client_metadata`.
 
 One client address can register 60 clients an hour. The request over that answers `429`: wait the seconds in `Retry-After`.
