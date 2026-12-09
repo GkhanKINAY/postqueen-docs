@@ -96,7 +96,7 @@ With billing on (both `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` set), a w
 
 ## App review
 
-X's getting-started docs describe no review for a pay-per-use app: once it has credits and the settings above, any X account can connect through it. What X does control is spending. When the credits run out or the spending limit is reached, X refuses the requests until you add credits.
+X's getting-started docs describe no review for a pay-per-use app: once it has credits and the settings above, any X account can connect through it. What X does control is spending. When the credits run out or the spending limit is reached, X refuses the requests until you add credits. With `SLACK_ALERT_WEBHOOK_URL` set, PostQueen posts a warning to that Slack channel the moment X refuses a post for either reason, at most once an hour for the same warning: see [Analytics and error tracking](/configuration/reference#analytics-and-error-tracking).
 
 X's own account limits still apply to every account that connects: unverified accounts can publish 50 posts and 200 replies a day across every app.
 
@@ -114,6 +114,9 @@ X's own account limits still apply to every account that connects: unverified ac
   </Accordion>
   <Accordion title="PostQueen's X API allowance ran out, so nothing was published. Please contact support.">
     X capped the app's usage. On your own install the allowance is your app's, so check the credit balance and the spending limit in the Developer Console.
+  </Accordion>
+  <Accordion title="PostQueen's X API balance ran out, so nothing was published. Please contact support.">
+    The app's pay-per-use credit balance is empty. On your own install the balance is yours: add credits, or turn on auto-recharge, in the Developer Console. Nothing was published, so schedule the post again.
   </Accordion>
   <Accordion title="X did not accept how this channel signed in. Reconnect the X channel and try again.">
     X no longer accepts the account's token, for example after the app's permissions changed. Reconnect the channel.

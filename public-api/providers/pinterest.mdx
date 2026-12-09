@@ -16,12 +16,13 @@ Every post to Pinterest carries a `settings` object with `"__type": "pinterest"`
 | `title` | string | No | The Pin title, up to 100 characters. |
 | `link` | string | No | Where the Pin sends people who click it. Must be a valid URL. |
 | `dominant_color` | string | No | A background color Pinterest shows while the Pin loads, such as `#E8B4B8`. |
+| `made_with_ai` | boolean | No | `true` gives the Pin Pinterest's "AI modified" label, on image, multi-image and video Pins. Left out, it is not sent, even for media PostQueen's AI made: set it yourself. |
 
 The text of the post, the `content` of the first entry in `value`, becomes the Pin description.
 
 ### `board`
 
-Find your board ids with the `boards` tool through [trigger a provider tool](/public-api/integrations/trigger). It takes no input and lists up to 250 boards:
+Find your board ids with the `boards` tool through [trigger a provider tool](/public-api/integrations/trigger). It takes no input and lists every board of the account, up to the 2,000 Pinterest allows:
 
 ```bash
 curl -X POST "{{apiBase}}/integration-trigger/YOUR_CHANNEL_ID" \

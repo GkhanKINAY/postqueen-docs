@@ -19,7 +19,7 @@ Schedule X posts, threads, images, GIFs and MP4 video, post into X Communities a
     280 characters, or 25,000 with the channel's **Long posts** setting on (X Premium), counted the way X counts them: a link is 23, most emoji and CJK characters are 2. Articles take up to 100,000.
   </Card>
   <Card title="Media" icon="image">
-    Up to 4 pictures, or 1 GIF, or 1 MP4 video per post, never mixed. Every picture is resized to 1,000 px wide and sent as a GIF.
+    Up to 4 pictures, or 1 GIF, or 1 MP4 video per post, never mixed. JPG, PNG and WEBP pictures keep their format and quality, and a GIF stays a GIF. Alt text on pictures and GIFs is sent to X.
   </Card>
   <Card title="Post types" icon="layers">
     Post, thread, Community post and long-form Article, with optional Made with AI and Paid partnership labels.
@@ -29,7 +29,7 @@ Schedule X posts, threads, images, GIFs and MP4 video, post into X Communities a
   </Card>
 </CardGroup>
 
-**Not supported:** polls, quote posts, replies to other people's posts, and alt text.
+**Not supported:** polls, quote posts, replies to other people's posts, and the same text on more than one X account.
 
 ## Checked before scheduling
 
@@ -41,12 +41,15 @@ PostQueen refuses a post that breaks these rules and shows the message in the co
 | A GIF or a video goes alone | “X allows one video or one GIF per post, without other media” |
 | Text within 280, 25,000 with **Long posts** on, or 100,000 in an Article | “post is too long, please fix it” |
 | At most one cashtag in each post and thread part, where the same cashtag twice counts once. Articles are not checked | “X allows only one cashtag (like $TSLA) per post sent through its API. Remove the others.” |
+| A different text on each X account in the post. X's rules forbid the same text on more than one account. Spacing alone does not make two texts different, and every thread part is compared | “X does not allow the same text on more than one account. Give each X account its own text.” |
 | A Community link in the right format | “Invalid X community URL. It should be in the format: https://x.com/i/communities/1493446837214187523” |
 | An Article has a title | “Article title is required” |
 | An Article takes images only | “X articles only support images” |
 | A draft Article has no thread replies | “A draft article cannot have thread replies, remove them or publish the article” |
 | `subscribers` or `verified` replies, on an account X reported without Premium | “X only lets Premium accounts limit replies to subscribers or verified accounts, reconnect the channel if this account has Premium now” |
 | An Article, on an account X reported without Premium | “X articles need an X Premium subscription, reconnect the channel if this account has Premium now” |
+
+In Create Post, the same-text message ends with “In Create Post, select this channel and choose "Write a separate version".” Give each X channel [its own version](/using/own-versions) and change its text. Drafts are not checked.
 
 Video length and file size are X's rules, and PostQueen does not check them first. Some X accounts may not post a video longer than 2 minutes. X also limits unverified accounts to 50 posts and 200 replies a day across every app.
 
@@ -93,14 +96,16 @@ The field names and values for the API are on [X posting settings](/public-api/p
 
 **Add a thread finisher** adds a closing post, such as a thank-you or a follow link, after the other parts. When you save, it becomes the thread's last part, which you can then edit like the others.
 
-In the channel's **Automations** on the **Channels** page ([how automations work](/using/auto-plugs)), **Auto Repost Posts** reposts a post once it reaches a number of likes you set, and **Auto plug post** replies to it with a post you write in advance. Each reads the post's likes up to 3 times, about 6, 18 and 36 hours after it publishes; with both on, the checks are [further apart](/using/auto-plugs#what-happens-after-a-post-goes-out). In the composer, **Add Re-posters** has your other X channels repost the post.
+In the channel's **Automations** on the **Channels** page ([how automations work](/using/auto-plugs)), **Auto Repost Posts** reposts a post once it reaches a number of likes you set, and **Auto plug post** replies to it with a post you write in advance. Each reads the post's likes up to 3 times, about 6, 18 and 36 hours after it publishes; with both on, the checks are [further apart](/using/auto-plugs#what-happens-after-a-post-goes-out).
+
+There is no way to have your other X accounts repost a post: X's rules forbid posting the same content across accounts, so the **Add Re-posters** setting is gone. A post saved with it goes out without it, and nothing is charged for it.
 
 ## Credits
 
 X charges PostQueen for its API, so X actions take [credits](/cloud/credits#x) from your workspace's balance:
 
-- **Posts.** Each post, and each part of a thread, takes 1 credit, or 10 when its text has a link. The credits are set aside when you schedule the post, not when it goes out, and the composer asks you to confirm in a **Publishing uses credits** window. Editing the post reuses what it set aside. Moving it to drafts, deleting it, or a publish that fails gives them back, unless the credits they came from have expired meanwhile. With too few credits, scheduling is refused.
-- **Plugs and re-posters.** An Auto-Plugs like check takes 0.25, at most once a day for the same post. A repost takes 1 for each account, and an **Auto plug post** reply is priced like a post.
+- **Posts.** Each post, and each part of a thread, takes 1 credit, or 10 when its text has a link. A link is whatever X finds as one, so a bare address such as example.com counts too. The credits are set aside when you schedule the post, not when it goes out, and the composer asks you to confirm in a **Publishing uses credits** window. Editing the post reuses what it set aside. Moving it to drafts, deleting it, or a publish that fails gives them back, unless the credits they came from have expired meanwhile. With too few credits, scheduling is refused.
+- **Plugs.** An Auto-Plugs like check takes 0.25, at most once a day for the same post. An **Auto Repost Posts** repost takes 1, and an **Auto plug post** reply is priced like a post.
 - **Mentions.** Looking up accounts for an `@` mention takes 0.5, at most once a day for the same lookup.
 - **Analytics.** **Refresh** takes 0.25 for each post it reads from X and 0.5 for the channel's totals. A post already read that day (UTC) is not charged again, and the totals are charged once a day, so a second refresh the same day is free unless new posts went out in between. The button shows what a refresh will take before you choose it. Reading the stored numbers, in the app, the public API, the CLI or an AI agent, takes no credits.
 
@@ -108,8 +113,10 @@ Subscriptions started before 23 October 2026 keep the credits and prices they st
 
 ## Good to know
 
-- Every picture is resized to 1,000 px wide and re-encoded as a GIF before upload, which can lower photo quality.
-- X has no way to tell whether a post that was interrupted went out. PostQueen then stops and asks you to check the account instead of posting twice.
+- A JPG, PNG or WEBP picture goes to X as it is. Only one wider than 2,048 px or larger than 5 MB is resized to 2,048 px wide, and compressed further while it is still over 5 MB. Another picture format is sent as a JPG, or a PNG when it has transparency. A GIF stays a GIF, animation included, and is resized to at most 1,000 px wide. Pictures in an Article are sent as JPGs, 1,000 px wide.
+- Alt text goes to X on pictures and GIFs, not on video. If X refuses it, the post goes out without it.
+- X has no way to tell whether a post that was interrupted went out. PostQueen then stops and asks you to check the account instead of posting twice. The same applies when X is unavailable while it creates a post, publishes an Article or saves an Article draft: PostQueen does not send it again, and the email and the post's banner ask you to check the profile first.
+- [Auto Post](/using/rss-auto-post) writes the same text for every channel, so a feed set to **Publish automatically** with two or more X channels publishes on the first one only. The others get drafts, for you to rewrite before you schedule them.
 - The Premium check uses what X reported when the channel was connected. An account X reported without a subscription is refused restricted replies and Articles, and held to 280 characters, until you reconnect it after subscribing. A Basic subscriber, or an account whose check failed, still sees every option, and X may refuse it when the post is published.
 - While you write an Article, the composer's counter still measures against 280 or 25,000 and can turn red. When you schedule, the Article is held to 100,000.
 - During the free trial, an X account that another PostQueen workspace already connected is refused until you end the trial.
@@ -125,6 +132,15 @@ Subscriptions started before 23 October 2026 keep the credits and prices they st
   </Accordion>
   <Accordion title="X says you posted this text recently. If X was having problems, it may already be live. Check your profile before posting again.">
     X refuses a post identical to one you published recently. If X had a problem while the post went out, the first attempt may already be live, so look at your profile first. If it is not there, reword the post and schedule it again.
+  </Accordion>
+  <Accordion title="X does not allow the same text on more than one account. Give each X account its own text.">
+    The post sends the same text to two or more X channels. Select each extra X channel in Create Post, choose **Write a separate version**, and change its text. An agent or the API has to send a different text for each X channel.
+  </Accordion>
+  <Accordion title="X was unavailable while creating the post, and it may be live anyway. PostQueen did not send it again, so it does not appear twice. Check the profile before posting again.">
+    X failed on its side after it took the post, so the post may be live. Look at the profile first. Post it again only if it is not there. For an Article, the message names the Article or its draft instead: check the profile and your Article drafts on X.
+  </Accordion>
+  <Accordion title="PostQueen's X API balance ran out, so nothing was published. Please contact support.">
+    X refused the post because PostQueen's own balance with X is empty. Nothing went out and your credits are given back. [Contact support](/support), then schedule the post again.
   </Accordion>
   <Accordion title="X lets this account post videos up to 2 minutes. Trim the video and schedule it again.">
     This X account may not post long videos. The message names the account's limit, such as 2 or 10 minutes. Trim the video to fit.

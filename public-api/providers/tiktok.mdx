@@ -25,7 +25,7 @@ Pick `privacy_level` from the audiences the account allows. The `creatorInfo` [t
 | `brand_organic_toggle` | boolean | Yes | Discloses that you promote yourself or your own brand. Ignored with `UPLOAD`. |
 | `brand_content_toggle` | boolean | Yes | Discloses a paid partnership with another brand. TikTok does not allow such a post to be private, so pair it with an audience other than `SELF_ONLY`. Ignored with `UPLOAD`. |
 | `title` | string | No | The title of a photo post, up to 90 characters. A video has no separate title: its caption is the post text. |
-| `video_made_with_ai` | boolean | No | Labels the post as AI-generated, a video or a photo post. Ignored with `UPLOAD`. On TikTok Business it labels videos only (see below). Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
+| `video_made_with_ai` | boolean | No | Labels the post as AI-generated, a video or a photo post, on both tiles. TikTok shows "Creator labeled as AI-generated", which cannot be removed later. Ignored with `UPLOAD`. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
 | `disclose` | boolean | No | `true` when the post discloses commercial content: then `brand_organic_toggle` or `brand_content_toggle`, or both, must be `true`. `false` withdraws the disclosure, and both brand toggles are sent to TikTok as `false`. Left out, the two toggles alone decide. |
 
 The caption is the post text in `value[0].content`, up to 2,000 characters. For a photo post it becomes the description under the title. With `UPLOAD`, TikTok keeps only a photo post's title and caption; a video's caption and the other fields are dropped, and the owner sets them in the TikTok app.
@@ -43,7 +43,7 @@ A channel on the **TikTok Business** tile takes `"__type": "tiktok-business"`, t
 
 On that tile `privacy_level` and `autoAddMusic` apply to photo posts only, `autoAddMusic: "yes"` attaches a random track and overrides `music`, and captions can run to 2,200 characters.
 
-`video_made_with_ai` labels TikTok Business videos only. TikTok's Business API has no AI-generated label for photo posts, so a photo post goes out unlabeled whatever the field says. For AI-generated photos, disclose it in the caption, or send the post with `UPLOAD` and turn the label on in the TikTok app before publishing.
+TikTok Business publishes every video publicly: its video API has no privacy field. Send `privacy_level: "PUBLIC_TO_EVERYONE"` with a video. A video sent with `DIRECT_POST` and another `privacy_level` is refused, because it would go out public anyway. For a video that is not public, use `UPLOAD` and choose its privacy in the TikTok app.
 
 TikTok Business fetches videos from their URL too, so the upload rule above covers videos there as well.
 
@@ -63,6 +63,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | Caption up to 2,000 characters | “post is too long, please fix it” |
 | A disclosure names a brand: with `disclose: true`, `brand_organic_toggle` or `brand_content_toggle` is `true` | “Choose Your brand, Branded content or both, or turn off Disclose Video Content” |
 | An audience is set | “Choose who can see this video” |
+| **TikTok Business**: a `DIRECT_POST` video has `privacy_level: "PUBLIC_TO_EVERYONE"` | “TikTok Business publishes videos publicly. Choose Public, or use Upload to review it in the TikTok app first.” |
 | Every other required field is present, with an allowed value | A validation error naming the field |
 
 The error body names the channel and the rule:
@@ -75,6 +76,8 @@ The error body names the channel and the rule:
   "message": "You can select up to 35 pictures"
 }
 ```
+
+Right before a `DIRECT_POST` on the **TikTok** tile publishes, PostQueen asks TikTok what the account may post. When TikTok says the account cannot post now, the post fails with “TikTok says this account cannot post right now. Try again later.” or TikTok's reason, such as its daily limit, and nothing is sent. When the `privacy_level` is no longer one TikTok offers the account, it fails with “TikTok no longer offers the privacy level chosen for this post. Open the post, choose one of the privacy options shown, and schedule it again.”
 
 TikTok's own rules are not checked first: the account's maximum video length, videos at least 360 px on both sides, photos up to 20 MB, about 15 direct posts a day per account, and at most 5 uploads waiting in the inbox in any 24 hours. PNG, WebP and GIF photos are converted to JPEG when the post is published. AVIF, BMP and TIFF are refused, not converted: convert them to JPEG or PNG before you upload.
 

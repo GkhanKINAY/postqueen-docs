@@ -47,6 +47,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | A GIF or a video goes alone in its entry | “X allows one video or one GIF per post, without other media” |
 | Each entry within 280, 25,000 with **Long posts** on, or 100,000 in an Article | “post is too long, please fix it” |
 | At most one cashtag in each entry, where the same cashtag twice counts once. Articles are not checked | “X allows only one cashtag (like $TSLA) per post sent through its API. Remove the others.” |
+| A different text for each X channel of the request. X's rules forbid the same text on more than one account; spacing alone does not make two texts different, and every entry is compared. Drafts are not checked | “X does not allow the same text on more than one account. Give each X account its own text. In Create Post, select this channel and choose "Write a separate version".” The error names the second channel with that text. |
 | `community` empty or in the right format | “Invalid X community URL. It should be in the format: https://x.com/i/communities/1493446837214187523” |
 | `article_title` set on an Article | “Article title is required” |
 | An Article takes images only | “X articles only support images” |
@@ -65,7 +66,11 @@ The error body names the channel and the rule:
 }
 ```
 
-X's own rules are not checked first: video length and size, and 50 posts and 200 replies a day for unverified accounts. Every picture is resized to 1,000 px wide and re-encoded as a GIF before upload.
+X's own rules are not checked first: video length and size, and 50 posts and 200 replies a day for unverified accounts.
+
+A JPG, PNG or WEBP picture is sent as it is, unless it is wider than 2,048 px or larger than 5 MB: then it is resized to 2,048 px wide and compressed. Other picture formats are sent as JPG, or PNG with transparency. A GIF stays a GIF, at most 1,000 px wide. The `alt` of a picture or GIF is sent to X as its alt text.
+
+When X is unavailable while it creates the post, publishes an Article or saves an Article draft, PostQueen does not send it again, because it may be live anyway, and the post fails with a message that says so. When PostQueen's own X API balance is empty, the post fails with "PostQueen's X API balance ran out, so nothing was published. Please contact support."
 
 ## Examples
 

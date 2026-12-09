@@ -19,7 +19,7 @@ Schedule Instagram feed posts, carousels of up to 20 photos and videos, Reels an
     Captions up to 2,200 characters, with at most 30 hashtags and 20 @mentions. Every post needs a photo or a video.
   </Card>
   <Card title="Media" icon="image">
-    Photos and MP4 videos, up to 20 items in a carousel. PNG, WebP and GIF are converted to JPEG. AVIF, BMP and TIFF are refused.
+    Photos and MP4 videos, up to 20 items in a carousel. PNG, WebP and GIF are converted to JPEG. AVIF, BMP and TIFF are refused. Photos in a post or carousel carry their alt text.
   </Card>
   <Card title="Post types" icon="layers">
     Feed photo, carousel, Reel, Trial Reel and Story. A single video in a feed post goes out as a Reel.
@@ -29,7 +29,7 @@ Schedule Instagram feed posts, carousels of up to 20 photos and videos, Reels an
   </Card>
 </CardGroup>
 
-**Not supported:** text-only posts, alt text, user, product or location tags, Story stickers (link, poll, question), and replies to other people's comments.
+**Not supported:** text-only posts, alt text on videos and stories, user, product or location tags, Story stickers (link, poll, question), and replies to other people's comments.
 
 ## Checked before scheduling
 
@@ -48,10 +48,13 @@ PostQueen refuses a post that breaks these rules and shows the message in the co
 | Music goes on a single-video Reel only | “Audio can only be added to Reels, not to Stories”, “Audio can only be added to a single video Reel” |
 | At most 3 collaborators | “Instagram allows up to 3 collaborators” |
 | Caption up to 2,200 characters | “post is too long, please fix it” |
+| Alt text up to 1,000 characters | “Instagram alt text can be up to 1000 characters” |
+| A story video up to 60 seconds, as Create Post measures it in your browser. A post from an agent or the API is not measured | “Story video 1 is 75 seconds long. Instagram stories take videos of up to 60 seconds. Trim it, or post it as a reel.” (with your video's number and length) |
+| A story video up to 100 MB | “Story video 1 is larger than 100 MB, the most Instagram takes for a story. Use a smaller file, or post it as a reel.” |
 
 Both Instagram connections run the same checks. A story has no caption and no item limit, so the hashtag, @mention, 20-item and aspect ratio checks do not apply to it.
 
-Image size and video length are Instagram's rules, and PostQueen does not check them first. Instagram takes images up to 8 MB, Reels from 3 seconds to 15 minutes and up to 300 MB, and story videos from 3 to 60 seconds and up to 100 MB. When Instagram refuses one, PostQueen shows its reason, for example "Instagram images must be 8 MB or smaller."
+Image size and Reel length are Instagram's rules, and PostQueen does not check them first. Instagram takes images up to 8 MB, Reels from 3 seconds to 15 minutes and up to 300 MB, and story videos of at least 3 seconds. When PostQueen cannot read a story video's size, Instagram decides. When Instagram refuses one, PostQueen shows its reason, for example "Instagram images must be 8 MB or smaller."
 
 ## Connect Instagram
 
@@ -62,7 +65,7 @@ Instagram has two tiles in **Add Channel**. Both need an Instagram **Business** 
 | You sign in with | Instagram | Facebook, then you pick the Instagram account |
 | Facebook Page needed | No | Yes, linked to the Instagram account |
 | Music on Reels | No | Yes |
-| Stays connected | Renews itself | About 59 days, then you reconnect it |
+| Stays connected | Renews itself | Yes, with the Page's own access, which does not expire |
 
 <Tabs>
   <Tab title="Instagram (Standalone)">
@@ -102,9 +105,9 @@ Each Instagram post in the composer has these settings:
 
 - **Post Type**: **Post**, **Reel** or **Story**. It starts on **Post**. A feed post with several items is a carousel.
 - **Collaborators (max 3)**: invite up to 3 public accounts to a post, carousel or Reel. Not offered on stories.
-- **Audio**: add music or original sound to a single-video Reel, with trending audio suggested, and set the music and video volumes. Only on the Instagram (Facebook Business) tile.
+- **Audio**: add music or original sound to a single-video Reel, with trending audio suggested, and set the music and video volumes. Only on the Instagram (Facebook Business) tile. The music list uses the Facebook login the channel was connected with, which lasts about 60 days. After that the list says "Instagram's music list is not available: the Facebook login this channel was connected with has expired. Posts still publish." Choose **Reconnect channel** in the channel's menu to get it back.
 - **Trial Reel**: show a Reel to people who don't follow you first. **Graduation Strategy** decides how it reaches your followers: **Manual**, or **Auto (based on performance)**.
-- **Made with AI**: Instagram's AI info label on a post, carousel or Reel, on either tile. Not offered on stories, which Instagram has no AI label for. It starts unticked. When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai).
+- **Made with AI**: Instagram's AI info label on a post, carousel or Reel, on either tile. Not offered on stories, which Instagram has no AI label for. It starts unticked. When you attach media made with PostQueen's AI, it is ticked for you: see [Made with AI](/using/ai-images-and-video#made-with-ai). An agent or the API that leaves `made_with_ai` out gets it set for such media too, except on a story.
 - **Cover**: in a video's **Media Settings**, **Select frame** picks a frame of the video and **From gallery** a JPEG or PNG from your media library. A Reel with one video shows that picture as its cover. A video in a carousel uses the frame you selected.
 
 The field names and values for the API are on [Instagram posting settings](/public-api/providers/instagram).
@@ -115,7 +118,8 @@ The field names and values for the API are on [Instagram posting settings](/publ
 
 ## Good to know
 
-- A channel connected through **Instagram (Facebook Business)** keeps its connection for about 59 days. After that it shows **Needs reconnecting**: choose **Reconnect channel** in its menu. A Standalone channel renews itself.
+- A channel connected through **Instagram (Facebook Business)** publishes with its Facebook Page's access, which does not expire, so it no longer asks to be reconnected every two months. Only the music list needs a fresh login, as **Audio** above says. A Standalone channel renews itself.
+- When Instagram fails on its side while a comment is sent, PostQueen does not send it again, because it may have gone out anyway: "Instagram had a problem on its side while sending, and the comment may have gone out anyway. PostQueen did not send it again, so it does not appear twice. Check the post before commenting again."
 - Images are converted to JPEG when the post is published, not when you schedule it. An animated GIF goes out as a still image.
 - Instagram itself caps an account at 100 posts published through its API in any 24 hours.
 - Stories published through the API are confirmed by Meta for Business accounts. Meta's pages do not confirm them for Creator accounts.

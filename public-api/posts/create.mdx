@@ -15,7 +15,7 @@ A step-by-step guide, from finding the channel id to checking the result, is [Sc
 | `schedule` | The post goes out at `date`, in UTC. A `date` that has already passed publishes at once. |
 | `now` | The post goes out at once. `date` is still required, and PostQueen stamps the current minute instead. |
 | `draft` | Saved on the channel's calendar without publishing. Move it to scheduled later with [Change post status](/public-api/posts/change-status). |
-| `update` | Changes existing posts in place, named by `value[].id`, without starting a new publish. The first id must be a post of your workspace, or the request is refused: see [Changing or copying a post](#changing-or-copying-a-post). |
+| `update` | Changes existing posts in place, named by `value[].id`, without starting a new publish. A scheduled post whose `date` it changes publishes at the new time. The first id must be a post of your workspace, or the request is refused: see [Changing or copying a post](#changing-or-copying-a-post). |
 
 Without `type`, the post is scheduled as with `schedule`, with every check a scheduled post gets: the network's rules, credits for X, the republish guard and the channel check below. Any other value is refused with `400` and `type must be one of: draft, schedule, now, update`.
 
@@ -108,7 +108,7 @@ Every status the endpoint returns, and what to do about it, is on [Limits and er
 
 ## Changing or copying a post
 
-- **Change a scheduled post.** Send it again with `value[].id` set to the id of each part you keep, and its `group` from [List posts](/public-api/posts/list) so the parts you leave out are deleted. Use `update` with the post's current `date` to change its text or media without touching the schedule, or `schedule` with a new `date` to move it. To change only its settings or only its media, [Update post settings](/public-api/posts/settings) or [Update post attachments](/public-api/posts/attachments) is simpler.
+- **Change a scheduled post.** Send it again with `value[].id` set to the id of each part you keep, and its `group` from [List posts](/public-api/posts/list) so the parts you leave out are deleted. Use `update` with the post's current `date` to change its text or media without touching the schedule. An `update` with a new `date` moves a scheduled post, and it then publishes at the new time. A date that already passed is refused with `400`: `A scheduled post cannot be moved to a date that already passed. To publish it now, use type 'now', or 'schedule' with that date.` `schedule` with a new `date` moves it too. To change only its settings or only its media, [Update post settings](/public-api/posts/settings) or [Update post attachments](/public-api/posts/attachments) is simpler.
 - **`update` needs the id of the main post.** In each entry of `posts`, `value[0].id` must be the id of a post in your workspace, and of the post itself, not of one of its comments. A missing, mistyped or deleted id is refused with `400` before anything is saved:
 
   ```text
@@ -116,6 +116,7 @@ Every status the endpoint returns, and what to do about it, is on [Limits and er
   ```
 
   Take the ids from [List posts](/public-api/posts/list). Later items of `value` with a new id, or none, are added to the post as new comments or thread items.
+- **Give each X channel its own text.** X forbids the same text on more than one account, so a `schedule`, `now` or `update` that gives two X channels the same text is refused with `400`, naming the second channel: `X does not allow the same text on more than one account. Give each X account its own text.` A `draft` is not checked.
 - **Publish a post again.** `schedule` or `now` with the id of a post that was already published is refused with `400`. Add `"republish": true` if you mean it.
 - **Copy a post.** There is no copy endpoint. Read the post with [List posts](/public-api/posts/list), parse its `settings` and `image` (they come back as JSON strings), and send the content as a new post without any post ids or `group`.
 

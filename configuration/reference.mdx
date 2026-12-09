@@ -12,7 +12,7 @@ docker compose up -d --no-deps --force-recreate postqueen
 ```
 
 - **`NEXT_PUBLIC_` variables need no rebuild.** The web app renders its pages on the server and hands these values to the browser at run time, so recreating the container is enough. The one exception is `NEXT_PUBLIC_APP_VERSION`, which is fixed when the image is built.
-- **The start-up check only warns.** After the backend is listening it checks the required values below and logs each problem as a `Configuration issue`. Nothing stops, so a running container is not proof that the settings are right: `docker compose logs postqueen | grep -i "configuration issue"`.
+- **The start-up check only warns.** After the backend is listening it checks the required values below, the secrets and open sign-up (see [Start-up warnings](#start-up-warnings)), and logs each problem as a `Configuration issue`. Nothing stops, so a running container is not proof that the settings are right: `docker compose logs postqueen | grep -i "configuration issue"`.
 - **The backend and the orchestrator read the same variables.** In the official image both run in one container. If you run them apart, give both the same environment.
 
 ## Required
@@ -43,6 +43,19 @@ The start-up check reports these when they are missing, and URLs when they are n
 - **To rotate `ENCRYPTION_KEY`**, copy the current value into `PREVIOUS_ENCRYPTION_KEY`, put the new value in `ENCRYPTION_KEY`, recreate the container, and rotate each OAuth app's secret. Leave both keys set.
 
 [Encryption keys](/configuration/encryption) lists what each key protects, what a changed or lost key breaks, and the log lines to look for.
+
+### Start-up warnings
+
+The start-up check also warns about secrets and sign-up that leave an install open. Each is a `Configuration issue` line, and the server starts anyway.
+
+| Warning | When |
+|---|---|
+| “JWT_SECRET is the example value PostQueen ships with. Set it to a long random string, at least 32 characters. ...” | `JWT_SECRET` is still the value in `.env.example` or the Compose file. |
+| “JWT_SECRET is shorter than 32 characters. Set it to a long random string. ...” | `JWT_SECRET` has fewer than 32 characters. |
+| “ENCRYPTION_KEY not set, so stored channel tokens are encrypted with JWT_SECRET. Set a separate random ENCRYPTION_KEY (see .env.example): tokens stored so far stay readable.” | `ENCRYPTION_KEY` is unset, and `FRONTEND_URL` is not on this machine (`localhost`, `127.0.0.1`, `[::1]` or `0.0.0.0`). |
+| “Registration is open and billing is off, so anyone who finds this install can sign up and use it, AI features included, on this install's API keys. Set DISABLE_REGISTRATION=true once your own account exists.” | `DISABLE_REGISTRATION` is not `true`, the two Stripe keys are not both set, and `FRONTEND_URL` is not on this machine. |
+
+Both `JWT_SECRET` warnings end with "Signing in again is needed after a change. Without ENCRYPTION_KEY, set PREVIOUS_ENCRYPTION_KEY to the old value first (see .env.example), or connected channels stop working." Follow the steps above before you change `JWT_SECRET` on an install that never set `ENCRYPTION_KEY`.
 
 ## How switches are read
 
@@ -270,7 +283,7 @@ Setup: [Short links](/configuration/short-links). The first one configured in th
 
 ## Newsletter for new sign-ups
 
-These add each new account's email address to a mailing list you run. They have nothing to do with posting.
+These add each new account's email address to a mailing list you run. They have nothing to do with posting. With billing on (both Stripe keys set), only the person who bought a plan joins, when one of its charges is paid, so the list holds customers, not every sign-up or invited teammate. Without billing, every new account joins.
 
 | Variable | What it does |
 |---|---|
@@ -305,7 +318,7 @@ All optional.
 | `DATAFAST_API_KEY`, `DATAFAST_WEBSITE_ID` | Datafast analytics. |
 | `DUB_PUBLISHABLE_KEY` | Dub's click analytics in the browser, separate from short links. |
 | `NEXT_PUBLIC_TRACKING_TRIAL` | Fires a conversion event when a trial starts. Only relevant with billing. |
-| `SLACK_ALERT_WEBHOOK_URL` | A Slack incoming webhook. Once a day, PostQueen counts the TikTok accounts that posted through this install in the last 24 hours, and from half of TikTok's daily cap of 300 it posts a warning there. Runs only with `RUN_CRON`. Unset, nothing is sent. |
+| `SLACK_ALERT_WEBHOOK_URL` | A Slack incoming webhook for warnings about limits that are the install's, not a channel's. Unset, nothing is sent. Once a day, with `RUN_CRON`, PostQueen counts the TikTok accounts that posted through this install in the last 24 hours, and from half of TikTok's daily cap of 300 it posts a warning there. When X refuses a post because the install's X API credit balance is empty, or its usage cap for the billing cycle is reached, it warns at once, the same warning at most once an hour. YouTube uploads are counted against the 100 a day YouTube allows a project, from midnight Pacific time, with a warning at 50 and at 80. |
 
 Each ads tag stays off until its own id is set. None of them (Meta, X, LinkedIn, Google Tag Manager) loads on a page whose address carries a secret: reset, activation and connect links, OAuth callbacks and consent, unsubscribe, data deletion, post previews, and any page with `?code=`, `?state=`, `?token=` and the like. A tag's script comes from the app when its id was set where the frontend was built, and from the platform's own address otherwise, as with the official image.
 

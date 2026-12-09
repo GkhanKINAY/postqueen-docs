@@ -48,6 +48,9 @@ In the composer, most messages start with the channel's name, so you know which 
 | “Could not check the post, please try again” | Try again in a moment. |
 | “None of your channels can be posted to right now. They are disconnected, disabled, or still finishing setup. Check Channels, or your plan, to continue.” | Reconnect or enable a channel on **Channels**, or check your plan on **Billing**. |
 | The buttons read **Select Channels** | Pick at least one channel at the top of the composer. |
+| “X does not allow the same text on more than one account. Give each X account its own text. In Create Post, select this channel and choose "Write a separate version".” | Two X channels would publish the same text. Do as it says, and change the text of that channel's version: [X](/channels/x-twitter). |
+| “Story video 1 is 75 seconds long. Facebook stories take videos of up to 60 seconds. Trim it, or post it as a video post.”, and the same for Instagram | Facebook and Instagram stories take videos of up to 60 seconds. Trim the video, or change **Post Type**. |
+| “Choose whether this video is made for kids” | YouTube gave the channel no setting to start from. Choose **Made for kids** in the YouTube settings. |
 | “Could not move this post, please try again” | The post goes back to its old time. Try again, or open it and change the date there. |
 
 [Why a post will not save](/using/post-checks) lists every message the composer shows, network by network.
@@ -78,7 +81,7 @@ In the composer, most messages start with the channel's name, so you know which 
 | “AI Copilot unlocks after your trial” | The AI Copilot starts with your paid plan. Choose **End free trial to unlock AI Copilot**, or wait: [Free trial](/cloud/trial). |
 | “This feature is not available during the trial. You can end the trial now: your plan's first payment is charged today instead of at the end of the trial.” | A Seedance video waits for the paid plan. Choose **End trial and pay now**, or **Cancel** and make the video with **Image Text Slides**. |
 | “We could not charge your credit card” | Choose **Update payment method** and fix the card in the billing portal. |
-| “Only a workspace admin can do this. Please ask an admin of this workspace.” | Billing, the team and the API key are for Admins and Super Admins. Ask one of them. |
+| “Only a workspace admin can do this. Please ask an admin of this workspace.” | Billing, the team and the API key are for Admins and Super Admins. Ask one of them. It is not about your plan, so the API answers it with `403`, not `402`. |
 
 [Limits](/cloud/limits), [Plans](/cloud/plans), [Free trial](/cloud/trial) and [Manage your subscription](/cloud/subscription) have the details.
 
@@ -99,6 +102,7 @@ In the composer, most messages start with the channel's name, so you know which 
 | “This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.” | Reconnect the channel on **Channels**, then send the post or ask your agent again. |
 | “This channel is disabled. Enable it from Channels before you schedule posts to it.” | Choose **Enable Channel** on the channel's page, then send the post again. |
 | “The connection of this channel was not finished. Please finish connecting it from Channels and select the page or account to post to, then try again.” | Open the channel on **Channels**, pick its page or account, then send the post again. |
+| `A scheduled post cannot be moved to a date that already passed. To publish it now, use type 'now', or 'schedule' with that date.` (400) | An `update` that moves a scheduled post may not move it into the past. Use `now`, or `schedule` with the date. |
 | `type must be one of: draft, schedule, now, update` (400) | Fix `type`, or leave it out to schedule the post. |
 | “This workspace has used its 300 posts through MCP for this hour. Nothing was created. Please try again in N minutes.” | Your agent scheduled 300 posts this hour. Wait the minutes it names, or [send fewer at a time](/public-api/limits-and-errors#agents-over-mcp). |
 
