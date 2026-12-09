@@ -60,7 +60,7 @@ Both `JWT_SECRET` warnings end with "Signing in again is needed after a change. 
 ## How switches are read
 
 <Warning>
-**For most switches, `false` means on.** Only these compare against the exact string `true`: `DISABLE_REGISTRATION`, `PASSWORDLESS_LOGIN`, `WALLET_LOGIN`, `NOT_SECURED`, `DISABLE_SSRF_PROTECTION`, `TEMPORAL_TLS`, `EMAIL_SECURE`, `UPLOAD_VIA_SERVER` and `NEYNAR_SPONSOR_SIGNERS`. `REQUIRE_EMAIL_ACTIVATION` works the other way round: it is on unless it is exactly `false`. `AUTOMATIONS_WEBHOOKS_ONLY` is off when empty, `false` or `0`. Every other switch on this page is on when it has any value, so `IS_GENERAL=false`, `RUN_CRON=false` or `POSTQUEEN_GENERIC_OAUTH=false` all turn the setting **on**. Remove the variable to turn one off. With Docker Compose, `IS_GENERAL` and `RUN_CRON` also have a default of `true` in `docker-compose.yaml`, so delete their lines there.
+**For most switches, `false` means on.** Only these compare against the exact string `true`: `DISABLE_REGISTRATION`, `PASSWORDLESS_LOGIN`, `WALLET_LOGIN`, `NOT_SECURED`, `DISABLE_SSRF_PROTECTION`, `TEMPORAL_TLS`, `EMAIL_SECURE`, `UPLOAD_VIA_SERVER`, `NEYNAR_SPONSOR_SIGNERS` and `TRIAL_FEATURE_LOCKS`. `REQUIRE_EMAIL_ACTIVATION` works the other way round: it is on unless it is exactly `false`. `AUTOMATIONS_WEBHOOKS_ONLY` is off when empty, `false` or `0`. Every other switch on this page is on when it has any value, so `IS_GENERAL=false`, `RUN_CRON=false` or `POSTQUEEN_GENERIC_OAUTH=false` all turn the setting **on**. Remove the variable to turn one off. With Docker Compose, `IS_GENERAL` and `RUN_CRON` also have a default of `true` in `docker-compose.yaml`, so delete their lines there.
 </Warning>
 
 `PRISMA_MIGRATE` has its own rule: see [Background work](#background-work).
