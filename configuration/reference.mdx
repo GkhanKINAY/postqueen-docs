@@ -38,7 +38,7 @@ The start-up check reports these when they are missing, and URLs when they are n
 | `PREVIOUS_ENCRYPTION_KEY` | The key the data was encrypted with before the current one. Decryption tries `ENCRYPTION_KEY` first, then this. |
 | `ENCRYPT_INTEGRATION_TOKENS` | Unset or anything but `false`: channel OAuth tokens are stored encrypted. `false` stores them as the network issued them and, at the next start, writes the stored ones back that way. Set it only before going back to an image older than v3.6.102, which cannot read encrypted tokens: start once with `false`, wait for the log line `Decrypted N stored channel token row(s)`, then change the image. |
 
-- **On a new install**, set `ENCRYPTION_KEY` to its own random value before there is data. `JWT_SECRET` then only signs sessions, and rotating it only signs people out.
+- **On a new install**, set `ENCRYPTION_KEY` to its own random value before there is data. `JWT_SECRET` then only signs sessions and emailed links, and rotating it signs people out and ends password-reset and invite links already sent.
 - **On an install that never set it**, set `ENCRYPTION_KEY` to the current value of `JWT_SECRET`. Nothing needs re-encrypting, because that is the key already in use. After that you can rotate `JWT_SECRET` freely.
 - **To rotate `ENCRYPTION_KEY`**, copy the current value into `PREVIOUS_ENCRYPTION_KEY`, put the new value in `ENCRYPTION_KEY`, recreate the container, and rotate each OAuth app's secret. Leave both keys set.
 

@@ -23,13 +23,13 @@ Every AI feature in PostQueen runs on a provider key you give the server. Withou
 | `TAVILY_API_KEY` | A web search tool for the AI Copilot. Without it the Copilot answers without searching |
 | `EVOLINK_API_KEY` | The **Seedance 2.0 (Audio + Video)** video type, made through [EvoLink](https://evolink.ai). This key is all it needs |
 | `ELEVENSLABS_API_KEY` and `FAL_KEY` | With `OPENAI_API_KEY`, the **Image Text Slides** video type: OpenAI writes the slides, [fal](https://fal.ai) draws a picture for each and [ElevenLabs](https://elevenlabs.io) reads them aloud. It also needs ffmpeg, which the image ships. Note the spelling `ELEVENSLABS` |
-| `AGENT_API_KEY` | The shared secret for `POST /public/agent`, which turns a text brief into a post. Unset, that route refuses every request |
+| `AGENT_API_KEY` | The shared secret for `POST /public/agent`, which turns a text brief into a post. Unset, or sent wrong, the route answers with an empty response and does nothing |
 
 HeyGen and Reel.Farm need no server variable: each workspace adds its own key under **Settings > Integrations**. See [AI images and video](/using/ai-images-and-video).
 
 ## Models
 
-PostQueen picks the models itself, and no variable changes them or the OpenAI address. Text, the Copilot and Auto Post use `gpt-6.2-sol`, and images use `gpt-image-2.5-flare`. The OpenAI account behind `OPENAI_API_KEY` needs access to both.
+PostQueen picks the models itself, and no variable changes them. Text, the Copilot and Auto Post use `gpt-6.2-sol`, and images use `gpt-image-2.5-flare`. The OpenAI account behind `OPENAI_API_KEY` needs access to both.
 
 ## Turn a feature on
 
@@ -58,11 +58,13 @@ On PostQueen's cloud the same features are paid with credits: see [Credits](/clo
 
 | Where | What people see |
 |---|---|
-| The AI Copilot and the composer's AI actions | "AI features are not configured on this installation." The backend log adds `OpenAI API key not set, chat functionality will not work` |
+| The **AI Copilot** tab in Create Post | "AI Copilot needs OpenAI configured. Discover Claude, ChatGPT, and MCP agents in Connections." |
+| **AI post**, in the **Create Post** menu | "AI features are not configured on this installation." |
+| The AI Copilot page | The chat opens but does not answer |
 | **Generate image**, for an admin | "Generate image is not set up on this installation. Add OPENAI_API_KEY to the server environment and restart PostQueen." with **How to set it up** |
 | **Generate image**, for anyone else | "Generate image is not set up on this installation yet. Ask a workspace admin to turn it on." |
 | **Generate video**, with no video type set up | "Video providers are not configured" and "No video generation provider is set up on this installation. Ask your administrator to configure one." |
-| `POST /public/agent` without `AGENT_API_KEY` | Every request is refused |
+| `POST /public/agent` without `AGENT_API_KEY` | An empty response, and no post |
 
 ## If something goes wrong
 

@@ -27,7 +27,7 @@ PostQueen is open source under AGPL-3.0, and the app, the docs, the CLI, the n8n
 
 <Steps>
   <Step title="Open an issue first">
-    Use **Bug report** for something broken and **Feature request** for something new, on [postqueen-app's issues](https://github.com/GkhanKINAY/postqueen-app/issues/new/choose). The maintainers say early whether a change fits, which saves you building something that cannot be merged. A fix of under three lines, such as a typo, can go straight to a pull request.
+    Use **Bug Report** for something broken and **Feature** for something new, on [postqueen-app's issues](https://github.com/GkhanKINAY/postqueen-app/issues/new/choose). The maintainers say early whether a change fits, which saves you building something that cannot be merged. A fix of under three lines, such as a typo, can go straight to a pull request.
   </Step>
   <Step title="Fork and branch">
     Fork the repository, clone your fork, and start a branch from `main`, such as `feature/your-feature-name`.
@@ -49,14 +49,14 @@ Pull requests written mainly by AI tools are not accepted, and may be closed wit
 
 ## Checks every pull request passes
 
-CI runs these on every pull request to postqueen-app. `main` accepts a merge only when Build, ESLint and Dependency Scan are green:
+CI runs the first three on every pull request to postqueen-app, and `main` accepts a merge only when they are green. CodeQL runs after the merge:
 
 | Check | What it runs | Run it yourself |
 |---|---|---|
 | **Build** | The workflow file check, the UI migration guard (types, the API endpoints the web app calls, the translation keys, the routes, the plan gates and animations that respect reduced motion), the tests, and the production build | `scripts/ui-migration-check.sh`, `pnpm test`, `pnpm run build` |
 | **ESLint** | The linter, over the whole repository | `pnpm run lint`, from the repository root only |
 | **Dependency Scan** | Known vulnerabilities in the dependencies you add or change | |
-| **Code Quality Analysis** | CodeQL | |
+| **Code Quality Analysis** | CodeQL, after a merge to `main` that changes `apps/` or `libraries/` | |
 
 If your change is meant to move a list the UI migration guard keeps, such as adding a translation key or a route, run `scripts/ui-migration-check.sh --update`, commit the new baseline, and say why in the pull request.
 

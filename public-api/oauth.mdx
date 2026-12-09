@@ -52,7 +52,7 @@ sequenceDiagram
 | [Register a client](/public-api/oauth/register) | `POST https://api.postqueen.ai/oauth/register` | Clients that register themselves, such as MCP clients |
 | Server metadata (RFC 8414) | `https://api.postqueen.ai/.well-known/oauth-authorization-server/mcp-oauth-dynamic` | Clients that discover the endpoints on their own |
 
-There is no endpoint to revoke or inspect a token. The person revokes it in PostQueen, as [How long a token lasts](#how-long-a-token-lasts) says.
+There is no endpoint to revoke a token, and none to inspect the token of an app made under **OAuth apps**. The person revokes it in PostQueen, as [How long a token lasts](#how-long-a-token-lasts) says.
 
 ## Set it up
 
@@ -147,7 +147,7 @@ There is no endpoint to revoke or inspect a token. The person revokes it in Post
 
 ## Scopes and rights
 
-There are no scopes to choose. PostQueen ignores a `scope` parameter, and every token comes back with `mcp:read mcp:write`: full rights on the workspace, like its API key. Ask for access only when your product needs to post or read for the person, and say what it will do on your own screen before you send them to PostQueen.
+There are no scopes to choose. For an app made under **OAuth apps**, PostQueen ignores a `scope` parameter, and every token comes back with `mcp:read mcp:write`: full rights on the workspace, like its API key. Ask for access only when your product needs to post or read for the person, and say what it will do on your own screen before you send them to PostQueen.
 
 ## PKCE
 
@@ -181,9 +181,9 @@ curl -X POST "https://api.postqueen.ai/oauth/token" \
 
 Everything is under **Connections > OAuth apps**, for Admins and Super Admins. Anyone else sees "OAuth apps are managed by admins".
 
-- **Edit** the name, description, picture or Redirect URL. The name and the Redirect URL cannot be left empty. A changed Redirect URL applies to the next consent; tokens already issued keep working.
+- **Edit App** changes the name, description, picture or Redirect URL. The name and the Redirect URL cannot be left empty. A changed Redirect URL applies to the next consent; tokens already issued keep working.
 - **Rotate Secret** asks "Rotate Client Secret?": "This will generate a new client secret and invalidate the current one. Any integrations using the old secret will stop working." Choose **Rotate**, then copy the new secret from "Secret rotated! Copy your new client secret now." Token requests with the old secret fail at once. Tokens already issued keep working.
-- **Delete App** asks "Delete OAuth App?": "This will delete the OAuth application and revoke all user authorizations. This action cannot be undone." Choose **Delete**. Every token your app holds stops working, and the Client ID answers `Invalid client_id`.
+- **Delete App** asks "Delete OAuth App?": "This will delete the OAuth application and revoke all user authorizations. This action cannot be undone." Choose **Delete**. Every token your app holds stops working. The consent screen then answers `Invalid client_id`, and the token request `401 invalid_client`.
 
 The people who approved your app see it under **Connections > Approved Apps**, with "Authorized on" and the date, and a **Revoke** button.
 

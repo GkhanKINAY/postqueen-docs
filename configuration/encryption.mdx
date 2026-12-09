@@ -29,7 +29,7 @@ Generate a key with `openssl rand -hex 32` and keep a copy outside the server, n
 | Stored value | How | After a key change |
 |---|---|---|
 | Channel access and refresh tokens, the ones a network hands back after you sign in | AES-256-GCM with a random IV, stored with an `enc:v1:` prefix. The key is derived from `ENCRYPTION_KEY` with HKDF-SHA256 | Read with `PREVIOUS_ENCRYPTION_KEY`. Each one moves to the new key the next time the network gives PostQueen a new token |
-| The details typed in to connect Bluesky, Lemmy, Listmonk and WordPress, the Nostr private key, and the Skool session from the browser extension | AES-256-CBC with a key and IV derived from `ENCRYPTION_KEY` | Read with `PREVIOUS_ENCRYPTION_KEY`. Each one moves to the new key when you reconnect the channel |
+| The details typed in to connect Bluesky, Lemmy, Listmonk, WordPress, DEV and Hashnode, the Nostr private key, and the Skool session from the browser extension | AES-256-CBC with a key and IV derived from `ENCRYPTION_KEY` | Read with `PREVIOUS_ENCRYPTION_KEY`. Each one moves to the new key when you reconnect the channel |
 | API keys of the services under **Settings > Integrations**, such as HeyGen and Reel.Farm | The same | Read with `PREVIOUS_ENCRYPTION_KEY` |
 | OAuth app Client Secrets, authorization codes and `pos_` access tokens | The same. PostQueen finds them by encrypting what a client sends with the current key | **Stop matching.** `PREVIOUS_ENCRYPTION_KEY` is not tried here. See [Rotate the key](#rotate-the-key) |
 | The workspace API key | Generated as an encrypted random value and shown as it is stored. It is never decrypted | Unaffected. The key keeps working |
@@ -38,7 +38,7 @@ Not encrypted: posts, media, webhooks, signatures and settings. Sessions are not
 
 ## Set the key
 
-- **On a new install**, set `ENCRYPTION_KEY` to its own random value before there is any data. `JWT_SECRET` then only signs sessions, and rotating it only signs people out.
+- **On a new install**, set `ENCRYPTION_KEY` to its own random value before there is any data. `JWT_SECRET` then only signs sessions and emailed links, and rotating it signs people out and ends password-reset and invite links already sent.
 - **On an install that never set it**, set `ENCRYPTION_KEY` to the current value of `JWT_SECRET` and recreate the container. Nothing needs re-encrypting, because that is the key already in use. From then on you can rotate `JWT_SECRET` freely.
 
 ## Rotate the key
@@ -92,7 +92,7 @@ Do this only before going back to an image older than v3.6.102, which cannot rea
 Nothing can decrypt the values above without the key. PostQueen keeps running, and:
 
 - every channel asks to be reconnected;
-- Bluesky, Lemmy, Listmonk, WordPress, Nostr and Skool need their details entered again when you reconnect them;
+- Bluesky, Lemmy, Listmonk, WordPress, DEV, Hashnode, Nostr and Skool need their details entered again when you reconnect them;
 - the keys under **Settings > Integrations** need adding again;
 - every OAuth app needs **Rotate Secret**, and every app and agent that signed in needs approving again.
 
@@ -104,7 +104,7 @@ The workspace API key, posts, media and settings are not affected.
 |---|---|
 | Every channel asks to be reconnected after an upgrade or a change to the environment | `ENCRYPTION_KEY` changed, or `JWT_SECRET` changed on an install without `ENCRYPTION_KEY`. Put the old value back and recreate the container: that recovers everything. Then rotate as above, with `PREVIOUS_ENCRYPTION_KEY` set |
 | An OAuth app gets `401` `invalid_client` after a key change | Choose **Rotate Secret** on the app and use the new Client Secret |
-| An agent or an app gets `401` "Invalid OAuth token" after a key change | Approve it again. The old `pos_` token cannot be recovered |
+| An app gets `401` "Invalid OAuth token" from the API, or an agent gets `invalid_token` "Invalid API Key or OAuth token" from MCP, after a key change | Approve it again. The old `pos_` token cannot be recovered |
 | Everyone was signed out after a restart | `JWT_SECRET` changed. See [Troubleshooting](/troubleshooting/self-host#sign-in) |
 
 ## Related
