@@ -1527,7 +1527,7 @@
           "Posts"
         ],
         "summary": "Change post status",
-        "description": "Moves a post between draft and scheduled. `schedule` queues it for its stored date, and a stored date that has already passed publishes it at once. A draft is checked first, with the same rules [Create a post](/public-api/posts/create) applies to a scheduled post: text or media present, the network's required settings, its media rules and its length. A draft that fails answers 400 with the channel name and the reason, and stays a draft. `draft` stops any pending publish and keeps the post as a draft. The date does not change. Published and failed posts cannot change.",
+        "description": "Moves a post between draft and scheduled. `schedule` queues it for its stored date, and a stored date that has already passed publishes it at once. A draft is checked first, with the same rules [Create a post](/public-api/posts/create) applies to a scheduled post: text or media present, the network's required settings, its media rules and its length. A draft that fails answers 400 with the channel name and the reason, and stays a draft. `draft` stops any pending publish and keeps the post as a draft. The date does not change. A published post cannot change. A failed post can move to `draft`, keeping its link and error, or be queued with `schedule`, unless PostQueen is still sending it. `schedule` is also refused when the post may already be live.",
         "operationId": "changePostStatus",
         "parameters": [
           {
@@ -1594,7 +1594,7 @@
             }
           },
           "400": {
-            "description": "`Post not found`, `Cannot change status of a published or errored post`, a `status` that is not `draft` or `schedule`, or `<channel name>: <reason>` when a draft moved to `schedule` fails its checks",
+            "description": "`Post not found`, `Cannot change status of a published post`, `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.`, `This post may be live on <network> already. …`, a `status` that is not `draft` or `schedule`, or `<channel name>: <reason>` when a post moved to `schedule` fails its checks",
             "content": {
               "application/json": {
                 "schema": {
@@ -1602,9 +1602,9 @@
                 },
                 "examples": {
                   "published": {
-                    "summary": "Published or failed post",
+                    "summary": "Published post",
                     "value": {
-                      "message": "Cannot change status of a published or errored post",
+                      "message": "Cannot change status of a published post",
                       "error": "Bad Request",
                       "statusCode": 400
                     }
@@ -5674,7 +5674,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "A link shown as a preview card. Sent with text and photo posts, not with video posts or stories"
+            "description": "A link sent with the post. Sent with text and photo posts, not with video posts or stories"
           },
           "post_type": {
             "type": "string",
