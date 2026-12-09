@@ -18,7 +18,7 @@ Every post to X carries a `settings` object with `"__type": "x"`. Read the live 
 | `article_title` | string | When `post_type` is `article` | The Article's title, at least 1 character. |
 | `article_status` | string | When `post_type` is `article` | `draft` saves the Article to your X drafts, `published` publishes it. |
 | `article_cover` | object | No | A cover image for an Article, `{ "id": "...", "path": "..." }` as [upload a file](/public-api/uploads/upload-file) returns it. |
-| `made_with_ai` | boolean | No | `true` labels the post as made with AI. |
+| `made_with_ai` | boolean | No | `true` labels the post as made with AI. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
 | `paid_partnership` | boolean | No | `true` labels the post as a paid partnership. |
 
 <Warning>
@@ -27,7 +27,7 @@ Every post to X carries a `settings` object with `"__type": "x"`. Read the live 
 
 ### The text limit
 
-A post takes 280 characters, or 25,000 when the channel is marked Verified. The Verified mark is read from X when the channel is connected and is changed in the app, not per post. An Article takes up to 100,000. Length is counted the way X counts it: a link is 23 characters, and most emoji and CJK characters are 2.
+A post takes 280 characters, or 25,000 when the channel's **Long posts** setting is on, for an account with X Premium. The setting is read from X when the channel is connected and is changed in the app, not per post. An Article takes up to 100,000. Length is counted the way X counts it: a link is 23 characters, and most emoji and CJK characters are 2.
 
 ### Thread replies
 
@@ -45,7 +45,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 |---|---|
 | At most 4 pictures in each entry | “X allows up to 4 pictures per post” |
 | A GIF or a video goes alone in its entry | “X allows one video or one GIF per post, without other media” |
-| Each entry within 280, 25,000 on a Verified channel, or 100,000 in an Article | “post is too long, please fix it” |
+| Each entry within 280, 25,000 with **Long posts** on, or 100,000 in an Article | “post is too long, please fix it” |
 | At most one cashtag in each entry, where the same cashtag twice counts once. Articles are not checked | “X allows only one cashtag (like $TSLA) per post sent through its API. Remove the others.” |
 | `community` empty or in the right format | “Invalid X community URL. It should be in the format: https://x.com/i/communities/1493446837214187523” |
 | `article_title` set on an Article | “Article title is required” |

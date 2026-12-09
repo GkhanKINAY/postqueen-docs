@@ -4,7 +4,7 @@ description: "Schedule a post, publish it now or save a draft, on one channel or
 openapi: "POST /posts"
 ---
 
-Every request carries the same five fields: `type`, `date`, `shortLink`, `tags` and `posts`. One `date` applies to every channel in the request: a `date` inside an entry of `posts` is ignored. To give channels different times, send one request per time. Each entry in `posts` is one channel, and each item in its `value` list is one part of the post: the first is the post, the rest are its thread or comments. The request examples on this page show whole requests for Bluesky, Nostr, WordPress and DEV.
+Every request carries the same five fields: `type`, `date`, `shortLink`, `tags` and `posts`. Only `type` may be left out: the post is then scheduled. One `date` applies to every channel in the request: a `date` inside an entry of `posts` is ignored. To give channels different times, send one request per time. Each entry in `posts` is one channel, and each item in its `value` list is one part of the post: the first is the post, the rest are its thread or comments. The request examples on this page show whole requests for Bluesky, Nostr, WordPress and DEV.
 
 A step-by-step guide, from finding the channel id to checking the result, is [Schedule a post with the API](/public-api/schedule-a-post).
 
@@ -17,9 +17,23 @@ A step-by-step guide, from finding the channel id to checking the result, is [Sc
 | `draft` | Saved on the channel's calendar without publishing. Move it to scheduled later with [Change post status](/public-api/posts/change-status). |
 | `update` | Changes existing posts in place, named by `value[].id`, without starting a new publish. The first id must be a post of your workspace, or the request is refused: see [Changing or copying a post](#changing-or-copying-a-post). |
 
+Without `type`, the post is scheduled as with `schedule`, with every check a scheduled post gets: the network's rules, credits for X, the republish guard and the channel check below. Any other value is refused with `400` and `type must be one of: draft, schedule, now, update`.
+
 <Note>
 A draft is checked too: the body, each network's required settings, and that every item has text or media. The network's rules on length and media are checked only when the post is set to go out (`schedule`, `now` and `update`), and again when you move a draft to `schedule` with [Change post status](/public-api/posts/change-status). So a draft that was accepted can still be refused then.
 </Note>
+
+## A channel that cannot publish
+
+`schedule` and `now` are refused with `400` before anything is saved when a channel cannot publish. The answer names the channel, as for [a network's rule](/public-api/limits-and-errors#error-bodies), with one of these messages:
+
+| Channel | `message` |
+|---|---|
+| Turned off | “This channel is disabled. Enable it from Channels before you schedule posts to it.” |
+| Needs reconnecting | “This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.” |
+| Never finished connecting, such as a page that was never picked | “The connection of this channel was not finished. Please finish connecting it from Channels and select the page or account to post to, then try again.” |
+
+A `draft` or an `update` is saved on such a channel. Moving a draft to `schedule` with [Change post status](/public-api/posts/change-status) is refused with the channel's name and the same message. Fix the channel in the app under **Channels**, then send the post again.
 
 ## Two fields that are easy to miss
 

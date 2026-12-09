@@ -62,7 +62,7 @@ A value that is not a whole number falls back to the default without a warning, 
     Set both. The site key alone shows the widget, but without the secret nothing checks the answer.
   </Step>
   <Step title="Choose the actions it guards">
-    By default `otp_request` and `preview_comment`, a comment left without an account on a post's [preview link](/using/team#share-a-post-with-a-client), ask for the captcha. To add others, list every action by name, separated by commas. The list replaces the default, so keep those two in it:
+    By default `otp_request` and `preview_comment`, a comment left without an account on a post's [preview link](/using/client-approval), ask for the captcha. To add others, list every action by name, separated by commas. The list replaces the default, so keep those two in it:
 
     ```env
     GUARD_CAPTCHA_ACTIONS=otp_request,preview_comment,register,forgot
@@ -80,14 +80,25 @@ People then sign in with a one-time code sent by email. It is compared against t
 
 ## Public API and upload caps
 
-Separate from the sign-in limits, two hourly caps apply per workspace:
+Separate from the sign-in limits, three hourly caps apply per workspace:
 
 | Variable | What it counts | Default |
 |---|---|---|
 | `API_LIMIT` | Requests to `POST /public/v1/posts`, whatever the number of posts in each. A request refused with `400` or `422` during validation gets its slot back; one refused once the posts are being created counts | 90 per hour. The Compose file sets 30. |
-| `UPLOAD_LIMIT` | Uploads. Each upload route keeps its own count | 300 per hour |
+| `UPLOAD_LIMIT` | Uploads. Each upload route keeps its own count. An agent's upload from a URL over MCP counts with `POST /public/v1/upload-from-url` | 300 per hour |
+| `MCP_POST_LIMIT` | Posts an agent schedules over MCP, each channel and time one post. A call bigger than what is left of the hour creates nothing and uses nothing. The app's own AI Copilot is not counted | 300 per hour. `0` turns it off |
 
-They are counted separately, so a folder of files added to the media library never uses up the posting cap. The other public API routes and posts made in the app are not counted. With Redis, the counts are shared by every backend. A request over the cap is answered with `429`: see [Limits and errors](/public-api/limits-and-errors).
+They are counted separately, so a folder of files added to the media library never uses up the posting cap, and an agent planning a month at once does not use up the API's. The other public API routes and posts made in the app are not counted. With Redis, the counts are shared by every backend. A request over the cap is answered with `429`: see [Limits and errors](/public-api/limits-and-errors).
+
+## OAuth client registration
+
+MCP clients such as Claude.ai and Cursor register themselves as OAuth apps at `POST /oauth/register`, which anyone can reach. It is limited per client address, not per workspace:
+
+| Variable | What it counts | Default |
+|---|---|---|
+| `OAUTH_REGISTER_LIMIT` | Registrations from one client address | 60 per hour |
+
+Over it, the route answers `429`. Web clients register all their users from a few addresses, so raise it if many people connect the same web client at once. `0` or an empty value means the default.
 
 ## Farcaster signer routes
 

@@ -20,7 +20,7 @@ A DEV channel connects with a DEV API key, which only the app's connect form tak
 | `organization` | string | No | The id of a DEV organization to publish under, from the `organizations` tool. |
 | `tags` | array | No | Up to 4 tags, each `{ "value": 123, "label": "javascript" }` from the `tags` tool. DEV is sent the `label`. |
 
-The body comes from `value[0].content` as Markdown. The article is always published, never saved as a DEV draft. DEV has no follow-ups, so entries after the first in `value` are not published, and media in `value` is not sent: only `main_image` reaches DEV.
+The body comes from `value[0].content` as Markdown. The article is always published, never saved as a DEV draft. DEV has no follow-ups, so entries after the first in `value` are not published, and media in `value` is refused: only `main_image` reaches DEV.
 
 ### Find tags and organizations
 
@@ -52,6 +52,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | Each tag's `value` is a number | “value must be a number conforming to the specified constraints” |
 | `canonical` is a web address | “Invalid URL” |
 | The body within 100,000 characters | “post is too long, please fix it” |
+| No media in `value` | “DEV does not take attached media. Set a cover image in the DEV settings, or put the picture in the article text.” |
 
 The settings rules come back as a list, with each field's path:
 

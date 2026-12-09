@@ -1,6 +1,6 @@
 ---
 title: "Connect a channel"
-description: "Add a network account to PostQueen, reconnect it when it drops, and disable or delete it."
+description: "Add a network account to PostQueen: the four ways a network connects, picking pages after you sign in, and letting the account owner connect it."
 icon: "plug"
 ---
 
@@ -8,11 +8,24 @@ import NeverShare from '/snippets/never-share.mdx';
 
 **Where:** **Channels** in the left rail > **Add Channel**.
 
-A channel is one account on one network that PostQueen posts to. Connect at least one before you create a post. [Channels](/channels/overview) lists every network and how each one connects.
+A channel is one account on one network that PostQueen posts to. Connect at least one before you create a post. Once it is connected, [Manage a channel](/using/manage-a-channel) covers reconnecting, renaming, disabling and deleting it.
 
 <Frame>
-  <img className="pq-shot" src="/images/app/channels.webp" alt="The Channels page with a channel open: its scheduled, draft and published counts, its automations and its channel settings" />
+  <img className="pq-shot" src="/images/app/add-channel.webp" alt="The Add a channel screen, with a tile for each network under Social" />
 </Frame>
+
+## Four ways a network connects
+
+Each network connects one of four ways. The setup step after you pick it says which.
+
+| How | What you do | Networks |
+|---|---|---|
+| Sign in on the network | **Continue to** and the network's name opens its own sign-in page. Approve PostQueen there and you come back to **Channels**. | Instagram, Facebook, X, LinkedIn, TikTok, YouTube, Threads, Pinterest, Google Business Profile, Mastodon, Tumblr, VK, MeWe, Twitch, Kick, Dribbble, Discord, Slack and Whop |
+| Enter details | **Enter details** opens a form for a key, an app password or your server's address. Fill it in and choose **Connect**. | Bluesky, Nostr, Lemmy, WordPress, DEV, Hashnode and Listmonk |
+| Finish in PostQueen's window | The window gives you something to act on, and connects once you have: a `/connect` code to send in Telegram, a QR code to approve in the Farcaster app, or a claim link for your Moltbook agent. | Telegram, Farcaster and Moltbook |
+| The browser extension | The PostQueen extension in Chrome connects with your own session on the network. | Skool |
+
+Each network's page in [All channels](/channels/overview) has its own steps and what to have ready.
 
 ## Add a channel
 
@@ -47,54 +60,20 @@ When a client owns the account, choose **Invite by link** instead of **Connect m
 
 An AI agent connected over MCP can give you such a link too, with [`integrationConnectTool`](/mcp/tools#integrationconnecttool), and so can the API, with [Create a connect link](/public-api/integrations/connect-link).
 
-## Reconnect a channel
+## Manage a connected channel
 
-When a network's sign-in expires or is revoked, the channel shows **Needs reconnecting** in the list, and its page says "This channel lost its connection and will not publish until you reconnect it." Choose **Reconnect** and sign in again. A network that uses a key or password asks for the details again. The channel keeps its posts and time slots.
+<span id="reconnect-a-channel" />
+<span id="disable-or-delete-a-channel" />
+<span id="channel-settings" />
+<span id="channel-limits" />
 
-## Disable or delete a channel
-
-Both are under **Access** on the channel's page.
-
-- **Disable Channel** keeps the channel but stops publishing to it. A post that comes due on a disabled channel fails with "Channel disabled". **Enable Channel** turns it back on while your enabled channels are under your plan's limit.
-- **Delete channel** removes the channel and its posts. The confirm dialog says exactly what goes:
-
-<Warning>
-"Deleting this channel also deletes all of its posts in PostQueen, including scheduled posts, drafts and published posts. Scheduled posts will not go out, and reconnecting the channel later does not bring the posts back. Posts that were already published are not taken down from the platform. PostQueen also gives up its access to the channel."
-</Warning>
-
-Posts you wrote for several channels at once keep their copies on your other channels.
-
-## Channel settings
-
-Choose a channel on **Channels** to open its page. Its settings are rows under **Channel** and **Access**:
-
-| Row | What it does | Shown for |
-|---|---|---|
-| **Rename channel** | Gives the channel a name of its own in PostQueen. **Rename** opens a **Name** field of up to 100 characters; **Save** confirms with "Channel Renamed". The name changes in PostQueen only, not on the network, and stays when you reconnect. Once renamed, the row shows the original name, and **Reset to original name** goes back to it ("Channel name reset"). | Every channel |
-| **Edit Time Slots** | Sets the times of day the channel posts at. See [Posting times](/using/posting-times). | Every channel |
-| **Move / add to group** | Puts the channel in a customer group. See [Customers](/using/customers). | Every channel |
-| **Edit group name** | Renames the channel's customer group for every channel in it. See [Customers](/using/customers#rename-a-customer). | Channels in a customer group |
-| **Custom URL** | Its hint reads "Edit the connection details for this channel". **Set** opens the form you filled in to connect, with the fields that network asks for. Change them and choose **Connect**. | Channels you connected by entering details: Bluesky, DEV, Hashnode, Lemmy, Listmonk, Nostr and WordPress |
-| **Copy channel ID** | Copies the ID that the API, MCP and the CLI use for the channel. | Every channel |
-| **Update Credentials** | Takes you to the network's sign-in again. On a channel you connected by entering details, it opens the same form as **Custom URL**. | Every channel |
-| **Disable Channel**, **Enable Channel** and **Delete channel** | See [Disable or delete a channel](#disable-or-delete-a-channel). | Every channel |
-
-Some networks add controls above these rows:
-
-- On X, **X options** holds the publishing option **Long posts**. Turn it on when the account has X Premium, so the composer allows 25,000 characters instead of 280. **Edit** opens **Publishing options**: flip the switch and choose **Save**.
-- **Bot name & avatar**, under the channel's name on Slack and Discord, opens **Change Bot Picture**. On Slack, set the **Profile Picture** with **Upload** and the **Nickname** that your posts show. On Discord, set the bot's **Nickname** in your server. Choose **Save**.
-
-On **Analytics**, the ⋮ menu next to a channel offers these actions too. There the publishing options are under **Publishing options**, and the bot identity is under **Change Bot Picture / Nickname** on Slack or **Change Bot Nickname** on Discord.
-
-## Channel limits
-
-Each plan allows a number of channels; [Plans and limits](/cloud/plans) has the numbers. Connecting a new channel counts every channel except those that need reconnecting. Disabled channels count too, so disabling one does not make room. Moving to a plan with fewer channels disables the newest channels over the limit; see [Manage your subscription](/cloud/subscription).
+Reconnecting a channel, its settings, disabling or deleting it, and how channels count toward your plan are on [Manage a channel](/using/manage-a-channel): [Reconnect a channel](/using/manage-a-channel#reconnect-a-channel), [Channel settings](/using/manage-a-channel#channel-settings), [Disable or delete a channel](/using/manage-a-channel#disable-or-delete-a-channel) and [Channel limits](/using/manage-a-channel#channel-limits).
 
 ## Good to know
 
-- A renamed channel shows its new name across PostQueen: the channel lists, calendar cards, the posts list, analytics, webhooks, the API, the CLI and your agent. The post preview page you share with clients keeps the network's name, and so does what is published on the network. The **Bot name & avatar** form edits the name on the network itself.
-- **New post** on the channel's page opens Create Post with that channel selected. It is off while the channel needs reconnecting.
-- A channel whose page or account was never picked after signing in also shows **Needs reconnecting**. Nothing is published to it until you finish connecting it: a post due on it fails before it uses any credits, agents leave it out, an Auto Post feed that publishes skips it, and a feed that makes drafts still drafts for it.
+- A new channel starts with three time slots, 09:20, 14:10 and 19:00 in your time zone. See [Posting times](/using/posting-times).
+- Connecting counts toward your plan's channels; disabled channels count too. See [Channel limits](/using/manage-a-channel#channel-limits).
+- If you leave a page or account unpicked after signing in, the channel shows **Needs reconnecting** and publishes nothing until you finish connecting it.
 - During the free trial, X cannot be connected. Its setup step shows "X unlocks after your trial", with **End free trial to unlock X**. See [Free trial](/cloud/trial).
 
 ## If something goes wrong
@@ -104,10 +83,8 @@ Each plan allows a number of channels; [Plans and limits](/cloud/plans) has the 
 | “You have reached the maximum number of channels for your subscription. Please upgrade your subscription to add more channels.” | Delete a channel you no longer need, or move to a bigger plan on **Billing**. |
 | “This social channel was previously connected to another PostQueen account.” | This check runs during the free trial. End the trial with **End trial and pay now**, or connect a different account. |
 | “Could not connect to the platform” | Try again. If it keeps failing, [contact support](/support). |
-| “Refresh channel needed” on a failed post | Reconnect the channel, then reschedule the post. |
-| “Channel disabled” on a failed post | Choose **Enable Channel**, then reschedule the post. |
 
-[A post did not go out](/troubleshooting/post-failed) covers failed posts in more detail.
+More connect messages, and what each one means: [A channel will not connect](/troubleshooting/connect-a-channel).
 
 ## Next steps
 
@@ -115,8 +92,8 @@ Each plan allows a number of channels; [Plans and limits](/cloud/plans) has the 
   <Card title="Create a post" icon="square-pen" href="/using/create-a-post">
     Write once for several channels, then schedule it.
   </Card>
-  <Card title="Posting times" icon="clock" href="/using/posting-times">
-    The times of day a channel posts at.
+  <Card title="Manage a channel" icon="settings-2" href="/using/manage-a-channel">
+    Reconnect, rename, disable or delete a channel.
   </Card>
   <Card title="Customers" icon="users" href="/using/customers">
     Group channels by client.

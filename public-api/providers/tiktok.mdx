@@ -25,7 +25,7 @@ Pick `privacy_level` from the audiences the account allows. The `creatorInfo` [t
 | `brand_organic_toggle` | boolean | Yes | Discloses that you promote yourself or your own brand. Ignored with `UPLOAD`. |
 | `brand_content_toggle` | boolean | Yes | Discloses a paid partnership with another brand. TikTok does not allow such a post to be private, so pair it with an audience other than `SELF_ONLY`. Ignored with `UPLOAD`. |
 | `title` | string | No | The title of a photo post, up to 90 characters. A video has no separate title: its caption is the post text. |
-| `video_made_with_ai` | boolean | No | Labels the post as AI-generated, a video or a photo post. Ignored with `UPLOAD`. On TikTok Business it labels videos only (see below). |
+| `video_made_with_ai` | boolean | No | Labels the post as AI-generated, a video or a photo post. Ignored with `UPLOAD`. On TikTok Business it labels videos only (see below). Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated` in [List media](/public-api/uploads/list-media)); send `false` to keep such a post unlabeled. |
 | `disclose` | boolean | No | `true` when the post discloses commercial content: then `brand_organic_toggle` or `brand_content_toggle`, or both, must be `true`. `false` withdraws the disclosure, and both brand toggles are sent to TikTok as `false`. Left out, the two toggles alone decide. |
 
 The caption is the post text in `value[0].content`, up to 2,000 characters. For a photo post it becomes the description under the title. With `UPLOAD`, TikTok keeps only a photo post's title and caption; a video's caption and the other fields are dropped, and the owner sets them in the TikTok app.

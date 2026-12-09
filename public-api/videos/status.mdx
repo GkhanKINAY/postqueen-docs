@@ -1,0 +1,20 @@
+---
+title: "Get a video's status"
+description: "Check whether a video started with Start a video is ready, and get the stored file."
+openapi: "GET /generate-video/status/{jobId}"
+---
+
+Send the `jobId` that [Start a video](/public-api/videos/start) answered. Ask every few seconds: a video takes a few minutes.
+
+```bash
+curl "{{apiBase}}/generate-video/status/video_9a1f3c52-7b4e-4d0a-8c2e-5f6b7a8d9e10_a1B2c3D4e5" \
+  -H "Authorization: YOUR_API_KEY"
+```
+
+| `status` | What to do |
+|---|---|
+| `pending` | The video is being made. Ask again in a few seconds |
+| `completed` | Put `id` and `path` in a post's `image` array as they are. The file is already in the media library |
+| `failed` | Read `error`. The video's credits were given back. Change the request and start a new one |
+
+A finished video carries `aiGenerated: true`. On X, YouTube and TikTok, a post you put it on carries the network's Made with AI label unless your request sets the field: see [Made with AI](/using/ai-images-and-video#made-with-ai). A `jobId` that is wrong or belongs to another workspace answers `404 Video job not found`.

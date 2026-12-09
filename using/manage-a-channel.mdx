@@ -1,0 +1,114 @@
+---
+title: "Manage a channel"
+description: "Reconnect a channel when it drops, rename it, change its settings, disable or delete it, and see how channels count toward your plan."
+icon: "settings-2"
+keywords:
+  - reconnect
+  - rename channel
+  - disable channel
+  - delete channel
+  - channel limit
+  - channel id
+---
+
+**Where:** **Channels** in the left rail > pick a channel. Its page has the channel's counts, its automations and its settings.
+
+Once a channel is connected, everything you change about it is on its page: the name PostQueen shows, its posting times, its customer, its connection, and whether it publishes at all.
+
+<Frame>
+  <img className="pq-shot" src="/images/app/channels.webp" alt="The Channels page with a channel open: its scheduled, draft and published counts, its automations and its channel settings" />
+</Frame>
+
+## Reconnect a channel
+
+When a network's sign-in expires or is revoked, the channel shows **Needs reconnecting** in the list, and its page says "This channel lost its connection and will not publish until you reconnect it."
+
+<Steps>
+  <Step title="Open the channel">
+    On **Channels**, choose the channel marked **Needs reconnecting**.
+  </Step>
+  <Step title="Reconnect">
+    Choose **Reconnect** and sign in to the network again. A network that uses a key or password asks for the details again.
+  </Step>
+  <Step title="Send the failed posts again">
+    The channel keeps its posts and time slots. Posts that failed while it was disconnected do not resume by themselves: [send each one again](/troubleshooting/post-failed#send-the-post-again).
+  </Step>
+</Steps>
+
+## Channel settings
+
+The settings are rows under **Channel** and **Access** on the channel's page:
+
+| Row | What it does | Shown for |
+|---|---|---|
+| **Rename channel** | Gives the channel a name of its own in PostQueen. **Rename** opens a **Name** field of up to 100 characters; **Save** confirms with "Channel Renamed". The name changes in PostQueen only, not on the network, and stays when you reconnect. Once renamed, the row shows the original name, and **Reset to original name** goes back to it ("Channel name reset"). | Every channel |
+| **Edit Time Slots** | Sets the times of day the channel posts at. See [Posting times](/using/posting-times). | Every channel |
+| **Move / add to group** | Puts the channel in a customer group. See [Customers](/using/customers). | Every channel |
+| **Edit group name** | Renames the channel's customer group for every channel in it. See [Customers](/using/customers#rename-a-customer). | Channels in a customer group |
+| **Custom URL** | Its hint reads "Edit the connection details for this channel". **Set** opens the form you filled in to connect, with the fields that network asks for. Change them and choose **Connect**. | Channels you connected by entering details: Bluesky, DEV, Hashnode, Lemmy, Listmonk, Nostr and WordPress |
+| **Copy channel ID** | Copies the ID that the API, MCP and the CLI use for the channel. | Every channel |
+| **Update Credentials** | Takes you to the network's sign-in again. On a channel you connected by entering details, it opens the same form as **Custom URL**. | Every channel |
+| **Disable Channel**, **Enable Channel** and **Delete channel** | See [Disable or delete a channel](#disable-or-delete-a-channel). | Every channel |
+
+Some networks add controls above these rows:
+
+- On X, **X options** holds the publishing option **Long posts**. Turn it on when the account has X Premium, so the composer allows 25,000 characters instead of 280. **Edit** opens **Publishing options**: flip the switch and choose **Save**.
+- **Bot name & avatar**, under the channel's name on Slack and Discord, opens **Change Bot Picture**. On Slack, set the **Profile Picture** with **Upload** and the **Nickname** that your posts show. On Discord, set the bot's **Nickname** in your server. Choose **Save**.
+
+On **Analytics**, the ⋮ menu next to a channel offers these actions too. There the publishing options are under **Publishing options**, and the bot identity is under **Change Bot Picture / Nickname** on Slack or **Change Bot Nickname** on Discord.
+
+## Disable or delete a channel
+
+Both are under **Access** on the channel's page.
+
+- **Disable Channel** keeps the channel but stops publishing to it. PostQueen asks first: "Are you sure you want to disable this channel? Posts that come due while it is disabled will not be published." A post that comes due on a disabled channel fails with "Channel disabled". **Enable Channel** turns it back on while your enabled channels are under your plan's limit.
+- **Delete channel** removes the channel and its posts. The confirm dialog says exactly what goes:
+
+<Warning>
+"Deleting this channel also deletes all of its posts in PostQueen, including scheduled posts, drafts and published posts. Scheduled posts will not go out, and reconnecting the channel later does not bring the posts back. Posts that were already published are not taken down from the platform. PostQueen also gives up its access to the channel."
+</Warning>
+
+Posts you wrote for several channels at once keep their copies on your other channels.
+
+## Channel limits
+
+Each plan allows a number of channels: [Plans](/cloud/plans) has the numbers, and [Limits](/cloud/limits) every other limit.
+
+- Connecting a new channel counts every channel except those that need reconnecting. Disabled channels count too, so disabling one does not make room.
+- Disabling a channel makes room to turn another disabled channel back on with **Enable Channel**, not to connect a new one.
+- Moving to a plan with fewer channels disables the newest channels over the limit. See [Manage your subscription](/cloud/subscription).
+
+## Good to know
+
+- A renamed channel shows its new name across PostQueen: the channel lists, calendar cards, the posts list, analytics, webhooks, the API, the CLI and your agent. The post preview page you share with clients keeps the network's name, and so does what is published on the network. The **Bot name & avatar** form edits the name on the network itself.
+- **New post** on the channel's page opens Create Post with that channel selected, at the channel's next free time slot. It is off while the channel needs reconnecting.
+- A channel whose page or account was never picked after signing in also shows **Needs reconnecting**. Nothing is published to it until you finish connecting it: a post due on it fails before it uses any credits, agents leave it out, an Auto Post feed that publishes skips it, and a feed that makes drafts still drafts for it.
+
+## If something goes wrong
+
+| Message | What to do |
+|---|---|
+| “You have reached the maximum number of channels for your subscription. Please upgrade your subscription to add more channels.” | Shown on **Enable Channel** when your enabled channels are at the plan's limit. Disable or delete another channel, or move to a bigger plan on **Billing**. |
+| “Something went wrong” after **Enable Channel** or **Delete channel** | Nothing changed. Reload the page and try again. |
+| “Refresh channel needed” on a failed post | [Reconnect the channel](#reconnect-a-channel), then send the post again. |
+| “Channel disabled” on a failed post | Choose **Enable Channel**, then send the post again. |
+| “Channel setup not finished” on a failed post | Open the channel on **Channels**, finish connecting it, then send the post again. |
+
+[A post did not go out](/troubleshooting/post-failed) covers failed posts in more detail.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Connect a channel" icon="plug" href="/using/connect-a-channel">
+    Add another network account.
+  </Card>
+  <Card title="Posting times" icon="clock" href="/using/posting-times">
+    The times of day a channel posts at.
+  </Card>
+  <Card title="Customers" icon="users" href="/using/customers">
+    Group channels by client.
+  </Card>
+  <Card title="Limits" icon="gauge" href="/cloud/limits">
+    Every limit, and the message you see at it.
+  </Card>
+</CardGroup>

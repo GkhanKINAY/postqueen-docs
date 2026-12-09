@@ -1,20 +1,22 @@
 ---
-title: "The app at a glance"
-description: "Where everything is in PostQueen: the left rail, the header, Settings and the account menu, plus the words the app uses."
+title: "Where things live in PostQueen"
+sidebarTitle: "Where things live"
+description: "Where everything is in PostQueen: the left rail, the header, Settings and the account menu, a lookup table for the screens people search for, and how the app shows times."
 icon: "layout-dashboard"
 keywords:
   - navigation
   - left rail
   - create post
   - settings
-  - glossary
+  - where is
+  - time zone
 ---
 
 import NextStepsGuide from '/snippets/next-steps-guide.mdx';
 
 **Where:** the left rail and the header, on every screen of the app.
 
-PostQueen has one layout: the left rail for moving around, a header with **Create Post** and your menus, and the page in the middle. This page maps each part and lists the words the app uses.
+PostQueen has one layout: the left rail for moving around, a header with **Create Post** and your menus, and the page in the middle. This page maps each part. Looking for one screen? Start with [Find it fast](#find-it-fast). The words the app uses are on [How PostQueen works](/concepts).
 
 <Tip>
 For a guided walk through the app, open **Help** in the header and choose **Take a tour**.
@@ -23,6 +25,36 @@ For a guided walk through the app, open **Help** in the header and choose **Take
 <Frame>
   <img className="pq-shot" src="/images/app/calendar-month.webp" alt="The app with the left rail, the header with Create Post, the Posts panel and the calendar in Month view" />
 </Frame>
+
+## Find it fast
+
+The screens people look for most, and the way in:
+
+| To | Go to |
+|---|---|
+| Add a channel | **Channels** in the left rail > **Add Channel** |
+| Reconnect, rename, disable or delete a channel | **Channels** > pick the channel. See [Manage a channel](/using/manage-a-channel) |
+| Set the times a channel posts at | **Channels** > pick the channel > **Edit Time Slots** |
+| Put a channel under a client | **Channels** > pick the channel > **Move / add to group** |
+| Turn on an Auto-Plug | **Channels** > pick a Bluesky, X, Threads or LinkedIn Page channel > **Automations** |
+| Write a post | **Create Post** in the header, or an empty slot on the calendar |
+| Find an old post | The search button in the calendar's toolbar, or **Posts** in the left rail |
+| Send a client a post to read | Hover the post on the calendar > **Preview Post** > **Share with a client** |
+| See one post's numbers | **Posts** > **Post Statistics** on a published post |
+| See a channel's numbers | **Analytics** in the left rail |
+| Invite a teammate | **Settings > Teams** > **Invite member** (Admins and Super Admins) |
+| Leave a workspace | The workspace switcher at the bottom of the left rail > **Leave workspace** |
+| The API key and the MCP address | **Connect PostQueen** at the top of the left rail > **API key** (Admins and Super Admins reveal it) |
+| Revoke an app or an agent that signed in with PostQueen | **Connect PostQueen** > **Approved Apps** |
+| Change the plan, buy credits or get an invoice | The billing row at the bottom of the left rail, such as **Upgrade**, or **Billing & invoices** in the account menu (Admins and Super Admins) |
+| Pick your time zone | **Settings > Account** > **Timezone** |
+| Switch to 24-hour times | **Settings > Global Settings** > **Date Metrics** |
+| Turn off success or failure emails | **Settings > Notifications** |
+| Change the app's language | **Settings > Language** |
+| Reusable channel picks and sign-offs | **Settings > Social Sets** and **Settings > Signatures** |
+| Turn an RSS feed into posts | **Settings > Auto Post** |
+| Call your own URL when a post goes out | **Settings > Webhooks** |
+| Delete your account | **Settings > Account** > **Delete Account** |
 
 ## The left rail
 
@@ -35,7 +67,7 @@ The first group has no heading:
 | **Calendar** | Your posts on a week grid, with day and month views. See [The calendar](/using/calendar) |
 | **Posts** | The same posts as a list |
 | **AI Copilot** | A chat that drafts, schedules and edits posts. See [AI Copilot](/using/ai-copilot) |
-| **Channels** | Your connected channels, **Add Channel**, and each channel's options, including **Automations**. See [Connect a channel](/using/connect-a-channel) |
+| **Channels** | Your connected channels, **Add Channel**, and each channel's options, including **Automations**. See [Connect a channel](/using/connect-a-channel) and [Manage a channel](/using/manage-a-channel) |
 | **Analytics** | Numbers from the networks that report them. See [Analytics](/using/analytics) |
 | **Media** | Your media library. See [Media library](/using/media-library) |
 
@@ -69,15 +101,24 @@ Settings opens over the page you were on, with its tabs in three groups:
 
 **Search settings** at the top filters the list. What each tab holds, and who sees it: [Settings](/using/settings).
 
-## Words the app uses
+## Times and dates
 
-| In the app | What it means | In the API and MCP |
-|---|---|---|
-| Workspace | What a team shares: channels, posts, media, billing and the API key | organization |
-| Channel | One connected account or page on a network | integration |
-| Customer | A name that groups channels for one client or brand, so you can filter by it. See [Customers](/using/customers) | group |
-| Post group | One channel's post together with its thread or comments. Deleting a post from the calendar deletes its whole group | group |
-| Draft | A post with a date that does not publish until someone schedules it | draft |
-| Social Set | A saved starting point for a post: channels, their settings and text. See [Sets, signatures and tags](/using/sets-signatures-and-tags) | set |
+- **Your time zone.** Times show in the time zone under **Timezone** in **Settings > Account**. **Automatic**, the default, is the time zone of your computer or phone. Each teammate picks their own. See [Your time zone](/using/settings#your-time-zone).
+- **A post is a moment, not a clock time.** A post set for 09:00 in Berlin shows as 08:00 to a teammate who picked London, and goes out once, at that moment. Changing your time zone moves nothing.
+- **Format.** **Date Metrics** picks **AM:PM** or **24 hours**, and **Date format** picks **MM/DD/YYYY** or **DD/MM/YYYY**, under **Settings > Global Settings**. Both are saved in this browser only.
+- **Time slots** are picked in your time zone and saved in UTC. After a daylight saving change they show one hour earlier or later: see [Clock changes](/using/posting-times#clock-changes).
+- **The API, MCP and the CLI** take and return dates in UTC.
+
+## Good to know
+
+- Some rows show only for your role or plan: **Teams** and the billing row for Admins and Super Admins, and **Social Sets**, **Signatures**, **Auto Post** and **Webhooks** on paid plans. See [Settings](/using/settings).
+- On a phone, the rail opens from the menu button in the header, and a post's actions open from its ⋯ button.
+
+## If something goes wrong
+
+| Message | What to do |
+|---|---|
+| “Only a workspace admin can do this. Please ask an admin of this workspace.” | The screen is for Admins and Super Admins. Ask one of them. |
+| A Settings tab or the billing row is missing | Your role or the workspace's plan hides it. See who sees each tab on [Settings](/using/settings). |
 
 <NextStepsGuide />

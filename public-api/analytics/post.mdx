@@ -4,7 +4,7 @@ description: "Metrics for one published post, read from the network."
 openapi: "GET /analytics/post/{postId}"
 ---
 
-Pass the PostQueen post id and `date`, the number of days to look back. The numbers are read from the network, so they are what that network reports for one post: likes, comments, views, shares and the like. An answer with numbers is kept for an hour per post and `date`.
+Pass the PostQueen post id and `date`, the number of days to look back: 7, 30 or 90. Another number loads the shortest of those that covers it, so `date=14` loads 30 days, and a number above 90 loads 90. The numbers are read from the network, so they are what that network reports for one post: likes, comments, views, shares and the like. An answer with numbers is kept for an hour per post and `date`.
 
 These networks have post metrics: Instagram, Facebook, Threads, X, LinkedIn Page, TikTok, YouTube, Pinterest, Bluesky, Mastodon, Lemmy, Hashnode, DEV, VK, Tumblr, Listmonk and Farcaster. Each metric carries `total`, its value for the post, read the way [channel analytics](/public-api/analytics/platform#reading-the-numbers) are. Facebook and Instagram split some metrics by reaction, click or action type in `breakdowns`. The answer is `[]` when:
 

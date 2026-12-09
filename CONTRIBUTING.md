@@ -35,7 +35,7 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
 
 | Path | What it is |
 |---|---|
-| `introduction.mdx`, `quickstart.mdx`, `using/`, `channels/` | Guide tab |
+| `introduction.mdx`, `quickstart.mdx`, `concepts.mdx`, `using/`, `channels/` | Guide tab |
 | `agents/`, `mcp/`, `cli/` | AI agents tab |
 | `public-api/` | API tab; `public-api/openapi.json` drives the endpoint pages and the playground |
 | `cloud/` | Plans and billing tab |
@@ -53,8 +53,8 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
 - Write "PostQueen", never "she" or "her". No persona.
 - US English. Plain sentences. No em dashes: use a comma, a colon or a new sentence.
 - No narrative openers ("Imagine...", "Let's...") and no marketing adjectives. Say what happens.
-- Say **channel**, not integration, on user pages. The API's word is integration; the app-at-a-glance page maps the
-  two once.
+- Say **channel**, not integration, on user pages. The API's word is integration; [How PostQueen works](concepts.mdx) maps
+  the two once.
 - Current product names only: Devin Desktop, never "formerly Windsurf". No rename notes.
 
 ### Page shape
@@ -107,7 +107,8 @@ CI runs its checks in release mode (`DOCS_RELEASE=1`) for pushes to `main` and p
   try.
 - User tabs (Guide, AI agents, API, Plans and billing, Help) never mention self-hosting, PostQueen as open source,
   AGPL, Docker, `.env` or a server environment variable (`scripts/env-names.txt`). The CLI's `POSTQUEEN_API_KEY` is
-  fine. The docs home carries the one fork line and the one link to Self-hosting.
+  fine. The docs home carries the one fork line, and its **Pick your path** cards are the only links into Self-hosting
+  (the overview and the development setup).
 - Never document `/mcp-oauth-claude` or `/mcp-oauth-chatgpt`. Clipping is documented, as **Soon** until the app
   switches it on. The API key is under
   **Connections > API key**, and only a workspace Admin or Super Admin can reveal it.

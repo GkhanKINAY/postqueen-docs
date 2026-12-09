@@ -120,6 +120,16 @@ kubectl rollout restart deployment/postqueen-postqueen-app
   <Accordion title="There are no health probes">
     The deployment defines no liveness or readiness probe, so traffic can reach a pod that is still starting and a stuck pod is not restarted. Add your own probe against `/` on port 5000 if you need that.
   </Accordion>
+  <Accordion title="Give the pod 60 seconds to stop">
+    From v3.6.184, PostQueen stops cleanly when Kubernetes asks it to: it finishes the requests it has, and each app gets up to 30 seconds to finish a publish or an upload, about 40 seconds in all. The chart does not set `terminationGracePeriodSeconds`, so Kubernetes gives the pod its default of 30 seconds and then kills it. Set it to 60 on the deployment:
+
+    ```bash
+    kubectl patch deployment postqueen-postqueen-app --type merge \
+      -p '{"spec":{"template":{"spec":{"terminationGracePeriodSeconds":60}}}}'
+    ```
+
+    `helm upgrade` leaves a field the chart does not set as it is.
+  </Accordion>
   <Accordion title="Resource names look doubled">
     A release named `postqueen` creates objects named `postqueen-postqueen-app`. That is the chart's naming helper. The bundled databases are `postqueen-postgresql` and `postqueen-redis-master`, which is why the connection strings look the way they do.
   </Accordion>

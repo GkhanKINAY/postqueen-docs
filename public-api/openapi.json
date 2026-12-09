@@ -1143,7 +1143,7 @@
             }
           },
           "400": {
-            "description": "The body failed validation (`message` is a list), a channel id is not in your workspace or the channel was deleted (`Integration with id <id> not found`), an `update` whose `value[0].id` is not a main post of the workspace, the post breaks a network rule (`provider`, `name` and `message`), or it would publish an already published post again without `republish`",
+            "description": "The body failed validation (`message` is a list), `type` is not one of the four, a channel id is not in your workspace or the channel was deleted (`Integration with id <id> not found`), an `update` whose `value[0].id` is not a main post of the workspace, the post breaks a network rule (`provider`, `name` and `message`), a `schedule` or `now` post goes to a channel that is turned off, needs reconnecting or never finished connecting (`provider`, `name` and `message`), or it would publish an already published post again without `republish`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1185,6 +1185,21 @@
                       "message": "Integration with id YOUR_CHANNEL_ID not found",
                       "error": "Bad Request",
                       "statusCode": 400
+                    }
+                  },
+                  "disabled": {
+                    "summary": "A channel that cannot publish",
+                    "value": {
+                      "statusCode": 400,
+                      "provider": "bluesky",
+                      "name": "PostQueen",
+                      "message": "This channel is disabled. Enable it from Channels before you schedule posts to it."
+                    }
+                  },
+                  "type": {
+                    "summary": "An unknown type",
+                    "value": {
+                      "msg": "type must be one of: draft, schedule, now, update"
                     }
                   }
                 }
@@ -2064,9 +2079,24 @@
             "name": "search",
             "in": "query",
             "required": false,
-            "description": "Only files whose original name contains this text. Upper and lower case match alike",
+            "description": "Only files whose original name contains this text. Upper and lower case match alike. Up to 200 characters",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only one kind of file, told apart by its address: `video` an MP4 or WebM, `image` anything that is not a video, `image-static` a JPEG or PNG",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "image-static",
+                "video"
+              ]
             }
           }
         ],
@@ -2080,7 +2110,7 @@
                   "properties": {
                     "pages": {
                       "type": "integer",
-                      "description": "How many pages there are for this search. `0` when the library is empty"
+                      "description": "How many pages there are for this search and `type`. `0` when nothing matches"
                     },
                     "results": {
                       "type": "array",
@@ -2108,6 +2138,10 @@
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "aiGenerated": {
+                            "type": "boolean",
+                            "description": "`true` for a file PostQueen's AI made (an AI image or video). On X, YouTube and TikTok, a post that carries it gets the network's Made with AI label unless the request sets that field"
                           }
                         }
                       }
@@ -2122,7 +2156,8 @@
                       "name": "f6g7h8i9j0.mp4",
                       "originalName": "clip.mov",
                       "path": "https://cdn.example.com/f6g7h8i9j0.mp4",
-                      "createdAt": "2026-10-01T09:00:00.000Z"
+                      "createdAt": "2026-10-01T09:00:00.000Z",
+                      "aiGenerated": false
                     }
                   ]
                 }
@@ -2525,7 +2560,7 @@
           "AI video"
         ],
         "summary": "Generate a video",
-        "description": "Makes a video with AI and saves it to the media library. The request stays open until the video is ready, which takes minutes, and then answers with the stored file, ready to put on a post. Each video is paid from the workspace's credits: `seedance` by the second, by `model` and `resolution`, and `image-text-slides` at one price. A generation that fails gives the credits back. `seedance` is not available during the free trial.",
+        "description": "Makes a video with AI and saves it to the media library. The request stays open until the video is ready, which takes minutes, and then answers with the stored file, ready to put on a post. Each video is paid from the workspace's credits: `seedance` by the second, by `model` and `resolution`, and `image-text-slides` at one price. A generation that fails gives the credits back. `seedance` is not available during the free trial.\n\nSend an `Idempotency-Key` to make a retry safe: if a proxy cuts the connection before the video is ready, the same request with the same key waits for the same video instead of making and paying for a second one. To avoid holding a request open at all, start it with `POST /generate-video/start` and ask `GET /generate-video/status/{jobId}` until it is done.",
         "operationId": "generateVideo",
         "requestBody": {
           "required": true,
@@ -2598,7 +2633,7 @@
             }
           },
           "400": {
-            "description": "The body or `customParams` failed validation. `message` lists every problem. An unknown `type` lists the generators you can use",
+            "description": "The body or `customParams` failed validation. `message` lists every problem. An unknown `type` lists the generators you can use. An `Idempotency-Key` longer than 255 characters or with other than printable ASCII is refused too",
             "content": {
               "application/json": {
                 "schema": {
@@ -2623,6 +2658,13 @@
                       ],
                       "error": "Bad Request",
                       "statusCode": 400
+                    }
+                  },
+                  "key": {
+                    "summary": "An Idempotency-Key that is too long or not ASCII",
+                    "value": {
+                      "statusCode": 400,
+                      "message": "Idempotency-Key must be at most 255 printable ASCII characters"
                     }
                   }
                 }
@@ -2658,21 +2700,47 @@
                 },
                 "example": {
                   "statusCode": 406,
-                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial."
+                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial. Only an admin of this workspace can end the trial and pay."
                 }
               }
             }
           },
-          "422": {
-            "description": "The AI provider's safety system refused the prompt. The message names the flagged categories when the provider gives them",
+          "409": {
+            "description": "Another request with the same `Idempotency-Key` is starting its video at this moment. Wait a few seconds and send the request again",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NestError"
                 },
                 "example": {
-                  "statusCode": 422,
-                  "message": "Your request was rejected by the AI safety system. Please adjust your prompt and try again."
+                  "statusCode": 409,
+                  "message": "Another request with this Idempotency-Key is starting a video. Try again in a few seconds."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The AI provider's safety system refused the prompt; the message names the flagged categories when the provider gives them. Or the `Idempotency-Key` was already used with a different body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "examples": {
+                  "safety": {
+                    "summary": "The provider refused the prompt",
+                    "value": {
+                      "statusCode": 422,
+                      "message": "Your request was rejected by the AI safety system. Please adjust your prompt and try again."
+                    }
+                  },
+                  "key": {
+                    "summary": "The same Idempotency-Key with another body",
+                    "value": {
+                      "statusCode": 422,
+                      "message": "Idempotency-Key was already used with a different request"
+                    }
+                  }
                 }
               }
             }
@@ -2687,6 +2755,333 @@
                 "example": {
                   "statusCode": 500,
                   "message": "AI generation failed, please try again later."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The video service cannot be reached right now. Nothing was started or charged. Try again in a minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "examples": {
+                  "down": {
+                    "summary": "Video generation is down",
+                    "value": {
+                      "statusCode": 503,
+                      "message": "Video generation is not available"
+                    }
+                  },
+                  "key": {
+                    "summary": "A key's job could not be checked",
+                    "value": {
+                      "statusCode": 503,
+                      "message": "Video generation is not available right now. Try again in a minute."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/generate-video/start": {
+      "post": {
+        "tags": [
+          "AI video"
+        ],
+        "summary": "Start a video",
+        "description": "Starts making a video with AI and answers at once with a `jobId`. Ask `GET /generate-video/status/{jobId}` with it every few seconds until the video is done: no request is held open while it is made, which takes minutes. The body is the same as `POST /generate-video`'s, and so are the checks: a request refused here starts nothing and uses no credits. The credits are taken when the video is made, and a video that fails gives them back.\n\nWith an `Idempotency-Key`, the same request with the same key answers with the job it started instead of starting a second video. This is how the app and MCP make videos.",
+        "operationId": "startGenerateVideo",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateVideoRequest"
+              },
+              "example": {
+                "type": "seedance",
+                "output": "vertical",
+                "customParams": {
+                  "prompt": "Slow push-in on a bowl of spring salad on a wooden table by a sunny window, steam rising from fresh bread beside it, warm morning light.",
+                  "images": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The job was started, or found for the `Idempotency-Key`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "jobId"
+                  ],
+                  "properties": {
+                    "jobId": {
+                      "type": "string",
+                      "description": "The job's id. Send it to `GET /generate-video/status/{jobId}`"
+                    }
+                  }
+                },
+                "example": {
+                  "jobId": "video_9a1f3c52-7b4e-4d0a-8c2e-5f6b7a8d9e10_a1B2c3D4e5"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body or `customParams` failed validation, or the `Idempotency-Key` is not usable. `message` lists every problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "examples": {
+                  "type": {
+                    "summary": "Unknown generator",
+                    "value": {
+                      "message": [
+                        "type must be any of: seedance, image-text-slides"
+                      ],
+                      "error": "Bad Request",
+                      "statusCode": 400
+                    }
+                  },
+                  "key": {
+                    "summary": "An Idempotency-Key that is too long or not ASCII",
+                    "value": {
+                      "statusCode": 400,
+                      "message": "Idempotency-Key must be at most 255 printable ASCII characters"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "description": "The workspace's credits do not cover the video. `required` and `balance` give both numbers, in credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCredits"
+                },
+                "example": {
+                  "statusCode": 402,
+                  "message": "Not enough credits: this costs 20 and the balance is 12.5.",
+                  "code": "insufficient_credits",
+                  "required": 20,
+                  "balance": 12.5
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "`seedance` during the free trial. End the trial, or use `image-text-slides`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 406,
+                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial. Only an admin of this workspace can end the trial and pay."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another request with the same `Idempotency-Key` is starting its video at this moment. Wait a few seconds and send the request again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "Another request with this Idempotency-Key is starting a video. Try again in a few seconds."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The `Idempotency-Key` was already used with a different body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 422,
+                  "message": "Idempotency-Key was already used with a different request"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The video service cannot be reached right now. Nothing was started or charged. Try again in a minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "examples": {
+                  "down": {
+                    "summary": "Video generation is down",
+                    "value": {
+                      "statusCode": 503,
+                      "message": "Video generation is not available"
+                    }
+                  },
+                  "key": {
+                    "summary": "A key's job could not be checked",
+                    "value": {
+                      "statusCode": 503,
+                      "message": "Video generation is not available right now. Try again in a minute."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/generate-video/status/{jobId}": {
+      "get": {
+        "tags": [
+          "AI video"
+        ],
+        "summary": "Get a video's status",
+        "description": "Whether a video started with `POST /generate-video/start` is done. `pending` while it is being made: ask again in a few seconds. `completed` carries the stored file's `id` and `path`: put them in a post's `image` array as they are. `failed` carries the reason in `error`, and the video's credits were given back. A job of another workspace answers `404`.",
+        "operationId": "getGenerateVideoStatus",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "description": "The `jobId` from `POST /generate-video/start`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job's state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "completed",
+                        "failed"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "The media id, when `completed`"
+                    },
+                    "path": {
+                      "type": "string",
+                      "description": "URL of the stored video, when `completed`"
+                    },
+                    "thumbnail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Poster image URL, when `completed`"
+                    },
+                    "alt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Alt text, when one was set"
+                    },
+                    "aiGenerated": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ],
+                      "description": "`true`: PostQueen's AI made it"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Why the video failed, when `failed`"
+                    }
+                  }
+                },
+                "examples": {
+                  "pending": {
+                    "summary": "Still being made",
+                    "value": {
+                      "status": "pending"
+                    }
+                  },
+                  "completed": {
+                    "summary": "Ready to post",
+                    "value": {
+                      "status": "completed",
+                      "id": "c2f1a7d0-5b3e-4f7a-9d61-8e2b4c0a9f13",
+                      "path": "https://cdn.example.com/k3l4m5n6o7.mp4",
+                      "thumbnail": "https://cdn.example.com/p8q9r0s1t2.jpg",
+                      "alt": null,
+                      "aiGenerated": true
+                    }
+                  },
+                  "failed": {
+                    "summary": "The video failed",
+                    "value": {
+                      "status": "failed",
+                      "error": "AI generation failed, please try again later."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "`Video job not found`: the id is wrong, belongs to another workspace, or the job is no longer kept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Video job not found"
                 }
               }
             }
@@ -2845,7 +3240,7 @@
             "name": "date",
             "in": "query",
             "required": true,
-            "description": "Number of days to look back. The app offers 7, 30 and 90 (Instagram, Threads and TikTok only 7 and 30); the value is passed to the network as it is.",
+            "description": "Number of days to look back: 7, 30 or 90 (Instagram, Threads and TikTok 7 or 30, X 7). Another number loads the shortest of those ranges that covers it, and a number above the longest loads the longest.",
             "schema": {
               "type": "string"
             },
@@ -2953,7 +3348,7 @@
             "name": "date",
             "in": "query",
             "required": true,
-            "description": "Days to look back, such as 7 or 30",
+            "description": "Days to look back: 7, 30 or 90. Another number loads the shortest of those that covers it, and a number above 90 loads 90.",
             "schema": {
               "type": "string"
             },
@@ -3748,7 +4143,7 @@
           "OAuth"
         ],
         "summary": "Register a client",
-        "description": "Dynamic Client Registration (RFC 7591). A client, usually an MCP client, registers itself and gets a `pcd_` client id without anyone making an app under Connections > OAuth apps. Callbacks must be https, an http loopback address (`localhost`, `127.0.0.1`, `[::1]`) or a private-use scheme such as `cursor://`. Only the `authorization_code` grant is supported. Send `token_endpoint_auth_method: none` for a public client, which then gets no secret and must use PKCE (`S256`). A registered client that nobody has approved after 30 days may be removed.\n\nOutside `/public/v1`; takes no API key.",
+        "description": "Dynamic Client Registration (RFC 7591). A client, usually an MCP client, registers itself and gets a `pcd_` client id without anyone making an app under Connections > OAuth apps. Callbacks must be https, an http loopback address (`localhost`, `127.0.0.1`, `[::1]`) or a private-use scheme such as `cursor://`. Only the `authorization_code` grant is supported. Send `token_endpoint_auth_method: none` for a public client, which then gets no secret and must use PKCE (`S256`). A registered client that nobody has approved after 30 days may be removed.\n\nOutside `/public/v1`; takes no API key. Limited to 60 registrations an hour from one client address. The consent screen shows a registered client's callback host next to its name.",
         "operationId": "oauthRegister",
         "security": [],
         "servers": [
@@ -3770,14 +4165,17 @@
                   "redirect_uris": {
                     "type": "array",
                     "minItems": 1,
+                    "maxItems": 10,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "maxLength": 2048
                     },
                     "description": "The callback URLs the client may use"
                   },
                   "client_name": {
                     "type": "string",
-                    "description": "The name shown on the consent screen, up to 100 characters. Default `MCP Client`"
+                    "description": "The name shown on the consent screen. Up to 256 characters, of which the first 100 are kept. Default `MCP Client`",
+                    "maxLength": 256
                   },
                   "client_uri": {
                     "type": "string",
@@ -3917,6 +4315,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -4071,6 +4472,13 @@
               "failed"
             ],
             "description": "A video (MP4 or MOV) is normalized in the background and starts as `processing`; poll `GET /media/{id}/status` until it is `ready` before you put it on a post. Images are `ready` at once."
+          },
+          "aiGenerated": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`true` for a file PostQueen's AI made (an AI image or video). On X, YouTube and TikTok, a post that carries it gets the network's Made with AI label unless the request sets that field. `null` for anything else"
           }
         },
         "example": {
@@ -4219,7 +4627,6 @@
       "CreatePostRequest": {
         "type": "object",
         "required": [
-          "type",
           "date",
           "shortLink",
           "tags",
@@ -4234,7 +4641,7 @@
               "now",
               "update"
             ],
-            "description": "`schedule` queues the post for `date`, and publishes it at once when `date` has already passed. `now` publishes at once. `draft` saves it without publishing. `update` changes posts named by `value[].id` without starting a new publish. Its `value[0].id` must be the id of a main post of the workspace, not of a comment, or the request is refused with 400"
+            "description": "`schedule` queues the post for `date`, and publishes it at once when `date` has already passed. `now` publishes at once. `draft` saves it without publishing. `update` changes posts named by `value[].id` without starting a new publish. Its `value[0].id` must be the id of a main post of the workspace, not of a comment, or the request is refused with 400. Left out, the post is scheduled, as with `schedule` and with the same checks. Any other value is refused with 400 `type must be one of: draft, schedule, now, update`"
           },
           "date": {
             "type": "string",
@@ -4489,7 +4896,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Label the post as AI-generated"
+            "description": "Label the post as AI-generated. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
           },
           "paid_partnership": {
             "type": "boolean",
@@ -4635,7 +5042,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Labels a post, carousel or Reel as made with AI (Instagram's AI info label). Ignored on a story"
+            "description": "Labels a post, carousel or Reel as made with AI (Instagram's AI info label). Ignored on a story. Left out, it is not sent, even for media PostQueen's AI made"
           }
         }
       },
@@ -4680,7 +5087,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Discloses realistic altered or synthetic content, which YouTube labels. Not needed for animation or content that is clearly unrealistic"
+            "description": "Discloses realistic altered or synthetic content, which YouTube labels. Not needed for animation or content that is clearly unrealistic. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
           },
           "thumbnail": {
             "allOf": [
@@ -4766,7 +5173,7 @@
           },
           "video_made_with_ai": {
             "type": "boolean",
-            "description": "Labels the post as AI generated. Video posts only, and only when content_posting_method=DIRECT_POST. TikTok has no AI-generated label for photo posts, and discards it on UPLOAD."
+            "description": "Labels the post as AI generated, a video or a photo post. TikTok Business labels videos only, since its API has no label for photo posts. Discarded with content_posting_method=UPLOAD. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
           },
           "content_posting_method": {
             "type": "string",
@@ -5083,6 +5490,7 @@
           "tags": {
             "type": "array",
             "minItems": 1,
+            "maxItems": 15,
             "items": {
               "$ref": "#/components/schemas/Tag"
             }
@@ -5292,7 +5700,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Labels a text, link or photo post as made with AI, right after it is live. Ignored on videos and stories"
+            "description": "Labels a text, link or photo post as made with AI, right after it is live. Ignored on videos and stories. Left out, it is not sent, even for media PostQueen's AI made"
           }
         }
       },
@@ -5309,7 +5717,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Labels the post as made with AI (Threads' AI info label), on text, image, video and carousel posts"
+            "description": "Labels the post as made with AI (Threads' AI info label), on text, image, video and carousel posts. Left out, it is not sent, even for media PostQueen's AI made"
           }
         }
       },
@@ -6345,6 +6753,19 @@
             }
           }
         }
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "Any value of your own, up to 255 printable ASCII characters, unique to this video. For 12 hours the same key answers with the job it started, running or finished, so a retry neither makes nor pays for a second video. The same key with a different body is refused with `422`. A job that failed gave its credits back and frees its key: the retry starts a new one.",
+        "schema": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "example": "spring-menu-reel-2026-12-09"
       }
     }
   }

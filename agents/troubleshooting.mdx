@@ -49,7 +49,11 @@ Find the symptom or the message you see. Most failures come from the key, from a
 
 | What the agent reports | What it means | What to do |
 |---|---|---|
-| `This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.` | The channel's sign-in to its network expired, or it is turned off | Reconnect or turn on the channel on the **Channels** page, then ask again |
+| `<channel>: This channel needs to be reconnected before you can schedule posts. Please reconnect it from Channels.` | The channel's sign-in to its network expired | Reconnect the channel on the **Channels** page, then ask again |
+| `<channel>: This channel is disabled. Enable it from Channels before you schedule posts to it.` | The channel is turned off. Drafts are refused too | Choose **Enable Channel** on the channel's page, then ask again |
+| `<channel>: The connection of this channel was not finished. ...` | Connecting the channel stopped before its page or account was picked | Finish connecting it on the **Channels** page, then ask again |
+| `This workspace has used its 300 posts through MCP for this hour. Nothing was created. ...` | The agent scheduled 300 posts this hour, each channel and time one post. A call bigger than what is left says how many are left instead | Wait the minutes it names, or schedule fewer at a time. See [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp) |
+| `This workspace has used its 300 uploads through the PostQueen API and MCP for this hour. Nothing was uploaded. ...` | `uploadFromUrlTool` shares the hourly count of the API's upload from a link | Wait the minutes it names |
 | A channel is missing from the list | `integrationList` leaves out channels that are turned off, need to be reconnected or were not finished connecting | Fix the channel on the **Channels** page |
 | `This workspace has no active plan, or no posts left on its plan this month. ...` | The workspace has no active trial or plan | Start or renew the plan in **Billing**. See [plans](/cloud/plans) |
 | `<channel>: ... please fix it, and try integrationSchedulePostTool again.` | The post is missing a setting, or is too long for the network | The agent should read `integrationSchema` for that network and try again |

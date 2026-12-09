@@ -1,0 +1,116 @@
+---
+title: "Schedule, draft or post now"
+sidebarTitle: "Schedule a post"
+description: "Pick when a post goes out, give each channel its own time, save a draft, post now, repeat a post, and what a post to X takes in credits."
+icon: "calendar-clock"
+keywords:
+  - schedule
+  - draft
+  - post now
+  - repeat
+  - recurring post
+  - per channel time
+  - reschedule
+---
+
+**Where:** the composer, the date chip and the buttons at the bottom. Open it with **Create Post** at the top of any page.
+
+Every post has a date. **Schedule** publishes it then, **Save as draft** keeps it on the calendar without publishing it, and **Post now** publishes it at once.
+
+## Schedule a post
+
+<Steps>
+  <Step title="Check the date">
+    The date chip starts on the first free quarter hour, one to four hours from now. A post started from a calendar slot starts at that slot, and **New post** on a channel's page at the channel's next free [time slot](/using/posting-times).
+  </Step>
+  <Step title="Change it if you like">
+    Open the date chip and pick the day and time, in the time zone you chose under **Settings > Account**.
+  </Step>
+  <Step title="Schedule">
+    Choose **Schedule**. The toast confirms the time, and the post goes out at that minute.
+  </Step>
+</Steps>
+
+## The other ways to save
+
+| Control | What it does |
+|---|---|
+| **Save as draft** | The post is stored at its date and nothing publishes it. A draft only needs text or media; network settings and length are checked when you schedule. |
+| The arrow next to **Schedule**, then **Post now** | The post is published right away. |
+| **Doesn't repeat** | The post is published again and again at the interval you pick. See [Repeat a post](#repeat-a-post). |
+| **Notify me** or **Quiet** | **Quiet** skips the success notice for this post. You are still told if it fails. |
+| The tag control | Colors the post on the calendar. See [tags](/using/sets-signatures-and-tags). |
+
+An existing post opens as **Edit Post**. A scheduled post saves with **Update** and a draft with **Schedule**. Updating a post whose time has passed asks whether to **Just update the post details** or **Republish the post**.
+
+## Give each channel its own time
+
+A new post goes out on all its channels at the same time. Once it is saved, each channel can have its own time:
+
+<Steps>
+  <Step title="Open the post">
+    Open the post from the [calendar](/using/calendar). The composer loads every channel the post was saved for together, each with its own version and time.
+  </Step>
+  <Step title="Pick a channel">
+    Click the channel's tab above the editor. The date chip now reads **Time for** and the channel's name.
+  </Step>
+  <Step title="Change its time and save">
+    The new time moves only that channel. The others keep theirs. Choose **Update** to save.
+  </Step>
+</Steps>
+
+When a save would change what the other channels do, PostQueen asks which channels it applies to. The window takes the button's name, **Schedule**, **Update**, **Save as draft** or **Post now**, and lists the post's channels with a checkbox and a status each, under a line such as "Choose the channels to schedule." and "Unticked channels keep their status, but your edits are still saved to them."
+
+- A channel the save leaves as it is has no checkbox and says so, such as **Stays scheduled**, **Stays a draft** or **Stays published**.
+- A channel that already went out starts unticked, with "tick to post it again". Tick it only to publish it a second time.
+- A channel whose time has passed is published at once when ticked, and says "will be posted now".
+- The confirm button says what happens, such as **Update and reschedule**, **Update and post now**, or **Just update the post details** when no ticked channel changes.
+
+A post saved for several channels before this feature arrived opens one channel at a time, as before.
+
+## Posts to X use credits
+
+X charges PostQueen for every post published through its API, so a post with an X channel takes credits from your workspace's balance, set aside when you save it. When you choose **Schedule**, **Post now** or **Update** and the save needs more credits set aside than the post already has, a **Publishing uses credits** window shows what it takes and **Balance after:**, then asks you to confirm with the same button. A post whose text has a link costs far more than one without, and the window says so. With too few credits, it reads **Not enough credits** and offers **Get more credits** to admins, or **Back**. Drafts and Social Sets ask nothing, and editing a scheduled post reuses what it already set aside. Prices are on [Credits](/cloud/credits#x).
+
+## Repeat a post
+
+Open the repeat control (it reads **Doesn't repeat**), then pick how often: **Every Day**, **Every Two Days**, **Every Three Days**, **Every Four Days**, **Every Five Days**, **Every Six Days**, **Every Week**, **Every Two Weeks** or **Every Month**. The control then shows your choice. Schedule the post as usual.
+
+- After each publish, PostQueen waits the interval and publishes the same post again on each of its channels. It never stops by itself. The interval counts from the last publish, and **Every Month** is every 30 days.
+- Every repeat is a normal publish: it sends notices, calls your [webhooks](/using/webhooks) and shows on the [calendar](/using/calendar).
+- Before the first publish, stop the repeat by opening the post, choosing **Clear** at the bottom of the same menu, then **Update**.
+- Once the post has gone out, the repeat menu is gone. To stop the repeat, open the post and choose **Stop repeating**, next to **Delete Post**. "Stop repeating this post?" asks you to confirm: "It will not be posted again. Everything it already published stays published." Choose **Stop repeating**, and "This post no longer repeats" confirms it. The calendar then shows the post on its first date only.
+- Each channel's copy repeats on its own, so stop it on each channel it repeats on. If it cannot be stopped, the message says why, or reads "Could not stop this post from repeating, please try again".
+
+## Good to know
+
+- A time that has already passed publishes the post at once when you schedule it.
+- To move a scheduled post later, drag it on the calendar: see [Move a post](/using/move-a-post).
+- A post that failed opens with a banner above the editor: "This post didn't go out on", the date, the reason, and "Fix it, then schedule it again or post it now." When the post may already be live, the banner ends with "Check the network first. If the post isn't there, schedule it again or post it now." instead. See [A post did not go out](/troubleshooting/post-failed).
+
+## If something goes wrong
+
+| Message | What to do |
+|---|---|
+| “Only a published post can be stopped from repeating. Edit the post to change its repeat.” | The post has not gone out yet. Open it, choose **Clear** in the repeat menu, then **Update**. |
+| “Could not stop this post from repeating, please try again” | Try again in a moment. |
+| **Not enough credits** in the **Publishing uses credits** window | Choose **Get more credits**, or ask an admin, then save again. See [Credits](/cloud/credits). |
+
+The checks every save runs, and their messages: [Why a post will not save](/using/post-checks).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Move a post" icon="move" href="/using/move-a-post">
+    Drag a post to another time, or back to drafts.
+  </Card>
+  <Card title="Posting times" icon="clock" href="/using/posting-times">
+    The times of day each channel posts at.
+  </Card>
+  <Card title="Credits" icon="coins" href="/cloud/credits">
+    What a post to X takes, and packs.
+  </Card>
+  <Card title="Why a post will not save" icon="shield-check" href="/using/post-checks">
+    Every check, and the message it shows.
+  </Card>
+</CardGroup>

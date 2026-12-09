@@ -13,7 +13,7 @@ Every post to Kick carries a `settings` object with `"__type": "kick"`, and noth
 |---|---|---|---|
 | `__type` | string | No | Always `"kick"`. PostQueen sets it from the channel you post to, so it can be left out. |
 
-Chat is text only: media on the post is not sent.
+Chat is text only: send `"image": []` on every entry. A post with media is refused.
 
 ## What PostQueen checks
 
@@ -22,6 +22,7 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | Rule | Message |
 |---|---|
 | Each entry up to 500 characters | “post is too long, please fix it” |
+| No media on any entry | “Kick chat messages are text only. Remove the media to post to Kick.” |
 
 The error body names the channel and the rule:
 

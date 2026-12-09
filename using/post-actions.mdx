@@ -1,0 +1,115 @@
+---
+title: "Post actions and statistics"
+sidebarTitle: "Post actions"
+description: "What you can do to a post from the calendar and the Posts list: edit, duplicate, open it on the network, preview, read its statistics, post it again or delete it."
+icon: "mouse-pointer-click"
+keywords:
+  - duplicate post
+  - delete post
+  - post statistics
+  - go to post
+  - post again
+  - connect post
+---
+
+**Where:** a post on the **Calendar**, or in the **Posts** list. Hover it for its actions. On a phone, a tablet or any screen you cannot hover, the ⋯ button on the post (**More options**) opens the same actions.
+
+Every post carries a few actions of its own, whether you made it in the app, with an agent, with the CLI or through the API.
+
+## Act on a post
+
+<Steps>
+  <Step title="Find the post">
+    Open **Calendar** or **Posts** in the left rail. The [search](/using/calendar#search-your-posts) finds a post by its text.
+  </Step>
+  <Step title="Show its actions">
+    Hover the post, or choose its ⋯ button.
+  </Step>
+  <Step title="Pick the action">
+    Choose one from the table below. Clicking the post itself opens it in the composer.
+  </Step>
+</Steps>
+
+## The actions
+
+| Action | What it does |
+|---|---|
+| **Edit** | Opens the post in the composer. Not on a published post: click it instead, and it opens with the buttons in [A published post in the composer](#a-published-post-in-the-composer). |
+| **Move** | Only under ⋯, for a post that is not published: **Reschedule the post** asks for a **Date** and a time, and **Move** saves it. With a mouse, drag the post instead. See [Move a post](/using/move-a-post). |
+| **Duplicate Post** | Opens a copy in the composer at the first free quarter hour, one to four hours from now. |
+| **Go to post** | Opens the published post on the network, in a new tab. Shown once it is live. For TikTok, PostQueen asks TikTok for the post's current link on each click, because TikTok gives it only a while after publishing. Other networks open the link PostQueen saved when the post went out. |
+| **Preview Post** | Opens the post's preview page in a new tab, where **Share with a client** copies the link. Shown on every post, whether it is a draft, scheduled or published. Anyone with the link can read the post and comment on it, without an account: see [Get a client's approval](/using/client-approval). |
+| **Post Statistics** | In the Posts list, on a published post. See [Post Statistics](#post-statistics). |
+| **Delete Post** | Asks "Are you sure you want to delete this post?", then deletes the post and its comments or thread parts on that channel. Copies of the post on your other channels stay. To delete it from several channels at once, see [Delete a post from several channels](#delete-a-post-from-several-channels). |
+
+## Post Statistics
+
+In the Posts list, a published post has **Post Statistics**. It opens the **Statistics** window with that post's numbers. Networks that PostQueen never asks for one post's numbers, such as Discord or WordPress, do not offer it. On Google Business Profile and Dribbble it is offered, but the window stays empty, since neither network gives numbers for one post. Channel-wide numbers are on [Analytics](/using/analytics).
+
+### Connect a TikTok post to its video
+
+A TikTok post sent with **Upload content to TikTok without posting it** goes to your TikTok inbox, and TikTok does not tell PostQueen which video it becomes. The post counts as published, but PostQueen cannot read its numbers until it is connected to the video.
+
+Once you publish the video in TikTok and TikTok reports it, **Go to post** opens the published video and the post is connected to it on its own. Until then, **Go to post** opens your TikTok inbox. To connect it right away:
+
+<Steps>
+  <Step title="Publish the video in TikTok">
+    Finish the post in the TikTok app and publish it.
+  </Step>
+  <Step title="Open Connect Post">
+    In the Posts list, choose **Post Statistics** on the post. Instead of the numbers, the **Connect Post** window opens with "Select the content that matches this post:" and the channel's 20 most recent TikTok videos.
+  </Step>
+  <Step title="Pick the video">
+    Click the video's cover, then choose **Connect Post**. The **Statistics** window opens with the post's numbers.
+  </Step>
+</Steps>
+
+If you skip this, or choose **Cancel**, the post stays published but has no statistics, and [Analytics](/using/analytics) leaves it out of **Performance per post** and your top posts. You can connect it later, while the video is still among the 20 most recent. To do the same from the CLI, see [Fix a missing release ID](/cli/analytics#fix-a-missing-release-id); with the API, use [Get missing content](/public-api/posts/missing-content) and then [Update release ID](/public-api/posts/update-release-id).
+
+## A published post in the composer
+
+A published post opens without the scheduling controls. Its buttons are:
+
+- **Post again**: pick a time in the **Post it again** window and choose **Schedule again**. "What is already out stays live on the network. In PostQueen the post moves to the time you pick and goes out again then, so its link and statistics start over." A repeating post does not show it.
+- **Duplicate Post**: opens a copy, with what is in the editor, as a new post.
+- **Go to post**: opens the live post on the network, once it has a link.
+- **Delete from PostQueen**: asks "Delete from PostQueen?" and explains: "It stays live on the network. PostQueen removes it from your calendar and stops any repeats."
+
+## Delete a post from several channels
+
+Open the post and choose **Delete Post** in the composer. It asks "Choose the channels to delete it from." over the post's channels, with only the channel in view ticked. Tick the others you want, then choose the button, which reads **Delete from 1 channel**, or **Delete from** and the number of channels. When one of them is published, it adds "A published post is removed from PostQueen only and stays live where it was published."
+
+## Good to know
+
+- Deleting a post in PostQueen never takes it down from the network.
+- A repeating post has **Stop repeating** in the composer once it has gone out: see [Repeat a post](/using/schedule-a-post#repeat-a-post).
+- A failed post keeps its actions. To send it again, see [Send the post again](/troubleshooting/post-failed#send-the-post-again).
+
+## If something goes wrong
+
+| Message | What to do |
+|---|---|
+| “Could not delete the post.” | Reload the page and try again. |
+| “The post link is not available yet, please try again in a minute” | TikTok has not given the post's public link yet, which can take a while after publishing. Try **Go to post** again later. |
+| “This post has no public link” | The post is not public, such as a TikTok post set to **Only me** or friends, or its saved link is not a web address. Open it in the network's app. |
+| “No content found from this provider. The provider may not support this feature.” | TikTok returned no videos for the channel. Publish the video in the TikTok app first, then open **Connect Post** again. |
+| “Failed to connect post” | The video was not connected. Reload the page and try again. |
+| “Pick a time in the future.” in **Post it again** | **Schedule again** stays off until the time is ahead. Pick a later time. |
+| “Could not schedule this post again, please try again” | Nothing changed. Try **Post again** once more. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Move a post" icon="move" href="/using/move-a-post">
+    Drag a post to another time, or back to drafts.
+  </Card>
+  <Card title="Get a client's approval" icon="send" href="/using/client-approval">
+    Share a post's preview link and collect comments.
+  </Card>
+  <Card title="Analytics" icon="chart-line" href="/using/analytics">
+    Numbers for each channel and each post.
+  </Card>
+  <Card title="A post did not go out" icon="triangle-alert" href="/troubleshooting/post-failed">
+    Why a post failed, and how to send it again.
+  </Card>
+</CardGroup>
