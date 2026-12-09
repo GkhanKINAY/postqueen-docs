@@ -51,7 +51,7 @@ Your Listmonk server has to be reachable from the internet. PostQueen talks to i
 
 <Steps>
   <Step title="Create an API user in Listmonk">
-    In your Listmonk admin, open **Admin**, then **Users**, and create a user of the API type. Give it a role that can read settings, lists and templates, and create and send campaigns. Copy the token Listmonk generates for it.
+    In your Listmonk admin, open **Admin**, then **Users**, and create a user of the API type. Give it a role that can read lists and templates, and create and send campaigns. Reading settings is optional: it only gives the channel your site name and logo. Copy the token Listmonk generates for it.
   </Step>
   <Step title="Open Add Channel">
     In PostQueen, open **Channels** and choose **Add Channel**, then **ListMonk** and **Enter details**.
@@ -60,7 +60,7 @@ Your Listmonk server has to be reachable from the internet. PostQueen talks to i
     Type your Listmonk root address in **URL**, for example `https://mail.example.com`, the API user's name in **Username** and its token in **Password**. Choose **Connect**.
   </Step>
   <Step title="Check that it connected">
-    The channel appears in the **Channels** list with your Listmonk site name and logo.
+    The channel appears in the **Channels** list with your Listmonk site name and logo, or with the server's address when the API user cannot read settings.
   </Step>
 </Steps>
 
@@ -87,7 +87,7 @@ Listmonk takes no follow-up comments, so the composer shows no **Add comment** b
 
 - At the scheduled time PostQueen creates a regular campaign and sets it running, so it starts sending straight away. It is not left as a draft for you to send.
 - The campaign is named after its subject.
-- The link on a sent campaign opens its preview on your Listmonk server.
+- A campaign in Listmonk's public archive gets a link to its archive page. Any other campaign has no link, because its preview needs a Listmonk login.
 - Only servers reachable on the public internet can be connected. An address on a private or local network is refused.
 - If you change or delete the API user's token, publishing stops. Enter the new one with **Update Credentials** under **Access** on the channel's page.
 - **Invite by link** does not offer Listmonk, because the token is typed into PostQueen. Connect it with **Connect myself**.
@@ -97,10 +97,16 @@ Listmonk takes no follow-up comments, so the composer shows no **Add comment** b
 
 <AccordionGroup>
   <Accordion title="Invalid credentials">
-    Listmonk refused the API user or the token, or PostQueen could not reach the server. Check **URL**, the user's name and the token, and that the API user's role can read settings.
+    Listmonk refused the API user or the token, or PostQueen could not reach the server. Check **URL**, the user's name and the token.
   </Accordion>
   <Accordion title="The list or template I want is not offered">
-    **Select List** and **Select Template** show what the API user may read. Give its role access to that list or to templates in Listmonk, then open the post again.
+    **Select List** shows every list the API user may read, and **Select Template** every template. Give its role access to that list or to templates in Listmonk, then open the post again.
+  </Accordion>
+  <Accordion title="ListMonk refused the API user or token. Reconnect the channel with current credentials.">
+    The token was changed or the API user was deleted. Enter current credentials with **Update Credentials** under **Access** on the channel's page.
+  </Accordion>
+  <Accordion title="The ListMonk API user's role does not have the … permission. Add it to the role in ListMonk.">
+    The message names the permission the role is missing, for example `campaigns:manage`. Add it to the API user's role in Listmonk, then schedule the post again.
   </Accordion>
 </AccordionGroup>
 

@@ -9,7 +9,7 @@ import RestartService from '/snippets/restart-service.mdx';
 
 A self-hosted PostQueen sends no mail until you give it a provider. Without one, password resets report success and send nothing, so a person locked out has no way back in. Set this up before you invite anyone.
 
-PostQueen sends password reset links, invitations, one-time sign-in codes when [passwordless sign-in](/configuration/rate-limits#passwordless-sign-in) is on, activation links when activation is on, and the notification emails each person chooses in **Settings > Notifications**.
+PostQueen sends password reset links, invitations, one-time sign-in codes when [passwordless sign-in](/configuration/rate-limits#passwordless-sign-in) is on, the link that confirms a new account's address, and the notification emails each person chooses in **Settings > Notifications**.
 
 ## Set up a provider
 
@@ -90,19 +90,27 @@ PostQueen sends password reset links, invitations, one-time sign-in codes when [
 
 Most mail goes out through Temporal, on two task queues the orchestrator serves: `email` for password resets, notifications, billing mail and invites, and `email-bulk` for digests and welcome mail. The Temporal server limits them to about one and a half emails a second together, across all workers, to stay under Resend's default rate. A stack without a working Temporal sends none of it. Sign-in codes and activation links are sent directly by the backend instead. If you set [`EXCLUDE_QUEUE`](/configuration/reference#background-work), keep both queues on at least one worker.
 
-## Require activation for new accounts
+## Confirm new accounts
 
-By default a new email-and-password account can sign in at once. To make people confirm their address first:
+Once mail can go out (a provider named in `EMAIL_PROVIDER` and both sender values), a new email-and-password account confirms its address before it can be used: PostQueen emails "Activate your PostQueen account" with a link, and the account waits for it. Without a provider there is nothing to send the link with, so sign-ups go straight into the app.
+
+Signing in with an emailed code confirms the address too, and so do Google and Apple when they report the address as verified. Sign-ups through Google, Apple, GitHub or your own single sign-on never wait for the link.
+
+Accounts that existed before v3.6.187 count as confirmed. An account made while `REQUIRE_EMAIL_ACTIVATION=true` that never followed its link still waits for it after the upgrade: it opens with the link, **Resend Activation Email** or a sign-in code, and keeps its password.
+
+To let email-and-password sign-ups in without the link even with a provider:
 
 ```env
-REQUIRE_EMAIL_ACTIVATION=true
+REQUIRE_EMAIL_ACTIVATION=false
 ```
 
-Activation then applies once mail can actually go out: a provider named in `EMAIL_PROVIDER` and both sender values. Sign-ups through Google, Apple, GitHub or your own single sign-on skip it, because the provider already vouched for the address.
+Only the exact value `false` turns it off. Those sign-ups still count as unconfirmed, so the first sign-in with a code, Google or Apple removes their password, as described below.
 
 <Warning>
-**Finish the provider before you turn activation on.** With a provider named but its credentials wrong or missing, for example `EMAIL_PROVIDER=resend` without `RESEND_API_KEY`, every new account is created inactive and its activation mail never arrives.
+**Check the provider before people sign up.** With a provider named but its credentials wrong or missing, for example `EMAIL_PROVIDER=resend` without `RESEND_API_KEY`, every new email-and-password account waits for a link that never arrives. Fix the provider, or set `REQUIRE_EMAIL_ACTIVATION=false` until it works.
 </Warning>
+
+Google or Apple sign-in joins an existing account with the same address only when the provider reports the address as verified. When a sign-in code, Google or Apple opens an account whose address had never been confirmed, the account's password and its other sign-ins are removed and its sessions end first, so an account someone else opened with that address cannot keep access. That includes the password chosen at sign-up when the account is still waiting for its link, and in that case no email is sent; otherwise the inbox gets an email saying so. The activation link itself and a password reset keep the password.
 
 ## If mail does not arrive
 
@@ -113,6 +121,9 @@ Activation then applies once mail can actually go out: a provider named in `EMAI
   <Accordion title="Resend refuses the mail">
     `EMAIL_FROM_ADDRESS` is not on a domain verified in your Resend account.
   </Accordion>
+  <Accordion title="Every email fails after a busy day or month">
+    Resend's daily or monthly sending quota is used up. PostQueen does not retry those emails, because every one fails until the quota resets or the plan changes, and with [`SLACK_ALERT_WEBHOOK_URL`](/configuration/reference#analytics-and-error-tracking) set it warns in Slack, at most once an hour. Upgrade the Resend plan, or wait for the quota to reset.
+  </Accordion>
   <Accordion title="SES refuses the mail">
     The log shows `[email] SES refused the email:` with SES's reason. Usually the sender is not verified in `SES_REGION`, or the account is still in the SES sandbox and the recipient is not verified.
   </Accordion>
@@ -120,7 +131,7 @@ Activation then applies once mail can actually go out: a provider named in `EMAI
     Many hosting providers block outbound mail ports until you ask. Test from the server: `nc -zv smtp.example.com 465`.
   </Accordion>
   <Accordion title="New accounts stay inactive">
-    Activation is on and the mail is not getting out. Fix the provider, then have the person request a new activation mail from the login page.
+    The confirmation link is not getting out. Fix the provider, then have the person choose **Resend Activation Email** on the sign-in page. Signing in with an emailed code also opens the account, but removes the password chosen at sign-up. To let sign-ups in without the link meanwhile, set `REQUIRE_EMAIL_ACTIVATION=false`.
   </Accordion>
 </AccordionGroup>
 

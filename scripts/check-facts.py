@@ -4,8 +4,12 @@
 1. docs.json variables equal facts.json (prices, trial days, the refund window
    and the withdrawal days, tool counts, the MCP and API addresses, the network
    count).
-2. facts.json's MCP tools equal the app's tool list on GitHub main
-   (tool.list.ts, raw fetch), minus the classes facts.json keeps out of the docs.
+2. facts.json's MCP tools equal the app's tool list at the release facts.json
+   describes (versions.app, a tag on GitHub: tool.list.ts, raw fetch), minus the
+   classes facts.json keeps out of the docs, and versions.app is the app's latest
+   GitHub release. Not main: main moves ahead of the live release, and the docs
+   describe the release; a new release fails this check until facts.json is
+   rebuilt against it.
 3. Banned strings: removed routes and tools, wrong tool counts, Windsurf, Medium,
    the old API key location, trial and rate-limit claims that are not true,
    Bearer on the public API, veo3, the removed withdrawal waiver, a year of
@@ -43,9 +47,12 @@ RELEASE = "--release" in sys.argv or os.environ.get("DOCS_RELEASE") == "1"
 OFFLINE = "--offline" in sys.argv
 VERBOSE = "--verbose" in sys.argv
 TOOL_LIST_URL = (
-    "https://raw.githubusercontent.com/GkhanKINAY/postqueen-app/main/"
+    "https://raw.githubusercontent.com/GkhanKINAY/postqueen-app/{ref}/"
     "libraries/nestjs-libraries/src/chat/tools/tool.list.ts"
 )
+# Redirects to /releases/tag/<latest tag>. Not the REST API, whose unauthenticated
+# limit a shared CI address can run out of.
+LATEST_RELEASE_URL = "https://github.com/GkhanKINAY/postqueen-app/releases/latest"
 MARKER = "OVERHAUL-TODO"
 ERRORS: list[str] = []
 DEFERRED: list[str] = []
@@ -133,23 +140,57 @@ def check_variables(facts: dict, docs: dict) -> None:
             ERRORS.append(f"docs.json variable {key} has a hyphen: Mintlify leaves {{{{{key}}}}} unreplaced")
 
 
+def fetch(url: str) -> str:
+    """The body at `url`. A Python without CA certificates (python.org builds on
+    macOS) fails TLS, so curl, which has them, is the fallback."""
+    try:
+        with urllib.request.urlopen(url, timeout=30) as resp:
+            return resp.read().decode()
+    except Exception:  # noqa: BLE001
+        return subprocess.run(
+            ["curl", "-fsSL", "--max-time", "30", url],
+            check=True, capture_output=True, text=True,
+        ).stdout
+
+
+def check_latest_release(facts: dict) -> None:
+    """facts.json describes the app's latest release. A release that adds or
+    removes a tool, or changes a network, must not stay green until someone
+    reruns build_facts_json.py against it."""
+    if OFFLINE:
+        print("check:facts: --offline, the app's latest release was not fetched")
+        return
+    try:
+        try:
+            with urllib.request.urlopen(LATEST_RELEASE_URL, timeout=30) as resp:
+                final = resp.geturl()
+        except Exception:  # noqa: BLE001
+            final = subprocess.run(
+                ["curl", "-fsSL", "--max-time", "30", "-o", os.devnull,
+                 "-w", "%{url_effective}", LATEST_RELEASE_URL],
+                check=True, capture_output=True, text=True,
+            ).stdout
+        latest = re.search(r"/releases/tag/([^/?#]+)$", final).group(1)
+    except Exception as exc:  # noqa: BLE001
+        ERRORS.append(f"could not read the app's latest release ({exc}); run with --offline to skip")
+        return
+    described = facts["versions"]["app"]
+    if latest != described:
+        ERRORS.append(
+            f"facts.json describes app {described}, the latest app release is {latest}: "
+            f"run build_facts_json.py --app-ref {latest} and update the pages it changes"
+        )
+
+
 def check_app_tools(facts: dict) -> None:
     if OFFLINE:
         print("check:facts: --offline, the app's tool list was not fetched")
         return
     try:
-        with urllib.request.urlopen(TOOL_LIST_URL, timeout=30) as resp:
-            source = resp.read().decode()
+        source = fetch(TOOL_LIST_URL.format(ref=facts["versions"]["app"]))
     except Exception as exc:  # noqa: BLE001
-        # A Python without CA certificates (python.org builds on macOS) fails TLS; curl has them.
-        try:
-            source = subprocess.run(
-                ["curl", "-fsSL", "--max-time", "30", TOOL_LIST_URL],
-                check=True, capture_output=True, text=True,
-            ).stdout
-        except Exception:  # noqa: BLE001
-            ERRORS.append(f"could not fetch the app's tool list ({exc}); run with --offline to skip")
-            return
+        ERRORS.append(f"could not fetch the app's tool list ({exc}); run with --offline to skip")
+        return
     body = re.search(r"toolList\s*=\s*\[(.*?)\]", source, re.S)
     if not body:
         ERRORS.append("could not find toolList in the app's tool.list.ts")
@@ -307,6 +348,7 @@ def main() -> int:
     facts = json.loads((ROOT / "facts" / "facts.json").read_text())
     docs = json.loads((ROOT / "docs.json").read_text())
     check_variables(facts, docs)
+    check_latest_release(facts)
     check_app_tools(facts)
 
     channels = {c["docs"]: c for c in facts["channels"]}

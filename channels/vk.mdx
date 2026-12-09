@@ -6,7 +6,7 @@ icon: "/images/channels/vk.svg"
 
 import NextStepsChannel from '/snippets/next-steps-channel.mdx';
 
-PostQueen posts text and photos to your personal VK wall, with follow-ups as comments on the post.
+PostQueen posts text, photos and MP4 videos to your personal VK wall, with follow-ups as comments on the post.
 
 <div className="pq-visual pq-visual-card pq-tint-lilac">
   <img noZoom src="/images/site/channels/vk.webp" alt="A new VK post in the PostQueen composer, with the post types VK takes and the time it goes out" />
@@ -19,7 +19,7 @@ PostQueen posts text and photos to your personal VK wall, with follow-ups as com
     Up to 2,048 characters.
   </Card>
   <Card title="Media" icon="image">
-    Photos, uploaded to VK for you. VK takes up to 10 attachments on a post and photos of up to 50 MB.
+    Photos and MP4 videos, uploaded to VK for you, up to 10 on a post. VK takes photos of up to 50 MB.
   </Card>
   <Card title="Post types" icon="layers">
     Wall post on your own wall, with comments under it.
@@ -29,7 +29,7 @@ PostQueen posts text and photos to your personal VK wall, with follow-ups as com
   </Card>
 </CardGroup>
 
-**Not supported:** video (attach photos only), community and group walls, posting as a community, documents, link cards and polls.
+**Not supported:** community and group walls, posting as a community, documents, link cards and polls.
 
 ## Connect VK
 
@@ -40,7 +40,7 @@ PostQueen connects a personal VK account through VK ID, and posts go to that acc
     Open **Channels** and choose **Add Channel**, then **VK**.
   </Step>
   <Step title="Sign in with VK ID">
-    Sign in with VK ID and approve access.
+    Sign in with VK ID and approve access. PostQueen checks that VK granted the wall, photos and video access it needs to post. Without it the channel is not connected, and PostQueen says "VK did not grant the wall, photos and video access PostQueen needs to post for this account. VK gives apps this access only on request, so contact PostQueen support."
   </Step>
   <Step title="Check that it connected">
     The channel appears in the **Channels** list with its avatar and name.
@@ -49,13 +49,13 @@ PostQueen connects a personal VK account through VK ID, and posts go to that acc
 
 ## Post settings
 
-VK posts have no settings of their own in the composer: the text and the photos are all a post carries. The API fields are on [VK posting settings](/public-api/providers/vk).
+VK posts have no settings of their own in the composer: the text and the media are all a post carries. The API fields are on [VK posting settings](/public-api/providers/vk).
 
 ## Good to know
 
-- **Add comment** adds comments under the wall post, each with its own delay. A comment can carry photos.
-- PostQueen does not check the number of photos or their size first: VK refuses what it does not accept.
-- VK reports some errors inside a normal-looking answer. A post VK refused can then show as published, with a link that leads nowhere, so check the wall after the first posts.
+- **Add comment** adds comments under the wall post, each with its own delay. A comment can carry photos and videos.
+- Before a post is scheduled, PostQueen checks that it has at most 10 photos and videos: “VK posts can have up to 10 photos and videos.” VK checks their size itself.
+- When VK refuses a post, it fails with VK's reason instead of showing as published. When VK limits how often the account can post, the message asks you to reschedule the post for later.
 - The link to a published post opens it in the VK feed.
 
 <NextStepsChannel />

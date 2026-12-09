@@ -17,10 +17,10 @@ Schedule titled Lemmy posts, each with an optional link and a cover image, into 
 
 <CardGroup cols={2}>
   <Card title="Text" icon="type">
-    A body of up to 10,000 characters, sent as plain text. Each community gets its own title of 3 to 200 characters.
+    A body of up to 50,000 characters, sent as plain text, and comments of up to 10,000. Each community gets its own title of 3 to 200 characters.
   </Card>
   <Card title="Media" icon="image">
-    One cover image: the first file, as PNG, JPG, JPEG, GIF or WebP.
+    One cover image, as PNG, JPG, JPEG, GIF or WebP. Comments are text only.
   </Card>
   <Card title="Post types" icon="layers">
     A titled post with an optional link, sent to one or several communities, and follow-up comments.
@@ -42,8 +42,11 @@ PostQueen refuses a post that breaks these rules and shows the message in the co
 | A title of at least 3 characters in each community | “title must be longer than or equal to 3 characters” |
 | A title of at most 200 characters in each community | “title must be shorter than or equal to 200 characters” |
 | **URL**, when you give one, is a web address | “url must be a URL address” |
-| The first file is a PNG, JPG, JPEG, GIF or WebP image | “Lemmy uses the first picture as the post thumbnail, so it must be a PNG, JPG, GIF or WEBP.” |
-| Text within 10,000 characters | “post is too long, please fix it” |
+| One picture at most | “A Lemmy post takes one picture, shown as its thumbnail. Keep one and remove the others.” |
+| The picture is a PNG, JPG, JPEG, GIF or WebP image | “Lemmy uses the first picture as the post thumbnail, so it must be a PNG, JPG, GIF or WEBP.” |
+| No media in the comments | “Lemmy comments are text only. Remove the media from the comments.” |
+| Text within 50,000 characters | “post is too long, please fix it” |
+| Each comment within 10,000 characters | “A Lemmy comment can be up to 10,000 characters. Shorten the longer comments.” |
 
 Each instance sets its own posting rate and image rules, and PostQueen does not check them first. Lemmy's default is 6 posts in 10 minutes from one address, and it is shared by everyone who posts to that instance through PostQueen.
 
@@ -67,7 +70,7 @@ There is nothing to create on Lemmy first: PostQueen signs in with the account y
 
 ## Post settings
 
-Choose **Add Community**, search for a community under **Search Community** and pick it. Then give that community a **Title**, 3 to 200 characters, and an optional **URL** to share a link. Add as many communities as you like: each one gets its own submission, with its own title and link and the same body. The first file you attach becomes the cover image.
+Choose **Add Community**, search for a community under **Search Community** and pick it. Then give that community a **Title**, 3 to 200 characters, and an optional **URL** to share a link. Add as many communities as you like: each one gets its own submission, with its own title and link and the same body. The picture you attach becomes the cover image.
 
 The field names and values for the API are on [Lemmy posting settings](/public-api/providers/lemmy).
 
@@ -77,7 +80,8 @@ The field names and values for the API are on [Lemmy posting settings](/public-a
 
 ## Good to know
 
-- PostQueen signs in to your instance each time it posts. If you change your Lemmy password, publishing stops until you enter the new one with **Update Credentials** under **Access** on the channel's page.
+- PostQueen keeps the session it opened when you connected and signs in again only when the instance refuses it, because Lemmy counts each sign-in against a rate limit that lemmy.world, for one, sets at 5 a day. If you change your Lemmy password, publishing stops once the session ends, until you enter the new one with **Update Credentials** under **Access** on the channel's page.
+- If Lemmy stops partway through a post to several communities, the post is marked as failed with a note saying in how many communities it was published, and it keeps the links to those. It is not sent again, so no community gets it twice.
 - Only instances reachable on the public internet can be connected. An address on a private or local network is refused.
 - The link on a published post opens it on your instance.
 - **Invite by link** does not offer Lemmy, because the password is typed into PostQueen. Connect it with **Connect myself**.
@@ -89,11 +93,20 @@ The field names and values for the API are on [Lemmy posting settings](/public-a
   <Accordion title="Invalid credentials">
     The instance refused the username or the password, or the account has two-factor authentication on. Check both on the instance's own sign-in page, turn two-factor authentication off if you use it, and connect again.
   </Accordion>
+  <Accordion title="Lemmy did not sign this account in yet. Finish what the instance asks first (its approval of the account, or the confirmation email), then connect again.">
+    The instance has not approved the account yet, or it waits for you to confirm your email. Finish that on the instance, then connect again.
+  </Accordion>
+  <Accordion title="Lemmy refused the username or password. Reconnect the channel with your current password.">
+    The saved session ended and the instance refused the password PostQueen holds, usually after you changed it. Enter the new password with **Update Credentials** under **Access** on the channel's page.
+  </Accordion>
+  <Accordion title="A Lemmy post takes one picture, shown as its thumbnail. Keep one and remove the others.">
+    Lemmy shows one picture per post, as its thumbnail. Keep one and remove the rest.
+  </Accordion>
   <Accordion title="subreddit must contain at least 1 elements">
     The post has no community yet, and the settings say “Please add at least one community”. Choose **Add Community** and pick one.
   </Accordion>
   <Accordion title="Lemmy uses the first picture as the post thumbnail, so it must be a PNG, JPG, GIF or WEBP.">
-    The first file is not an image Lemmy takes as the thumbnail. Attach a PNG, JPG, JPEG, GIF or WebP image first.
+    The picture is not an image Lemmy takes as the thumbnail. Attach one PNG, JPG, JPEG, GIF or WebP image instead.
   </Accordion>
 </AccordionGroup>
 

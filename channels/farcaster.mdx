@@ -6,7 +6,7 @@ icon: "/images/channels/farcaster.svg"
 
 import NextStepsChannel from '/snippets/next-steps-channel.mdx';
 
-PostQueen publishes casts with up to 4 images to your home feed or to one or more Farcaster channels, with follow-ups published as a reply chain.
+PostQueen publishes casts with up to 2 images to your home feed or to one or more Farcaster channels, with follow-ups published as a reply chain.
 
 <div className="pq-visual pq-visual-card pq-tint-lilac">
   <img noZoom src="/images/site/channels/farcaster.webp" alt="A new Farcaster post in the PostQueen composer, with the post types Farcaster takes and the time it goes out" />
@@ -19,7 +19,7 @@ PostQueen publishes casts with up to 4 images to your home feed or to one or mor
     Up to 1,024 bytes. A plain Latin letter is one byte, while accented letters, emoji and other scripts take 2 to 4, so text with them fits fewer characters.
   </Card>
   <Card title="Media" icon="image">
-    Up to 4 images. Video is refused.
+    Up to 2 images, the most Neynar, which PostQueen publishes through, takes in a cast. Video is refused.
   </Card>
   <Card title="Post types" icon="layers">
     A cast to your home feed or to Farcaster channels, and follow-up replies.
@@ -43,7 +43,7 @@ You approve PostQueen in the Farcaster app on your phone.
     Scan the QR code with your phone, or copy the link and open it on your phone.
   </Step>
   <Step title="Approve PostQueen">
-    Approve PostQueen in the Farcaster app. The channel connects once the approval arrives.
+    Approve PostQueen in the Farcaster app. The channel connects once the approval arrives. If the approval did not go through, PostQueen says "This Farcaster sign-in was not approved. Scan the code again and approve it in the Farcaster app."
   </Step>
   <Step title="Check that it connected">
     The channel appears in the **Channels** list with its avatar and name.
@@ -62,7 +62,8 @@ The field names and values for the API are on [Farcaster posting settings](/publ
 
 ## Good to know
 
-- Before a cast is scheduled, PostQueen checks that it is at most 1,024 bytes, has at most 4 images, and has no video. The composer counts characters, so a cast in accented or non-Latin text can pass the composer's count and still be refused for its size in bytes.
+- Before a cast is scheduled, PostQueen checks that it is at most 1,024 bytes, has at most 2 images, and has no video. The composer counts characters, so a cast in accented or non-Latin text can pass the composer's count and still be refused for its size in bytes.
 - **Continue thread** adds follow-ups, each with its own delay. Each one replies to the cast before it, in every channel the post went to, and can carry images.
+- A cast that is published again after an unclear answer, for example when the connection dropped, comes back as the cast already made instead of a second copy.
 
 <NextStepsChannel />

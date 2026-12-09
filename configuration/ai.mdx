@@ -19,13 +19,17 @@ Every AI feature in PostQueen runs on a provider key you give the server. Withou
 
 | Variable | What it turns on |
 |---|---|
-| `OPENAI_API_KEY` | The AI Copilot, on its own page and in the composer; AI images; AI text and pictures in [Auto Post](/using/rss-auto-post); the `ask_postqueen` MCP tool; and `POST /public/agent` together with `AGENT_API_KEY`. It is also one of the three keys of **Image Text Slides** |
+| `OPENAI_API_KEY` | The AI Copilot, on its own page and in the composer; AI images; AI text and pictures in [Auto Post](/using/rss-auto-post); the `ask_postqueen` MCP tool; the answer to Moltbook's verification challenge, without which Moltbook posts stay out of its feeds; and `POST /public/agent` together with `AGENT_API_KEY`. It is also one of the three keys of **Image Text Slides** |
 | `TAVILY_API_KEY` | A web search tool for the AI Copilot. Without it the Copilot answers without searching |
 | `EVOLINK_API_KEY` | The **Seedance 2.0 (Audio + Video)** video type, made through [EvoLink](https://evolink.ai). This key is all it needs |
 | `ELEVENSLABS_API_KEY` and `FAL_KEY` | With `OPENAI_API_KEY`, the **Image Text Slides** video type: OpenAI writes the slides, [fal](https://fal.ai) draws a picture for each and [ElevenLabs](https://elevenlabs.io) reads them aloud. It also needs ffmpeg, which the image ships. Note the spelling `ELEVENSLABS` |
 | `AGENT_API_KEY` | The shared secret for `POST /public/agent`, which turns a text brief into a post. Unset, or sent wrong, the route answers with an empty response and does nothing |
 
 HeyGen and Reel.Farm need no server variable: each workspace adds its own key under **Settings > Integrations**. See [AI images and video](/using/ai-images-and-video).
+
+`COPILOTKIT_TELEMETRY_DISABLED=true` keeps the AI Copilot's runtime, CopilotKit, from reporting its usage to CopilotKit. The official image sets it; set it yourself when you run from source.
+
+Every request PostQueen makes to OpenAI for a workspace carries a safety identifier: a SHA-256 hash of the workspace's id, so OpenAI can tell workspaces apart without receiving anything personal. With [`SLACK_ALERT_WEBHOOK_URL`](/configuration/reference#analytics-and-error-tracking) set, PostQueen warns in Slack when OpenAI, fal, ElevenLabs or EvoLink refuses your own account, for example because its balance or spending limit ran out or its key no longer works, at most once an hour per vendor and reason.
 
 ## Models
 

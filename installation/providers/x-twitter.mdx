@@ -1,22 +1,25 @@
 ---
 title: "X setup"
-description: "Register your own X developer app for a self-hosted PostQueen: console steps, permissions, callback URL and the variables to set."
+description: "Register your own X developer app for a self-hosted PostQueen: the OAuth 2.0 client, permissions, callback URL, the variables to set, and how channels connected with OAuth 1.0a move to OAuth 2.0."
 icon: "/images/channels/x.svg"
 ---
 
 import OAuthRedirect from '/snippets/oauth2redirect.mdx';
 import RestartAndAddChannel from '/snippets/restart-and-add-channel.mdx';
 
-On a self-hosted PostQueen the X app is yours. PostQueen connects X accounts with OAuth 1.0a and publishes through the X API v2, so it reads only the app's **Consumer Keys**. The OAuth 2.0 Client ID and secret, the Bearer token and your own account's access token are not used.
+On a self-hosted PostQueen the X app is yours. PostQueen publishes through the X API v2 and signs X accounts in with OAuth 2.0 when the app's OAuth 2.0 Client ID and Client Secret are set. X stops taking OAuth 1.0a on 31 March 2027, and an X app created now cannot use it at all, so set up OAuth 2.0 whether your install is new or not.
+
+Without the OAuth 2.0 keys, PostQueen connects X accounts with OAuth 1.0a and the app's **Consumer Keys**, as before. The Bearer token and your own account's access token are never used.
 
 ## Before you start
 
 | | |
 |---|---|
 | Developer console | [X Developer Console](https://console.x.com), signed in with the X account that will own the app |
-| Variables | `X_API_KEY`, `X_API_SECRET` |
+| Variables | `X_CLIENT_ID`, `X_CLIENT_SECRET` (OAuth 2.0). `X_API_KEY`, `X_API_SECRET` (the Consumer Keys) while channels connected with OAuth 1.0a remain |
+| Type of app | **Web App**, which X treats as a confidential client |
 | Callback URL | `FRONTEND_URL` + `/integrations/social/x`, or `X_URL` + `/integrations/social/x` when `X_URL` is set |
-| Permissions | OAuth 1.0a, **Read and write** |
+| Permissions | **Read and write**. A connect asks for `tweet.read`, `tweet.write`, `users.read`, `media.write` and `offline.access` |
 | Cost | Pay-per-use credits you buy in the console. X's pricing page lists \$0.015 per post created and \$0.20 per post that contains a URL (checked September 2026) |
 | Review | No review step in X's getting-started docs. The app works once it has credits and the settings below |
 
@@ -30,23 +33,24 @@ On a self-hosted PostQueen the X app is yours. PostQueen connects X accounts wit
     The X API has no free tier. Buy credits in the console before you connect anything: every post PostQueen creates is charged against them, and so are PostQueen's analytics and automation reads. Set a spending limit per billing cycle if you want a cap.
   </Step>
   <Step title="Create the app">
-    Create a new app and enter its name, description and use case. The console then shows the app's keys once: you only need the **API Key** and **API Key Secret**, the Consumer Keys, from it. Store them safely.
+    Create a new app and enter its name, description and use case. If your install already connects X with Consumer Keys, use that same app instead: the OAuth 2.0 client must belong to the app the channels connected with, or their tokens cannot be exchanged.
   </Step>
   <Step title="Set up user authentication">
     Open the app's **User authentication settings** and set:
 
     - **App permissions**: **Read and write**. PostQueen does not need Direct Messages.
+    - **Type of App**: the **Web App** type, which X treats as a confidential client.
     - **Callback URI / Redirect URL**: the callback URL below.
     - **Website URL**: your public site.
 
-    The form also asks for a type of app. That choice is for OAuth 2.0, which PostQueen does not use.
-
     If you change the permissions later, every X account that already connected has to reconnect: its token keeps the old permissions.
+
+    If your channels still connect with OAuth 1.0a, keep OAuth 1.0a switched on for the app until all of them are on OAuth 2.0: see [Move existing channels](#move-existing-channels).
   </Step>
   <Step title="Register the callback URL">
     <OAuthRedirect />
 
-    For X the host comes from `X_URL` when it is set, otherwise from `FRONTEND_URL`. PostQueen never wraps the X callback through `redirectmeto.com`, so a plain `http` address is registered as it is. X compares the URL exactly, trailing slash included, and takes up to 10 per app.
+    For X the host comes from `X_URL` when it is set, otherwise from `FRONTEND_URL`. PostQueen never wraps the X callback through `redirectmeto.com`, so a plain `http` address is registered as it is. X compares the URL exactly, trailing slash included, and takes up to 10 per app. OAuth 2.0 and OAuth 1.0a use the same callback.
 
     <CodeGroup>
 
@@ -64,14 +68,19 @@ On a self-hosted PostQueen the X app is yours. PostQueen connects X accounts wit
 
     </CodeGroup>
   </Step>
-  <Step title="Copy the Consumer Keys">
-    If you did not save them when the app was created, open the app's keys and tokens and regenerate the **Consumer Keys**. The API Key goes in `X_API_KEY`, the API Key Secret in `X_API_SECRET`.
+  <Step title="Copy the OAuth 2.0 keys">
+    Copy the app's **OAuth 2.0 Client ID and Client Secret** from its keys and tokens. The Client ID goes in `X_CLIENT_ID`, the Client Secret in `X_CLIENT_SECRET`. Store the secret safely: if you lose it, regenerate it there.
   </Step>
 </Steps>
 
 ## Set the variables
 
-Add the two keys to your environment:
+```env
+X_CLIENT_ID="your oauth 2.0 client id"
+X_CLIENT_SECRET="your oauth 2.0 client secret"
+```
+
+PostQueen uses OAuth 2.0 only when both are set. Keep the Consumer Keys of the same app in `X_API_KEY` and `X_API_SECRET` while any channel still connects with OAuth 1.0a: those channels sign their requests with them until they are exchanged.
 
 ```env
 X_API_KEY="your api key"
@@ -90,9 +99,34 @@ Three optional variables change how X behaves:
 
 Pick **X**. PostQueen connects whichever X account is signed in on x.com in that browser, so switch accounts on X first if you want a different one. The **Long posts** setting, which raises the limit from 280 to 25,000 characters, is read from X when the account connects. Change it later in the channel's menu under **Publishing options**.
 
+An OAuth 2.0 access token lasts two hours, and PostQueen renews it with its refresh token when it is needed. Every channel of one X account shares that account's tokens, also across workspaces, because X keeps one live grant per account and app.
+
 <Note>
 With billing on (both `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` set), a workspace still in its free trial cannot connect X until the trial ends. Without billing there is no trial, and no lock.
 </Note>
+
+## Move existing channels
+
+Channels connected before you set `X_CLIENT_ID` and `X_CLIENT_SECRET` hold OAuth 1.0a tokens. Nobody has to reconnect them: every time the orchestrator starts with both keys set, it exchanges those tokens for OAuth 2.0 tokens through X's token exchange, once per X account. Each start runs at most four passes: when a pass leaves accounts for later, for example because X did not answer, the next one runs 30 minutes after it, so there are at most three re-runs, and the next start picks up the rest.
+
+The orchestrator log shows each pass that changed something:
+
+```text
+X token exchange: 12 channel(s) exchanged, 2 took their account's new token, 0 need a reconnect, 0 left for later
+```
+
+```bash
+docker compose logs postqueen | grep "X token exchange"
+```
+
+- **need a reconnect:** X will not exchange that token, for example because the account revoked the app or never granted write access. The channel shows **Needs reconnecting**, and reconnecting it brings an OAuth 2.0 token.
+- **left for later:** asked again on the next pass or the next start.
+
+Keep OAuth 1.0a switched on in the app's settings, and keep `X_API_KEY` and `X_API_SECRET`, until a pass reports nothing left for later and no channel needs a reconnect. Removing `X_CLIENT_ID` and `X_CLIENT_SECRET` afterwards disconnects the channels that are on OAuth 2.0.
+
+<Warning>
+**Use the OAuth 2.0 keys of the app the channels connected with.** X refuses to exchange a token another app issued. When three accounts get such an answer before any exchange has worked, PostQueen stops asking and logs "X: stopped exchanging stored tokens", ending with "Check that the keys belong to the app the channels connected with. Nothing more was asked." Fix the keys and recreate the container.
+</Warning>
 
 ## App review
 
@@ -109,8 +143,14 @@ X's own account limits still apply to every account that connects: unverified ac
   <Accordion title="X unlocks when your free trial ends. End the trial to connect it now.">
     Billing is on and the workspace is in its free trial. End the trial in the app, or wait for it to end.
   </Accordion>
+  <Accordion title="The connect fails right after X's consent screen">
+    X did not accept the authorization PostQueen sent back. Check that `X_CLIENT_SECRET` belongs to `X_CLIENT_ID`, that the app's type is **Web App**, and that the callback URL is registered exactly.
+  </Accordion>
+  <Accordion title="The network's sign-in service did not answer, so the post was not published. Schedule it again in a few minutes.">
+    X did not answer when PostQueen renewed the channel's OAuth 2.0 token. The channel still works and needs no reconnect. Schedule the post again.
+  </Accordion>
   <Accordion title="X refused this post without saying why. Check the text length, media and reply settings, then try again.">
-    X refused the post and gave no reason. If every post fails this way, check that **App permissions** is **Read and write**, then reconnect the channel so its token carries the new permission.
+    X refused the post and gave no reason. If every post fails this way, check that **App permissions** is **Read and write**, then reconnect the channel so its token carries the permission.
   </Accordion>
   <Accordion title="PostQueen's X API allowance ran out, so nothing was published. Please contact support.">
     X capped the app's usage. On your own install the allowance is your app's, so check the credit balance and the spending limit in the Developer Console.
@@ -119,7 +159,7 @@ X's own account limits still apply to every account that connects: unverified ac
     The app's pay-per-use credit balance is empty. On your own install the balance is yours: add credits, or turn on auto-recharge, in the Developer Console. Nothing was published, so schedule the post again.
   </Accordion>
   <Accordion title="X did not accept how this channel signed in. Reconnect the X channel and try again.">
-    X no longer accepts the account's token, for example after the app's permissions changed. Reconnect the channel.
+    X no longer accepts the account's token, for example after the app's permissions changed or the account revoked the app. Reconnect the channel.
   </Accordion>
 </AccordionGroup>
 

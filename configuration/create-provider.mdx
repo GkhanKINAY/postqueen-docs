@@ -91,7 +91,21 @@ async boards(token: string, data: any, internalId: string) {
 }
 ```
 
-Decorate it with `@Tool({ description, dataSchema })` from `@gitroom/nestjs-libraries/integrations/tool.decorator` if AI agents should be able to call it too.
+The settings screens can call only the methods you allow, in two places:
+
+1. **Mark the method.** Decorate it with `@Tool({ description, dataSchema })` from `@gitroom/nestjs-libraries/integrations/tool.decorator` if AI agents and the public API should be able to call it too, or with `@DashboardFunction()` from `@gitroom/nestjs-libraries/integrations/dashboard.function.decorator` if only the settings screens need it.
+2. **List its name.** Add the method's name to `CALLABLE_PROVIDER_FUNCTIONS` in `libraries/nestjs-libraries/src/dtos/integrations/integration.function.dto.ts`.
+
+```typescript
+import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
+
+@DashboardFunction()
+async boards(token: string, data: any, internalId: string) {
+  // return the list
+}
+```
+
+The `/integrations/function` route refuses a name that is not on the list, and a listed name runs only on providers whose method is marked. A test in `integration.function.dto.spec.ts` fails when a settings component calls a name that is not listed.
 
 ## Frontend
 
@@ -134,7 +148,7 @@ Decorate it with `@Tool({ description, dataSchema })` from `@gitroom/nestjs-libr
     const loadBoards = useCallback(() => customFunc.get('boards', {}), [customFunc]);
     ```
 
-    The hook posts to the backend's `/integrations/function` route for the channel being edited.
+    The hook posts to the backend's `/integrations/function` route for the channel being edited. Only methods marked and listed as in [Extra functions](#extra-functions) answer.
   </Step>
   <Step title="Register the component">
     In `apps/frontend/src/components/new-launch/providers/show.all.providers.tsx`, import it and add it to `Providers`:

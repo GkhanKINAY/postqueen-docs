@@ -64,7 +64,7 @@ You can also ask for an image in the [AI Copilot](/using/ai-copilot): **Generate
 | Generator | What you get | What the form asks for |
 |---|---|---|
 | **Seedance 2.0 (Audio + Video)** | One clip with sound, 5 seconds at 720p unless you pick otherwise. Vertical is 9:16, horizontal 16:9. | **Prompt**: one scene, described by the camera, the subject, the motion, the light and the mood. Leave out on-screen text and logos. **Images (max 3)**: optional. Choose **Insert Media** to pick up to three pictures from your library for the clip to follow. Videos and any picture past the third are left out. **Model**: **Mini** (the default), **Fast** or **Standard**. "Mini costs the least. Standard is the sharpest and the only one in 1080p." **Resolution**: 480p or 720p, and 1080p on **Standard**. **Length**: 5, 8, 10, 12 or 15 seconds. |
-| **Image Text Slides** | A narrated slideshow. PostQueen writes three to five slides from your prompt, draws a picture for each, reads the text aloud and shows it as captions. Vertical is 1080 × 1920, horizontal 1920 × 1080. | **Prompt**: what the video should say and show. **Select a Voice**: the voice that reads it. The list reads "Loading voices..." until it arrives. **▶ Play** plays a sample and **⏹ Stop** ends it. The first voice is selected until you pick another. |
+| **Image Text Slides** | A narrated slideshow. PostQueen writes three to five slides from your prompt, draws a picture for each, reads the text aloud and shows it as captions. Each slide's narration stops at about 600 characters, some forty seconds of speech, at the last whole word. Vertical is 1080 × 1920, horizontal 1920 × 1080. | **Prompt**: what the video should say and show, up to 5,000 characters. **Select a Voice**: the voice that reads it. The list reads "Loading voices..." until it arrives. **▶ Play** plays a sample and **⏹ Stop** ends it. The first voice is selected until you pick another. |
 
 ### While the video is made
 
@@ -79,7 +79,7 @@ In the **AI Copilot** tab of Create Post, ask for a video for the post. The Copi
 
 ## Made with AI
 
-Images and videos made with PostQueen's AI are marked as made with AI in your media library: from **AI Image** and **AI Video**, the AI Copilot, Auto Post, and an agent that generates them over MCP or the API. A file you uploaded yourself is not marked, even when you made it with AI elsewhere.
+Images and videos made with PostQueen's AI are marked as made with AI in your media library: from **AI Image** and **AI Video**, the AI Copilot, Auto Post, and an agent that generates them over MCP or the API. HeyGen videos and the videos you import from Reel.Farm are marked too, because those services make them with AI. A file you uploaded yourself is not marked, even when you made it with AI elsewhere.
 
 - **In Create Post.** When you attach marked media, PostQueen ticks the network's **Made with AI** label on every selected channel that has one: X, YouTube, TikTok, Facebook, Instagram, Threads and Pinterest. Untick it to leave the label off for that channel. A box you already changed stays as you set it, and opening a saved post does not tick it again. Media that a Copilot card or a saved Set brings into Create Post keeps its mark, so the box is ticked there too.
 - **From an agent, the API, the CLI or Auto Post.** On X, YouTube, TikTok, Facebook, Instagram and Threads, a post with marked media carries the label unless the request sets it. A request that sends `false` keeps it off. On Pinterest, the label is sent only when the request asks for it. Each network's settings page in the API docs names the field.
@@ -143,7 +143,7 @@ You need a HeyGen account with at least one avatar of your own, and its API key 
     **Select avatar** lists the avatars in your HeyGen account. HeyGen's public avatars are not offered. **Select voice** lists 20 HeyGen voices, each with its language.
   </Step>
   <Step title="Generate">
-    Choose **Generate video** and keep the window open while HeyGen works. You can follow it in your HeyGen dashboard too. PostQueen waits up to about 9 minutes. The finished video is saved in [Media](/using/media-library) and attached to the post.
+    Choose **Generate video**. HeyGen makes the video in the background while the window says "Grab a coffee. This may take a while." Keep the window open; you can follow the video in your HeyGen dashboard too. PostQueen waits up to 20 minutes, and **Cancel** stops waiting. The finished video is saved in [Media](/using/media-library), marked as made with AI, and attached to the post.
   </Step>
 </Steps>
 
@@ -172,6 +172,9 @@ You need a HeyGen account with at least one avatar of your own, and its API key 
 | “Voice must be at least 20 characters long” | Write a longer **Voice script** for the HeyGen video. |
 | “Avatar is required”, or no **Select avatar** list | Pick an avatar. If none is listed, create an avatar in your HeyGen account first. |
 | “Voice is required” | Pick a voice under **Select voice**. |
+| “HeyGen refused the API key. Connect HeyGen again with a current key.” | Copy a current key from HeyGen and use **Update key** on its card under **Settings > Integrations**. |
+| “HeyGen no longer has this video.” | HeyGen lost the video it was making. Generate it again. |
+| “Reel.Farm takes 20 requests a minute. Try again in N seconds.” | Reel.Farm's own limit. Wait the seconds it names, then browse again. |
 
 ## Next steps
 

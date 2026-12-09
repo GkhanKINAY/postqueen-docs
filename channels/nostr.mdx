@@ -30,7 +30,7 @@ Sign and broadcast Nostr notes and threads on schedule, with images linked by UR
   </Card>
 </CardGroup>
 
-**Not supported:** choosing your own relays, long-form articles, zaps and keys in `nsec` form.
+**Not supported:** choosing your own relays, long-form articles and zaps.
 
 ## Checked before scheduling
 
@@ -45,14 +45,14 @@ Each relay sets its own size limit, and PostQueen does not check it first.
 ## Connect Nostr
 
 <Steps>
-  <Step title="Get your private key in hex">
-    PostQueen needs the private key as 64 hexadecimal characters, not the `nsec1...` form most apps show. A client such as [iris.to](https://iris.to) can show the hex version, or convert an `nsec` key for you.
+  <Step title="Get your private key">
+    Copy a private key, as `nsec1…` or 64 hex characters, from your Nostr client. Either form works. Do not use your public key, which starts with `npub1`.
   </Step>
   <Step title="Open Add Channel">
     In PostQueen, open **Channels** and choose **Add Channel**, then **Nostr** and **Enter details**.
   </Step>
   <Step title="Paste the key">
-    Paste the hex key in **Nostr private key** and choose **Connect**.
+    Paste the key in **Nostr private key** and choose **Connect**.
   </Step>
   <Step title="Check that it connected">
     The channel appears in the **Channels** list with the name and picture of your Nostr profile. It shows **No Name** when none of the five relays has your profile.
@@ -69,13 +69,13 @@ Nostr has no post settings. The API takes `"__type": "nostr"` and nothing else, 
 
 **Continue thread** adds parts to the note. Each part is published as a reply to the part before, with its own delay, and is held to the same limit as the first note.
 
-A reply points only at the part before it, not at the first note, so a client that follows Nostr's threading rules strictly may not show the parts as one thread.
+Each reply names the first note as the thread's root and the part before as the note it answers, as Nostr's threading rules (NIP-10) ask, so clients show the parts as one thread.
 
 ## Good to know
 
-- PostQueen signs each note with your key and sends it to five relays: `nos.lol`, `relay.damus.io`, `relay.snort.social`, `temp.iris.to` and `vault.iris.to`. A note counts as published when at least one of them accepts it. The list is fixed, so a note reaches your followers only if their clients read one of these relays.
+- PostQueen signs each note with your key and sends it to five relays: `nos.lol`, `relay.damus.io`, `relay.snort.social`, `temp.iris.to` and `vault.iris.to`. A note counts as published when at least one of them accepts it, and a relay that does not open a connection within 5 seconds is skipped. The list is fixed, so a note reaches your followers only if their clients read one of these relays.
 - Your key is stored encrypted on PostQueen's server, so that PostQueen can sign each note at the scheduled time. Treat it as you would any key that can post as you.
-- A key pasted in `nsec` form is read as hex and connects the wrong identity. Delete that channel and connect again with the hex key.
+- A channel connected with an `nsec` key before 9 December 2026 was read as another identity. Delete it and connect it again. A channel whose stored key is in neither form asks to be reconnected: "Enter your Nostr private key as nsec1... or as 64 hex characters. Reconnect the channel with it."
 - The link on a published note opens it on [primal.net](https://primal.net).
 - **Invite by link** does not offer Nostr, because the key is typed into PostQueen. Connect it with **Connect myself**.
 - During the free trial, a Nostr account that another PostQueen workspace already connected is refused until you end the trial.
@@ -83,14 +83,17 @@ A reply points only at the part before it, not at the first note, so a client th
 ## Troubleshooting
 
 <AccordionGroup>
+  <Accordion title="Enter your Nostr private key as nsec1... or as 64 hex characters.">
+    PostQueen could not read the key. Paste a private key, as `nsec1…` or 64 hex characters (`0` to `9` and `a` to `f`). Your public key, which starts with `npub1`, does not work.
+  </Accordion>
   <Accordion title="Invalid credentials">
-    PostQueen could not read the key. Paste the private key in hex form, 64 characters from `0` to `9` and `a` to `f`, not the `nsec1...` form and not your public key.
+    PostQueen read the key but could not finish connecting. Try again in a moment.
   </Accordion>
   <Accordion title="No Nostr relay accepted the note.">
     None of the five relays took the note, so it was not published. Relays can refuse a very long note, or be down for a while. Shorten the note or try again later.
   </Accordion>
   <Accordion title="The channel has a different name than my profile">
-    The key belongs to another identity, often because an `nsec` key was pasted as it was. Delete the channel and connect again with the hex form of your key.
+    The key belongs to another identity, or the channel was connected with an `nsec` key before 9 December 2026, when such a key was read the wrong way. Delete the channel and connect again with your key.
   </Accordion>
 </AccordionGroup>
 
