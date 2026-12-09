@@ -60,7 +60,7 @@ Both `JWT_SECRET` warnings end with "Signing in again is needed after a change. 
 ## How switches are read
 
 <Warning>
-**For most switches, `false` means on.** Only these compare against the exact string `true`: `DISABLE_REGISTRATION`, `PASSWORDLESS_LOGIN`, `WALLET_LOGIN`, `REQUIRE_EMAIL_ACTIVATION`, `NOT_SECURED`, `DISABLE_SSRF_PROTECTION`, `TEMPORAL_TLS`, `EMAIL_SECURE`, `UPLOAD_VIA_SERVER` and `NEYNAR_SPONSOR_SIGNERS`. `AUTOMATIONS_WEBHOOKS_ONLY` is off when empty, `false` or `0`. Every other switch on this page is on when it has any value, so `IS_GENERAL=false`, `RUN_CRON=false` or `POSTQUEEN_GENERIC_OAUTH=false` all turn the setting **on**. Remove the variable to turn one off. With Docker Compose, `IS_GENERAL` and `RUN_CRON` also have a default of `true` in `docker-compose.yaml`, so delete their lines there.
+**For most switches, `false` means on.** Only these compare against the exact string `true`: `DISABLE_REGISTRATION`, `PASSWORDLESS_LOGIN`, `WALLET_LOGIN`, `NOT_SECURED`, `DISABLE_SSRF_PROTECTION`, `TEMPORAL_TLS`, `EMAIL_SECURE`, `UPLOAD_VIA_SERVER` and `NEYNAR_SPONSOR_SIGNERS`. `REQUIRE_EMAIL_ACTIVATION` works the other way round: it is on unless it is exactly `false`. `AUTOMATIONS_WEBHOOKS_ONLY` is off when empty, `false` or `0`. Every other switch on this page is on when it has any value, so `IS_GENERAL=false`, `RUN_CRON=false` or `POSTQUEEN_GENERIC_OAUTH=false` all turn the setting **on**. Remove the variable to turn one off. With Docker Compose, `IS_GENERAL` and `RUN_CRON` also have a default of `true` in `docker-compose.yaml`, so delete their lines there.
 </Warning>
 
 `PRISMA_MIGRATE` has its own rule: see [Background work](#background-work).
@@ -74,7 +74,7 @@ Both `JWT_SECRET` warnings end with "Signing in again is needed after a change. 
 | `NOT_SECURED` | `true` drops the `Secure` flag from the login cookie so sign-in works over plain HTTP. For a local try only: on a reachable server it sends sessions in the clear. Any other value, `false` included, keeps the cookies and sign-in checks secured. |
 | `DISALLOW_PLUS` | Refuses email addresses with a `+`, for signing in as well as signing up, so an existing `you+tag@example.com` account is locked out. Sign-in through Google, GitHub or single sign-on is not affected. |
 | `PASSWORDLESS_LOGIN` | `true` signs people in with a one-time code by email. Needs working [email](/configuration/emails). See [Abuse protection and rate limits](/configuration/rate-limits#passwordless-sign-in). |
-| `REQUIRE_EMAIL_ACTIVATION` | `true` makes a new email-and-password account click an emailed link before it can sign in, once mail can go out. See [Email](/configuration/emails). |
+| `REQUIRE_EMAIL_ACTIVATION` | On by default: once mail can go out, a new email-and-password account confirms its address from an emailed link before it can sign in. `false` lets those sign-ups in without the link. A sign-in code, and Google or Apple with a verified address, confirm the address themselves. See [Email](/configuration/emails#confirm-new-accounts). |
 | `WALLET_LOGIN` | `true` adds **Continue with Wallet** (Solana wallets) to the sign-in and sign-up screens. |
 | `MOBILE_APP_SCHEME` | Where `/auth/oauth-mobile-callback` sends a sign-in made from a mobile app of your own. Default `postqueen://auth/callback`. |
 
@@ -167,7 +167,7 @@ Each network's developer app variables, redirect URI and setup page are on [Chan
 | Instagram and Facebook Page (the Facebook app) | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` |
 | Instagram (Standalone) | `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` |
 | Threads | `THREADS_APP_ID`, `THREADS_APP_SECRET` |
-| X | `X_API_KEY`, `X_API_SECRET`, and optionally `X_URL`, `DISABLE_X_ANALYTICS`, `STRIP_LINKS_FROM_X_POSTS` |
+| X | `X_API_KEY`, `X_API_SECRET`, and for OAuth 2.0 `X_CLIENT_ID`, `X_CLIENT_SECRET`; optionally `X_URL`, `DISABLE_X_ANALYTICS`, `STRIP_LINKS_FROM_X_POSTS` |
 | LinkedIn and LinkedIn Page | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |
 | TikTok | `TIKTOK_CLIENT_ID`, `TIKTOK_CLIENT_SECRET` |
 | TikTok Business | `TIKTOK_BUSINESS_CLIENT_ID`, `TIKTOK_BUSINESS_CLIENT_SECRET` |
@@ -244,6 +244,7 @@ Details: [MCP on your server](/configuration/mcp).
 |---|---|
 | `OPENAI_API_KEY` | Turns on the AI Copilot, AI images, the AI rewrite in the composer and the other OpenAI-backed features. Without it the Copilot answers "AI features are not configured on this installation." |
 | `TAVILY_API_KEY` | Gives the Copilot a web search tool. Optional. |
+| `COPILOTKIT_TELEMETRY_DISABLED` | `true` or `1` stops the Copilot's runtime (CopilotKit) from reporting its usage to CopilotKit. The official image sets it; set it yourself when you run from source. `DO_NOT_TRACK` works too. |
 | `EVOLINK_API_KEY` | Turns on the **Seedance 2.0 (Audio + Video)** video type, made through [EvoLink](https://evolink.ai). This key is all it needs. |
 | `ELEVENSLABS_API_KEY`, `FAL_KEY` | Together with `OPENAI_API_KEY`, they turn on the **Image Text Slides** video type: OpenAI writes the slides, [fal](https://fal.ai) draws a picture for each and [ElevenLabs](https://elevenlabs.io) reads them aloud. It also needs ffmpeg, which the image ships. Note the spelling `ELEVENSLABS`. |
 
@@ -256,7 +257,7 @@ A private install needs none of this: without both Stripe keys there is no billi
 | Variable | What it does |
 |---|---|
 | `STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY` | Together they turn on plans, limits and checkout. |
-| `STRIPE_SIGNING_KEY` | Signing secret of the Stripe webhook, which points at `NEXT_PUBLIC_BACKEND_URL` + `/payment/stripe`. |
+| `STRIPE_SIGNING_KEY` | Signing secret of the Stripe webhook, which points at `NEXT_PUBLIC_BACKEND_URL` + `/payment/stripe`. The code reads events in Stripe API version `2026-11-18.endive`, so create the endpoint on that version: `scripts/stripe-setup.mjs` does, and warns about an existing endpoint on another one. Stripe never changes an endpoint's version, so moving one means a new endpoint with a new signing secret. |
 | `STRIPE_DISCOUNT_ID` | A Stripe coupon offered as a win-back discount. Unset, none is offered. |
 | `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_SECRET_KEY`, `IN_APP_PURCHASE_REJECT_SANDBOX` | Subscriptions sold in a mobile app of your own through RevenueCat. The webhook points at `NEXT_PUBLIC_BACKEND_URL` + `/payment/revenuecat`. |
 
@@ -279,7 +280,7 @@ A private install needs none of this: without both Stripe keys there is no billi
 
 ## Short links
 
-Setup: [Short links](/configuration/short-links). The first one configured in this order wins: `DUB_TOKEN` (with `DUB_API_ENDPOINT`, `DUB_SHORT_LINK_DOMAIN`), `SHORT_IO_SECRET_KEY`, `KUTT_API_KEY` (with `KUTT_API_ENDPOINT`, `KUTT_SHORT_LINK_DOMAIN`), `LINK_DRIP_API_KEY` (with `LINK_DRIP_API_ENDPOINT`, `LINK_DRIP_SHORT_LINK_DOMAIN`).
+Setup: [Short links](/configuration/short-links). The first one configured in this order wins: `DUB_TOKEN` (with `DUB_API_ENDPOINT`, `DUB_SHORT_LINK_DOMAIN`), `SHORT_IO_SECRET_KEY` (with `SHORT_IO_SHORT_LINK_DOMAIN`), `KUTT_API_KEY` (with `KUTT_API_ENDPOINT`, `KUTT_SHORT_LINK_DOMAIN`), `LINK_DRIP_API_KEY` (with `LINK_DRIP_API_ENDPOINT`, `LINK_DRIP_SHORT_LINK_DOMAIN`).
 
 ## Newsletter for new sign-ups
 
@@ -315,12 +316,13 @@ All optional.
 | `NEXT_PUBLIC_LINKEDIN_PIXEL_EVENTS` | The tag's conversion ids for the app's events, for example `CompleteRegistration:<conversion id>,InitiateCheckout:<conversion id>`. The browser sends only those two. |
 | `LINKEDIN_PIXEL_ACCESS_TOKEN` | The Conversions API access token Campaign Manager generates (**Signals manager > Sources > Direct API > Generate access token**). Needs `NEXT_PUBLIC_LINKEDIN_PIXEL`. |
 | `LINKEDIN_PIXEL_API_EVENTS` | The server's conversion rule ids, for example `CompleteRegistration:<conversion id>,StartTrial:<conversion id>,Purchase:<conversion id>`. LinkedIn counts the tag and the server in separate conversion rules, so create one of each for a conversion. An event that is not mapped is not sent to LinkedIn. |
-| `DATAFAST_API_KEY`, `DATAFAST_WEBSITE_ID` | Datafast analytics. |
+| `DATAFAST_WEBSITE_ID` | DataFast analytics. Set, every app page loads DataFast's script, except the pages whose address carries a secret, as with the ads tags below. It reports under the root domain of the page, so `app.example.com` counts as `example.com`. |
+| `DATAFAST_API_KEY` | Lets the backend tell DataFast which visitor signed up, as a goal with the sign-up's email. Works with or without `DATAFAST_WEBSITE_ID`. |
 | `DUB_PUBLISHABLE_KEY` | Dub's click analytics in the browser, separate from short links. |
 | `NEXT_PUBLIC_TRACKING_TRIAL` | Fires a conversion event when a trial starts. Only relevant with billing. |
-| `SLACK_ALERT_WEBHOOK_URL` | A Slack incoming webhook for warnings about limits that are the install's, not a channel's. Unset, nothing is sent. Once a day, with `RUN_CRON`, PostQueen counts the TikTok accounts that posted through this install in the last 24 hours, and from half of TikTok's daily cap of 300 it posts a warning there. When X refuses a post because the install's X API credit balance is empty, or its usage cap for the billing cycle is reached, it warns at once, the same warning at most once an hour. YouTube uploads are counted against the 100 a day YouTube allows a project, from midnight Pacific time, with a warning at 50 and at 80. |
+| `SLACK_ALERT_WEBHOOK_URL` | A Slack incoming webhook for warnings about limits that are the install's, not a channel's. Unset, nothing is sent. Once a day, with `RUN_CRON`, PostQueen counts the TikTok accounts that posted through this install in the last 24 hours, and from half of TikTok's daily cap of 300 it posts a warning there. When X refuses a post because the install's X API credit balance is empty, or its usage cap for the billing cycle is reached, it warns at once, the same warning at most once an hour. YouTube uploads are counted against the 100 a day YouTube allows a project, from midnight Pacific time, with a warning at 50 and at 80. When OpenAI, fal, ElevenLabs or EvoLink refuses the install's own account (an empty balance, a spending limit or a key it no longer takes), and when Resend's daily or monthly sending quota is used up, it warns the same way, at most once an hour. |
 
-Each ads tag stays off until its own id is set. None of them (Meta, X, LinkedIn, Google Tag Manager) loads on a page whose address carries a secret: reset, activation and connect links, OAuth callbacks and consent, unsubscribe, data deletion, post previews, and any page with `?code=`, `?state=`, `?token=` and the like. A tag's script comes from the app when its id was set where the frontend was built, and from the platform's own address otherwise, as with the official image.
+Each ads tag stays off until its own id is set. None of them (Meta, X, LinkedIn, Google Tag Manager), and not DataFast either, loads on a page whose address carries a secret: reset, activation and connect links, OAuth callbacks and consent, unsubscribe, data deletion, post previews, and any page with `?code=`, `?state=`, `?token=` and the like. A tag's script comes from the app when its id was set where the frontend was built, and from the platform's own address otherwise, as with the official image.
 
 ## Listed in example files, but not read
 

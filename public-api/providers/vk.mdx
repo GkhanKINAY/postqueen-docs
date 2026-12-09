@@ -13,15 +13,16 @@ Every post to VK carries a `settings` object with `"__type": "vk"`, and nothing 
 |---|---|---|---|
 | `__type` | string | No | Always `"vk"`. PostQueen sets it from the channel you post to, so it can be left out. |
 
-Photos in `image` are uploaded to VK and attached to the wall post. Video is not supported yet: attach photos only.
+Photos and MP4 videos in `image` are uploaded to VK and attached to the wall post, up to 10.
 
 ## What PostQueen checks
 
-A post that breaks this rule is refused with `400` before it is scheduled:
+A post that breaks one of these rules is refused with `400` before it is scheduled:
 
 | Rule | Message |
 |---|---|
 | Each entry up to 2,048 characters | “post is too long, please fix it” |
+| At most 10 photos and videos in the first entry | “VK posts can have up to 10 photos and videos.” |
 
 The error body names the channel and the rule:
 
@@ -34,7 +35,7 @@ The error body names the channel and the rule:
 }
 ```
 
-VK's own rules are not checked first: up to 10 attachments on a post, and photos in JPG, PNG or GIF of up to 50 MB. VK reports some errors inside a normal-looking answer, so a post VK refused can show as published with a link that leads nowhere.
+VK's file rules are not checked first: photos in JPG, PNG or GIF of up to 50 MB. A post VK refuses fails with VK's reason.
 
 ## Examples
 

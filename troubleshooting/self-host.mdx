@@ -70,7 +70,7 @@ At start, after `Backend started successfully on port 3000`, the backend checks 
     `POSTQUEEN_GENERIC_OAUTH` has a value, often `"false"` copied from `.env.example`. Any value turns it on. Remove the line. See [Single sign-on (OIDC)](/configuration/oauth).
   </Accordion>
   <Accordion title="New accounts stay inactive">
-    `REQUIRE_EMAIL_ACTIVATION=true` with a mail provider that cannot deliver. Fix [email](/configuration/emails), or remove the setting.
+    New email-and-password accounts wait for their confirmation link whenever a mail provider is configured, and this provider cannot deliver. Fix [email](/configuration/emails#confirm-new-accounts), or set `REQUIRE_EMAIL_ACTIVATION=false` to let sign-ups in without the link.
   </Accordion>
 </AccordionGroup>
 

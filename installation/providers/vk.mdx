@@ -18,7 +18,7 @@ On a self-hosted PostQueen the VK ID app is yours. You create a **Web** app in t
 | Scopes | `vkid.personal_info`, `email`, `wall`, `status`, `docs`, `photos`, `video` |
 | Review | VK's approval of the extended access rights, such as `wall`, `photos` and `video`, and verification of your business profile. See App review |
 
-PostQueen does not check the granted scopes when a channel connects.
+When a channel connects, PostQueen checks that VK granted `wall`, `photos` and `video`, the rights posting needs. Without them the channel is not connected, and the person sees "VK did not grant the wall, photos and video access PostQueen needs to post for this account. VK gives apps this access only on request, so contact PostQueen support."
 
 ## Create the app
 
@@ -76,8 +76,8 @@ Pick **VK**, sign in with VK ID and approve access. Posts go to that account's o
   <Accordion title="VK says the redirect URL does not match">
     The trusted redirect URL is not exactly the one PostQueen sent. With a plain `http` `FRONTEND_URL`, register the `redirectmeto.com` address from step 2, not the bare `localhost` one.
   </Accordion>
-  <Accordion title="A post shows as published, but it is not on the wall">
-    VK reports some errors inside a normal-looking answer, and PostQueen does not read them, so a post made without the `wall` right can show as published. Check that VK granted the app the `wall` right.
+  <Accordion title="VK did not grant the wall, photos and video access PostQueen needs to post for this account. VK gives apps this access only on request, so contact PostQueen support.">
+    VK did not grant the app `wall`, `photos` and `video`, so the channel was not connected. Request the extended rights as described in App review, then connect again. A post refused for the same reason fails with "VK refused access" and this sentence.
   </Accordion>
 </AccordionGroup>
 

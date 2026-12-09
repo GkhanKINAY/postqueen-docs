@@ -4,8 +4,10 @@
 1. docs.json variables equal facts.json (prices, trial days, the refund window
    and the withdrawal days, tool counts, the MCP and API addresses, the network
    count).
-2. facts.json's MCP tools equal the app's tool list on GitHub main
-   (tool.list.ts, raw fetch), minus the classes facts.json keeps out of the docs.
+2. facts.json's MCP tools equal the app's tool list at the release facts.json
+   describes (versions.app, a tag on GitHub: tool.list.ts, raw fetch), minus the
+   classes facts.json keeps out of the docs. Not main: main moves ahead of the
+   live release, and the docs describe the release.
 3. Banned strings: removed routes and tools, wrong tool counts, Windsurf, Medium,
    the old API key location, trial and rate-limit claims that are not true,
    Bearer on the public API, veo3, the removed withdrawal waiver, a year of
@@ -43,7 +45,7 @@ RELEASE = "--release" in sys.argv or os.environ.get("DOCS_RELEASE") == "1"
 OFFLINE = "--offline" in sys.argv
 VERBOSE = "--verbose" in sys.argv
 TOOL_LIST_URL = (
-    "https://raw.githubusercontent.com/GkhanKINAY/postqueen-app/main/"
+    "https://raw.githubusercontent.com/GkhanKINAY/postqueen-app/{ref}/"
     "libraries/nestjs-libraries/src/chat/tools/tool.list.ts"
 )
 MARKER = "OVERHAUL-TODO"
@@ -137,14 +139,15 @@ def check_app_tools(facts: dict) -> None:
     if OFFLINE:
         print("check:facts: --offline, the app's tool list was not fetched")
         return
+    url = TOOL_LIST_URL.format(ref=facts["versions"]["app"])
     try:
-        with urllib.request.urlopen(TOOL_LIST_URL, timeout=30) as resp:
+        with urllib.request.urlopen(url, timeout=30) as resp:
             source = resp.read().decode()
     except Exception as exc:  # noqa: BLE001
         # A Python without CA certificates (python.org builds on macOS) fails TLS; curl has them.
         try:
             source = subprocess.run(
-                ["curl", "-fsSL", "--max-time", "30", TOOL_LIST_URL],
+                ["curl", "-fsSL", "--max-time", "30", url],
                 check=True, capture_output=True, text=True,
             ).stdout
         except Exception:  # noqa: BLE001

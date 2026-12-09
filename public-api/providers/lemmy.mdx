@@ -20,7 +20,7 @@ A Lemmy channel connects with your instance, username and password, which only t
 | `subreddit[].value.title` | string | Yes | The post's title in this community, 3 to 200 characters. |
 | `subreddit[].value.url` | string | No | A link to share with the post. Leave it out or send `""` for none. |
 
-Each community gets its own submission, with its own title and link and the same body from `value[0].content`, sent as plain text. The first file of the first entry becomes the cover image of every submission.
+Each community gets its own submission, with its own title and link and the same body from `value[0].content`, sent as plain text, up to 50,000 characters. The one picture of the first entry becomes the cover image of every submission.
 
 ### Find a community id
 
@@ -37,7 +37,7 @@ It answers `{ "output": [{ "id": 1234, "name": "Linux", "title": "Linux" }] }`. 
 
 ### Follow-up comments
 
-Each extra entry in `value` is posted as a top-level comment under the submission in every community, after its `delay` in minutes. Comments are text only.
+Each extra entry in `value` is posted as a top-level comment under the submission in every community, after its `delay` in minutes. Comments are text only, up to 10,000 characters each.
 
 ## What PostQueen checks
 
@@ -49,8 +49,11 @@ A post that breaks one of these rules is refused with `400` before it is schedul
 | A title of at least 3 characters | “title must be longer than or equal to 3 characters” |
 | A title of at most 200 characters | “title must be shorter than or equal to 200 characters” |
 | `url`, when set, is a web address | “url must be a URL address” |
-| The first file is a PNG, JPG, JPEG, GIF or WebP image | “Lemmy uses the first picture as the post thumbnail, so it must be a PNG, JPG, GIF or WEBP.” |
-| Each entry within 10,000 characters | “post is too long, please fix it” |
+| One picture at most in the first entry | “A Lemmy post takes one picture, shown as its thumbnail. Keep one and remove the others.” |
+| The picture is a PNG, JPG, JPEG, GIF or WebP image | “Lemmy uses the first picture as the post thumbnail, so it must be a PNG, JPG, GIF or WEBP.” |
+| No media in the comments | “Lemmy comments are text only. Remove the media from the comments.” |
+| Each entry within 50,000 characters | “post is too long, please fix it” |
+| Each comment within 10,000 characters | “A Lemmy comment can be up to 10,000 characters. Shorten the longer comments.” |
 
 A settings field that is missing or wrong is refused first, with the field's path in each message:
 

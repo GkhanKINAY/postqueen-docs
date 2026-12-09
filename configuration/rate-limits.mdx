@@ -8,7 +8,7 @@ The routes anyone can reach without signing in (sign-in, sign-up, password reset
 
 ## Sign-in rate limits
 
-Each protected action is counted twice over a rolling 15-minute window: once per email address and once per IP address. Whichever limit is reached first refuses further requests until the window moves on.
+Each protected action is counted twice over a rolling 15-minute window: once per email address and once per IP address. Whichever limit is reached first refuses further requests until the window moves on. The IP count and the [captcha](#add-a-captcha), where the action asks for one, come first, and only a request that passes them is counted against the email address it names, so requests from elsewhere cannot use up someone else's allowance and lock them out of sign-in codes.
 
 | Action | Name | Per email | Per IP |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Each protected action is counted twice over a rolling 15-minute window: once per
 | Signing in with a password | `login` | 20 | 60 |
 | Signing up | `register` | 5 | 20 |
 | Requesting a password reset | `forgot` | 5 | 20 |
+| Asking for the account confirmation email again | `resend_activation` | 5 | 20 |
 | Changing the password | `password_change` | 5 | 20 |
 | Changing the email address | `email_change` | 5 | 20 |
 | Linking another sign-in method to an account | `identity_link` | 5 | 20 |
@@ -59,7 +60,7 @@ A value that is not a whole number falls back to the default without a warning, 
     TURNSTILE_SECRET=your-secret-key
     ```
 
-    Set both. The site key alone shows the widget, but without the secret nothing checks the answer.
+    Set both. The site key alone shows the widget, but without the secret nothing checks the answer. An answer counts only when Cloudflare says it was solved on `FRONTEND_URL`'s host, and Cloudflare's test keys answer for `example.com`, so do not test with them: leave `TURNSTILE_SECRET` unset instead.
   </Step>
   <Step title="Choose the actions it guards">
     By default `otp_request` and `preview_comment`, a comment left without an account on a post's [preview link](/using/client-approval), ask for the captcha. To add others, list every action by name, separated by commas. The list replaces the default, so keep those two in it:
