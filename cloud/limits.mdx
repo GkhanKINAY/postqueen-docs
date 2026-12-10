@@ -46,6 +46,7 @@ Most of PostQueen has no limit: no plan caps the number of posts in a month, and
 | Posts an agent schedules over MCP | 300 an hour per workspace, each channel and time one post, counted apart from the API's | “This workspace has used its 300 posts through MCP for this hour. Nothing was created. Please try again in N minutes.” See [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp) |
 | Uploads through the API | 300 an hour per workspace. An agent's uploads from a link count with the API's upload from a link | `ThrottlerException: Too Many Requests` (429) |
 | Apps that register themselves for OAuth sign-in, such as an MCP client | 60 an hour from one address | `ThrottlerException: Too Many Requests` (429) |
+| Token requests from apps that use OAuth sign-in, such as an MCP client | 120 an hour from one address | `ThrottlerException: Too Many Requests` (429) |
 | One image | 30 MB for a JPEG, PNG or WebP, which PostQueen compresses before it uploads, and 10 MB for a GIF. PostQueen stores images up to 10 MB | “This image is too large. Images can be up to 30 MB.” (or 10 MB). Through the API, an agent or the CLI: “This image is too large. Images can be up to 10 MB.” |
 | One video | 1 GB | “File is too large. Maximum size allowed is 1GB.” Through the API or the CLI: `File too large` (413). From a link: “File is too large.” |
 | Files added at once | 1 GB together | “Upload size limit exceeded. Maximum 1 GB per upload session.” |
@@ -53,10 +54,11 @@ Most of PostQueen has no limit: no plan caps the number of posts in a month, and
 | Pages or accounts picked in one save after signing in | 100 on Facebook, Instagram, LinkedIn Page and Google Business Profile. 1 on YouTube and Tumblr | “Select at most 100 pages or accounts at a time.” On YouTube or Tumblr: “Select one page or account to connect. YouTube adds one per sign-in.” (or Tumblr) |
 | OAuth apps | 1 per workspace | “You can only have one OAuth application per organization” |
 | Sign-in code | 10 minutes, and 5 wrong tries | “Invalid or expired code”, then “Too many attempts, request a new code” |
+| Sign-in codes entered for one email address from one IP address | 20 within 24 hours. A right code starts the count again | “Too many attempts, please try again later” |
 | Sign-in tries in a short time | A few, then a pause | “Too many requests, please try again later” |
 | Password reset link | 20 minutes, once | “Your password reset link has expired. Please try again.” |
 | Activation link | 7 days | “This activation link is no longer valid. It may have expired, or the account is already active.” |
-| Team invite | 2 days, used once, only by the email address it was sent to, and only while the member who created it is still an Admin or Super Admin | None when it has expired or was used: ask for a fresh invite. Opened while signed in with another address: “This invitation was sent to another email address. Sign in with that address to join the workspace.” |
+| Team invite | 2 days, used once, an emailed one only by the address it was sent to, and only while the member who created it is still an Admin or Super Admin | None when it has expired or was used: ask for a fresh invite. Opened while signed in with another address: “This invitation was sent to another email address. Sign in with that address to join the workspace.” |
 | Invite link to connect a channel | 1 hour, once | “This link has already been used or has expired. Ask whoever sent it to you for a new one.” |
 | Comments from people who are not signed in, on a post's preview page | 30 an hour from one IP address | `ThrottlerException: Too Many Requests` |
 | A comment on a preview page | 2,000 characters, with a name of up to 80 | The field stops at the limit |

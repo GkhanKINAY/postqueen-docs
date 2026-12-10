@@ -50,7 +50,7 @@ After upload, PostQueen checks every video and converts one that does not fit th
 | "The video could not be converted." | Export the video as an H.264 MP4 yourself and upload it again. |
 | "The video could not be optimized and was kept as it came." | Nothing to do: the MP4 is used as you uploaded it. |
 | `"status": "processing"` from the API | Ask [Get media status](/public-api/uploads/media-status) again until it says `ready`, then use the `path` from that answer: a converted file has a new path. Agents use `mediaStatusTool`. |
-| `"status": "failed"` from the API | Read `processingError`, then upload another file. |
+| `"status": "failed"` from the API | Look at `ready`. With `true`, the file is an MP4 whose conversion failed: the original is kept and can go on a post as it is, and `warning` says so. With `false`, read `error`, then upload another file. |
 
 ## A link cannot be fetched
 

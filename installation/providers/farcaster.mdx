@@ -77,7 +77,7 @@ NEYNAR_CLIENT_ID="your-neynar-client-id"
 </Steps>
 
 <Note>
-The two public routes behind this window are rate limited per client address: 30 new approval requests and 1,000 status checks an hour. The address is the **last** `X-Forwarded-For` entry, the one your reverse proxy appends, or the connection's own address without a proxy. Behind a CDN that last entry is the CDN's address, so everyone arriving through it shares one limit.
+The two public routes behind this window are rate limited per client address: 30 new approval requests and 1,000 status checks an hour. The address is the first public one in `X-Forwarded-For`, read from the right past loopback, link-local and private addresses, or the connection's own address without a proxy: see [Which address counts](/configuration/rate-limits#which-address-counts). Behind a CDN that address is the CDN's, so everyone arriving through it shares one limit.
 </Note>
 
 ## Troubleshooting

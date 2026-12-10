@@ -186,7 +186,7 @@ Everything is under **Connections > OAuth apps**, for Admins and Super Admins. A
 - **Rotate Secret** asks "Rotate Client Secret?": "This will generate a new client secret and invalidate the current one. Any integrations using the old secret will stop working." Choose **Rotate**, then copy the new secret from "Secret rotated! Copy your new client secret now." Token requests with the old secret fail at once. Tokens already issued keep working.
 - **Delete App** asks "Delete OAuth App?": "This will delete the OAuth application and revoke all user authorizations. This action cannot be undone." Choose **Delete**. Every token your app holds stops working. The consent screen then answers `Invalid client_id`, and the token request `401 invalid_client`.
 
-The people who approved your app see it under **Connections > Approved Apps**, with "Authorized on" and the date, and a **Revoke** button.
+The people who approved your app see it under **Connections > Approved Apps**, with "Workspace:" and the name of the workspace they approved it for, "Authorized on" and the date, and a **Revoke** button.
 
 ## Clients that register themselves
 
@@ -221,7 +221,8 @@ The server metadata at `/.well-known/oauth-authorization-server/mcp-oauth-dynami
 ## Limits
 
 - **Registration**: 60 an hour from one client address. The request over it answers `429`; wait the seconds in `Retry-After`.
-- **The token request and the authorization check** have no limit of their own.
+- **The token request**: 120 an hour from one client address, code exchanges and refreshes together. The request over it answers `429`; wait the seconds in `Retry-After`.
+- **The authorization check** has no limit of its own.
 - **API calls with a `pos_` token** count against the workspace's hourly public API limits, together with its API key: see [Limits and errors](/public-api/limits-and-errors).
 
 ## Full example (Node.js)
@@ -304,6 +305,7 @@ In production, keep the states in your session store instead of memory, store th
 | Token request | `400` | `unsupported_grant_type` | `grant_type` is not `authorization_code` or `refresh_token`, or a registered client asked for a refresh |
 | Token request | `401` | `invalid_client` | No Client ID, an unknown one, or a wrong or missing secret. The answer does not say which |
 | Token request | `400` | `invalid_grant` | The code is unknown, already used or belongs to another app, or the refresh token no longer works |
+| Token request | `400` | `invalid_grant`: "Code has already been used" | Another token request exchanged the same code first. Only the first one gets a token |
 | Token request | `400` | `invalid_grant`: "Code has expired" | The code is older than 10 minutes. Start again from the consent screen |
 | Token request | `400` | `invalid_grant`: "code_verifier is required", "Invalid code_verifier" | PKCE: the verifier is missing or does not match the challenge |
 | Token request | `400` | `invalid_grant`: "redirect_uri does not match the authorization request" | A registered client sent another `redirect_uri` than on the consent URL |
@@ -311,6 +313,7 @@ In production, keep the states in your session store instead of memory, store th
 | Token request | `400` | "code should not be null or undefined" | The `code` field is missing |
 | Registration | `400` | `invalid_redirect_uri` | A callback breaks the rules in the table above |
 | Registration | `400` | `invalid_client_metadata`: "Only the authorization_code grant type is supported" | `grant_types` asks for something else |
+| Token request | `429` | `ThrottlerException: Too Many Requests` | More than 120 token requests in an hour from one address |
 | Registration | `429` | `ThrottlerException: Too Many Requests` | More than 60 registrations in an hour from one address |
 | API call | `401` | "Invalid OAuth token" | The token was revoked, replaced or never existed |
 | API call | `401` | "A workspace admin needs to approve this app again" | The person who approved the app is no longer an Admin or Super Admin of the workspace. An admin approves it again |
