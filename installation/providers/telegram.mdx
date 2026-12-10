@@ -42,7 +42,7 @@ TELEGRAM_TOKEN="123456789:your-bot-token"
 TELEGRAM_BOT_NAME="acme_postqueen_bot"
 ```
 
-Both are needed. The web app shows the username in the connect window, and the server uses the token to read the `/connect` code and to post.
+Both are needed. The web app needs the username to open the connect window, and the server uses the token to build the bot's links in that window, to read the `/connect` code and to post.
 
 <RestartService />
 
@@ -50,13 +50,13 @@ Both are needed. The web app shows the username in the connect window, and the s
 
 <Steps>
   <Step title="Open Add Channel">
-    Open **Channels**, choose **Add Channel**, then **Telegram**. The window names your bot: "Please add @acme_postqueen_bot to your telegram group / channel and click here:".
+    Open **Channels**, choose **Add Channel**, then **Telegram**. The window opens on **Channel** and **Group**, each with a QR code, an **Open in Telegram** button and your bot's username. They open Telegram's own page for adding the bot as an administrator: of a channel with the rights to post and delete messages, of a group with the right to delete messages.
   </Step>
   <Step title="Add the bot to the chat">
-    In Telegram, add the bot to the channel or group. A channel takes a bot only as an administrator, and it needs the right to post messages. In a group, make it an administrator if privacy mode is still on.
+    Add the bot through the QR code, the button, or by searching Telegram for its username. A channel takes a bot only as an administrator, and it needs the right to post messages. In a group, make it an administrator if privacy mode is still on.
   </Step>
   <Step title="Send the /connect code">
-    Back in PostQueen, choose **Connect Telegram**. The window shows a code such as `/connect a1B2`. Choose **Copy** and send it in the chat exactly as shown.
+    Back in PostQueen, choose **I added the bot, continue**. The window shows a code such as `/connect a1B2`. Choose **Copy** and send it in the chat exactly as shown. **Back** returns to the bot's links.
   </Step>
   <Step title="Check that it connected">
     The window checks every 2 seconds and connects the chat once the bot has read the code. If the bot is an administrator allowed to delete messages, it deletes your code and posts "Connection Successful. Message will be deleted in 10 seconds." Otherwise it says "Connection Successful. I don't have admin privileges to delete these messages, please go ahead and remove them yourself." The chat appears in the **Channels** list with its picture and name.
@@ -72,6 +72,9 @@ PostQueen reads the `/connect` code with Telegram's `getUpdates`, and Telegram a
 <AccordionGroup>
   <Accordion title="Telegram is not set up on this installation. Add TELEGRAM_TOKEN and TELEGRAM_BOT_NAME to the server environment and restart PostQueen.">
     This is what an admin sees. Other members see "Telegram is not set up on this installation yet. Ask a workspace admin to turn it on." `TELEGRAM_BOT_NAME` is empty: set both variables and recreate the container. An instance with billing turned on says "Telegram cannot be connected right now. Please contact support." for the same reason.
+  </Accordion>
+  <Accordion title="The window shows Connect Telegram instead of the QR codes">
+    It says "Please add @acme_postqueen_bot to your telegram group / channel and click here:" because PostQueen could not read the bot's links from Telegram: `TELEGRAM_TOKEN` is empty, Telegram refused it, or Telegram did not answer. Without a working token the bot cannot read the `/connect` code either. Check the token BotFather gave you, recreate the container and open the window again.
   </Accordion>
   <Accordion title="The window keeps waiting after the code was sent">
     The bot did not receive the code. In a group, privacy mode is still on and the bot is not an administrator: disable it with `/setprivacy`, then remove the bot and add it again. In a channel, the bot is not an administrator. Send the code exactly as shown, without adding `@` and the bot's name. If none of that helps, check that no other deployment uses the same token and that the bot has no webhook.
