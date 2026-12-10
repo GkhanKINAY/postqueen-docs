@@ -13,6 +13,34 @@ keywords:
 
 Each release below lists what you notice: new features, changed behavior and fixes. Security fixes are named without the details. A line that starts with **Self-hosting:** concerns only PostQueen on your own server. Subscribe to this page's RSS feed to hear about the next one.
 
+<Update label="v3.6.192" description="10 December 2026">
+- **Notifications:** **Settings > Notifications** has a fourth switch, **Channel Status Emails**, for the emails about a channel that needs to be reconnected, is turned off or was never finished connecting. It is on for everyone. The **Turn off channel status emails** link in those emails turns off only this switch, and the notice still appears in the bell. The notices about a post due on such a channel are now emailed at once instead of in the hourly summary. See [Notifications](/using/notifications).
+- **Teams:** an invite link you open while signed in asks "Join this workspace?" and adds you only after **Join**. An invite stops working once the member who created it is no longer an Admin or Super Admin. See [Team](/using/team).
+- **Channels:** Facebook and Instagram channels are no longer marked as needing a reconnect when a network refuses one of their reads, such as their numbers. On every network that renews its sign-in, a renewal the network does not answer no longer asks for a reconnect: the post fails with "The network's sign-in service did not answer, so the post was not published. Schedule it again in a few minutes." and its credits go back. See [A post did not go out](/troubleshooting/post-failed).
+- **Instagram:** when Instagram answers with an error but has published the post, PostQueen marks it as published instead of sending it again.
+- **Facebook:** video posts made with AI carry Facebook's AI label, added once Facebook has processed the video. See [Facebook](/channels/facebook).
+- **Telegram:** the connect window adds PostQueen's bot through Telegram's own links. Choose **Channel** or **Group**, then scan the QR code, choose **Open in Telegram**, or search Telegram for the bot's exact username. See [Telegram](/channels/telegram).
+- **Links:** a link inside bold or underlined text stays a link on the networks that get plain text, such as X, LinkedIn and Threads. See [Format the text](/using/format-the-text).
+- **API and MCP:** `GET /integrations` returns `refreshNeeded` and `inBetweenSteps`, and `GET /posts` and `postsListTool` give a post stopped for its channel a sentence that names the network and the channel. [Trigger a tool](/public-api/integrations/trigger) and `triggerTool` renew an expired sign-in once, and answer `503` when the network does not answer the renewal. An app approved through OAuth stops working once the person who approved it is no longer an Admin or Super Admin, with `401` "A workspace admin needs to approve this app again". The consent screen of an app made under **OAuth apps** now names where it sends you back. See [List channels](/public-api/integrations/list) and [OAuth2 authentication](/public-api/oauth).
+- **Credits:** an X post whose credits were set aside without the balance to cover them, such as when two saves spent the same last credits at once, fails at its time with the message to add credits instead of publishing, and what it set aside goes back. See [Credits](/cloud/credits#posting-to-x-sets-credits-aside).
+- **Billing:** the 50% discount offered when you cancel now carries over to a smaller plan that is waiting for your renewal. See [Codes and offers](/cloud/codes-and-offers).
+- Security fixes for sign-in, uploads and plugs.
+- **Self-hosting:** X Articles keep their links and pictures when `STRIP_LINKS_FROM_X_POSTS` is set. Building from source needs Node.js 26.15.0 and pnpm 10.34.9: see [Development environment](/installation/development). One migration adds the Channel Status Emails setting to every account, switched on.
+</Update>
+
+<Update label="v3.6.191" description="10 December 2026">
+- **Instagram:** when Instagram refuses to publish a post with its internal error, the post says why. If the Instagram account is no longer connected to its Facebook Page, it says so and asks you to check the link in Meta Business Suite, then reconnect the channel. Otherwise it says Instagram accepted the post but refused to publish it. When Instagram cannot process a video, the message no longer blames your file. See [Instagram](/channels/instagram).
+- **Checkout:** on laptop screens, the three promises on the trial checkout wrap onto two lines instead of running under the plan card.
+- **AI Copilot:** the Copilot no longer says that a published post's card has **Save as draft**.
+</Update>
+
+<Update label="v3.6.190" description="10 December 2026">
+- **Posts:** a failed post that PostQueen is still trying to send can no longer be saved as a draft, just as it could not be scheduled or moved. Once the retry has ended, it can. A post that went out on its retry no longer keeps the "trying again" message. The "accepted your post and is still processing it" notice no longer appears for X, LinkedIn, Bluesky, Mastodon, Pinterest and YouTube, where PostQueen creates the post only at the last step. See [A post did not go out](/troubleshooting/post-failed#being-tried-again).
+- **YouTube:** when PostQueen cannot read the thumbnail you picked, the video still publishes and keeps its link, and the post says "Your video was uploaded to YouTube, but PostQueen could not read the thumbnail you picked. Set it in YouTube Studio." It no longer reads as an expired sign-in. The YouTube settings no longer freeze for a channel with no saved **Made for kids** answer. See [YouTube](/channels/youtube).
+- **MCP:** `uploadFromUrlTool` says when an image is over 10 MB, without suggesting that the address was the problem.
+- **Self-hosting:** the container's nginx proxies to `127.0.0.1` instead of `localhost`, which removes the brief 502 errors right after a restart. If you mount your own copy of its nginx config, make the same change. No migration runs.
+</Update>
+
 <Update label="v3.6.189" description="9 December 2026">
 - **Free trial:** the trial is the whole plan. Connecting X, Seedance videos and the AI Copilot work from the first day, and everything that uses credits is paid from your credits. See [Free trial](/cloud/trial).
 - **Create Post:** a published post opens ready to edit. On a post saved for one channel, **Update** asks whether to just update the post details or publish it again, and on several channels you tick the ones to publish again. **Post now** publishes it again, and **Save as draft** is not offered for it. Comments are written in the same editor as the post, with its toolbar and media. A new post starts at the next free posting time of your channels, and closing Create Post always asks first. Channels that need reconnecting are listed again with a red badge and a link to **Channels**. See [Create a post](/using/create-a-post).

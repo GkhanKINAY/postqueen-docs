@@ -36,14 +36,12 @@ Most reasons are the network's own words. These come from PostQueen:
 
 | Message | What it means and what to do |
 |---|---|
-| “Refresh channel needed” | The channel had lost its connection before the post's time. [Reconnect the channel](#the-channel-needs-reconnecting), then send the post again. |
-| “Channel disabled” | The channel was turned off. Choose **Enable Channel** on the channel's page, then send the post again. |
-| “Channel setup not finished” | Connecting the channel stopped before a step such as picking a page. Open the channel on **Channels**, finish connecting it, then send the post again. |
+| “Reconnect this channel in Channels, then schedule the post again.” | The channel had lost its connection before the post's time. [Reconnect the channel](#the-channel-needs-reconnecting), then send the post again. |
+| “This channel is turned off. Turn it on in Channels, then schedule the post again.” | The channel was turned off. Choose **Enable Channel** on the channel's page, then send the post again. |
+| “Finish connecting this channel in Channels, then schedule the post again.” | Connecting the channel stopped before a step such as picking a page. Open the channel on **Channels**, finish connecting it, then send the post again. |
 | “The connection of this channel was not finished. Please finish connecting it and select the page or account to post to, then try again.” | The channel never had its page or account picked, so the post stopped before it used any credits. Open the channel on **Channels**, finish connecting it, then send the post again. |
-| “This channel cannot post comments” | The post had follow-up parts, and this network has no way to add them. Only the follow-ups are marked; the first part is not affected. |
-| “Subscription required” | The workspace had no active plan when the post was due. Renew the plan on **Billing**, then send the post again. |
+| “Your PostQueen subscription is not active. Renew it in Billing, then schedule the post again.” | The workspace had no active plan when the post was due. Renew the plan on **Billing**, then send the post again. |
 | “Not enough credits: this costs N and the balance is N. Add credits in Billing, then schedule it again.” | A post to X had no credits set aside, such as the next run of a repeating post, and the balance could not pay for it. Add credits on **Billing**, then send the post again. See [Credits](/cloud/credits#posting-to-x-sets-credits-aside). |
-| “No Post” | The post was gone when its time came, usually because it was deleted. Create it again if you still want it. |
 | “The media file for this post was not found, so it was not published. Attach the media again, then schedule the post.” | The file is no longer where the post points to it. Attach it again, then send the post again. |
 | “We could not read the media for this post in time, so it was not published. Try again in a few minutes.” | The storage that holds the media did not answer, even after PostQueen waited and asked again. Send the post again in a few minutes. |
 | “The network's sign-in service did not answer, so the post was not published. Schedule it again in a few minutes.” | The network did not answer when PostQueen renewed the channel's sign-in, so nothing was posted and the post's credits go back. The channel needs no reconnect. Send the post again in a few minutes. |
@@ -53,6 +51,8 @@ Most reasons are the network's own words. These come from PostQueen:
 | “The network had a problem on its side, so the post was not published. Try again in a few minutes.” | The network answered with an error of its own at a step that could not have published the post. Send it again in a few minutes. |
 | “Something went wrong while sending this post, and we are trying again. Please do not post it again yourself.” | [Being tried again](#being-tried-again). |
 | “Something went wrong while sending this post, so it was not published. Try again in a few minutes, and contact support if it keeps happening.” | The attempt failed before the network answered. Send the post again in a few minutes. |
+
+The API and agents show the first three as a sentence that names the network and the channel, such as "We couldn't post to Instagram because your Bakery channel needs to be reconnected.", and the one about the plan as "Subscription required". They show the others as above.
 
 Anything else came from the network. Its page lists the rules PostQueen checks before a post is scheduled: start from [All channels](/channels/overview), fix the post, then send it again. An unchanged post that the network refused is refused again.
 
@@ -112,13 +112,13 @@ The same words are the post's reason on the calendar, in the composer, in the AP
 
 ## Not failed yet
 
-- **Publishing.** A scheduled post whose time has passed shows **Publishing** until the network confirms it. Some networks accept a post and publish it later. PostQueen then checks every 20 seconds for about 30 minutes, and says so in your notifications: "*Network* accepted your post and is still processing it. It will be confirmed here once it is live."
+- **Publishing.** A scheduled post whose time has passed shows **Publishing** until the network confirms it. Some networks accept a post and publish it later. PostQueen then checks every 20 seconds for about 30 minutes, and says so in your notifications: "*Network* accepted your post and is still processing it. It can take a few minutes to appear on your profile; it will be confirmed here once it is live." There is no such notice for X, LinkedIn, Bluesky, Mastodon, Pinterest or YouTube: on these networks PostQueen creates the post only at the last step.
 - **Missed while PostQueen was busy.** Once an hour, PostQueen looks for scheduled posts from the last two days that never ran, on channels that are connected and turned on, and publishes them. It never picks up a failed post.
 - **Draft.** A draft keeps its date on the calendar but never publishes until you schedule it.
 
 ## The channel needs reconnecting
 
-When a network stops accepting the channel's sign-in and PostQueen cannot renew it, you get "Could not refresh your *network* channel (*account*). Reconnect it to keep publishing." The channel shows **Needs reconnecting** on **Channels**, and every post due on it fails with "Refresh channel needed" until you reconnect it.
+When a network stops accepting the channel's sign-in and PostQueen cannot renew it, you get "Could not refresh your *network* channel (*account*). Reconnect it to keep publishing." The channel shows **Needs reconnecting** on **Channels**, and every post due on it fails with "Reconnect this channel in Channels, then schedule the post again." until you reconnect it.
 
 <Steps>
   <Step title="Open the channel">
@@ -169,6 +169,7 @@ A failed post writes a notification in the app, and most of these are also email
 | “We couldn't post to *network* for *channel* because it's disabled.” and the other channel notices | When **Channel Status Emails** is on |
 | “Your post to *channel* was not published because your subscription is no longer active.” | Always |
 | “... accepted your post and is still processing it.” | Never, in the app only |
+| “*Network* has no way to add comments to a post, so the *N* extra parts of this post were not published. The first part is unaffected.” With one extra part, it says “a comment” and “the extra part of this post was not published”. | Never, in the app only |
 
 Turn **Failure Emails** and **Channel Status Emails** on or off in [Settings](/using/settings) under **Notifications**. A later failed attempt at the same post does not notify you again. While PostQueen is still [trying the post again](#being-tried-again), it sends no “We couldn't publish your post” notice: if the last attempt fails too, the “couldn't confirm” notice comes instead.
 
