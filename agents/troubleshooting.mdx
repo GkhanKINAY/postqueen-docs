@@ -108,6 +108,7 @@ When the API refuses a command, the CLI prints one line to stderr and exits with
 | `❌ Credentials are expired or invalid. Please re-authenticate.` | `auth:status` checked the key and the API refused it. Same fix |
 | `API Error (401): {"msg":"No subscription found"}` | The workspace has no active trial or plan. Start or renew it in **Billing** |
 | `API Error (401): {"msg":"Invalid OAuth token"}` | A saved `auth:login` token, or a `pos_` token in `POSTQUEEN_API_KEY`, no longer works: it was revoked, or the person who approved it left the workspace. Run `postqueen auth:login` again |
+| `API Error (401): {"msg":"A workspace admin needs to approve this app again"}` | The person who approved a saved `auth:login` token, or a `pos_` token in `POSTQUEEN_API_KEY`, is no longer an Admin or Super Admin of the workspace. An admin runs `postqueen auth:login` |
 
 `auth:status` names the method it uses. If it says `OAuth2` although you set a key, a saved login in `~/.postqueen/credentials.json` is overriding the key: `postqueen auth:logout` removes it.
 

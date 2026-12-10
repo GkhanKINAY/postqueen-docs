@@ -81,6 +81,8 @@
                     "identifier": "bluesky",
                     "picture": "https://cdn.example.com/avatar.png",
                     "disabled": false,
+                    "refreshNeeded": false,
+                    "inBetweenSteps": false,
                     "profile": "postqueen.bsky.social",
                     "customer": {
                       "id": "cmg1oyv9a0000qz0hc2k1d7m4",
@@ -221,6 +223,19 @@
               }
             }
           },
+          "406": {
+            "description": "The network is held back until the workspace's free trial ends (`x`), where the trial holds it back. PostQueen Cloud holds nothing back during the free trial today, so it does not answer this. Reconnecting a channel you already have is never held back",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageError"
+                },
+                "example": {
+                  "msg": "X unlocks when your free trial ends. End the trial to connect it now."
+                }
+              }
+            }
+          },
           "500": {
             "description": "`Failed to generate auth URL`: the network refused the request",
             "content": {
@@ -355,6 +370,19 @@
                   "statusCode": 402,
                   "message": "You have reached the maximum number of channels for your subscription. Please upgrade your subscription to add more channels.",
                   "url": "https://app.postqueen.ai/billing"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The network is held back until the workspace's free trial ends (`x`), where the trial holds it back. PostQueen Cloud holds nothing back during the free trial today, so it does not answer this. Checked when the link is created, so the person who opens it never meets it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageError"
+                },
+                "example": {
+                  "msg": "X unlocks when your free trial ends. End the trial to connect it now."
                 }
               }
             }
@@ -536,7 +564,7 @@
             }
           },
           "401": {
-            "description": "`Channel disconnected due to expired token`, or the API key is not valid (see Unauthorized)",
+            "description": "The channel has to be reconnected in the app: `Channel disconnected due to expired token` (the renewal of its sign-in failed), `The network refused the channel. Reconnect the channel in PostQueen.` or `The network refused the channel again after a refresh. Reconnect the channel in PostQueen.`. Or the API key is not valid (see Unauthorized)",
             "content": {
               "application/json": {
                 "schema": {
@@ -570,6 +598,19 @@
                 },
                 "example": {
                   "msg": "Unexpected error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`The network did not answer just now. Try again shortly.`: the network did not answer the renewal of the channel's sign-in. The channel needs no reconnect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageError"
+                },
+                "example": {
+                  "msg": "The network did not answer just now. Try again shortly."
                 }
               }
             }
@@ -2179,7 +2220,7 @@
           "Media"
         ],
         "summary": "Get media status",
-        "description": "Whether an uploaded file is ready to put on a post. A video answers the upload endpoints with `status: \"processing\"` and is ready a few seconds to a few minutes later, possibly with a new `path`. Use the `path` this returns once `status` is `ready`. `failed` carries the reason in `processingError`.",
+        "description": "Whether an uploaded file is ready to put on a post. A video answers the upload endpoints with `status: \"processing\"` and is ready a few seconds to a few minutes later, possibly with a new `path`. Use the `path` this returns once `status` is `ready`. `failed` carries the reason in `processingError`. An MP4 whose conversion failed answers `failed` too, but its original file stays in the library at the same `path` and can go on a post as it is: it is published as uploaded. Any other video that failed was removed. (MCP's `mediaStatusTool` reports that MP4 as `ready`, with a warning.)",
         "operationId": "getMediaStatus",
         "parameters": [
           {
@@ -2663,6 +2704,20 @@
               }
             }
           },
+          "406": {
+            "description": "The generator is held back until the workspace's free trial ends (`seedance`), where the trial holds it back. PostQueen Cloud holds nothing back during the free trial today, so it does not answer this. Only an admin can end the trial, on Billing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 406,
+                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial. Only an admin of this workspace can end the trial and pay."
+                }
+              }
+            }
+          },
           "409": {
             "description": "Another request with the same `Idempotency-Key` is starting its video at this moment. Wait a few seconds and send the request again",
             "content": {
@@ -2850,6 +2905,20 @@
                   "code": "insufficient_credits",
                   "required": 20,
                   "balance": 12.5
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The generator is held back until the workspace's free trial ends (`seedance`), where the trial holds it back. PostQueen Cloud holds nothing back during the free trial today, so it does not answer this. Only an admin can end the trial, on Billing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 406,
+                  "message": "This video is not available during the trial. To use it now, open https://app.postqueen.ai/billing and click \"End free trial\": your plan's first payment is charged today instead of at the end of the trial. Only an admin of this workspace can end the trial and pay."
                 }
               }
             }
@@ -4388,6 +4457,14 @@
             "type": "boolean",
             "description": "True when the channel is switched off in the app. A disabled channel does not publish"
           },
+          "refreshNeeded": {
+            "type": "boolean",
+            "description": "True when the channel has to be reconnected in the app. It does not publish until then"
+          },
+          "inBetweenSteps": {
+            "type": "boolean",
+            "description": "True when the channel's connection was never finished: no page, account or location was picked after the sign-in. It does not publish until that is done in the app"
+          },
           "profile": {
             "type": [
               "string",
@@ -4544,7 +4621,14 @@
               },
               "name": {
                 "type": "string",
-                "description": "The channel's name in PostQueen, the renamed one when someone renamed it in the app"
+                "description": "The account's name on the network"
+              },
+              "customName": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The name someone gave the channel with Rename channel in the app, or `null`. Show it when it is set, and `name` otherwise"
               },
               "picture": {
                 "type": [
@@ -5694,7 +5778,7 @@
           },
           "made_with_ai": {
             "type": "boolean",
-            "description": "Labels a text, link or photo post, or the video of a story, as made with AI, right after it is live. Ignored on video posts and photo stories. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
+            "description": "Labels a text, link, photo or video post, or the video of a story, as made with AI, right after it is live (a video post once Facebook has processed the video). Ignored on photo stories. Left out, it is `true` when the post carries media PostQueen's AI made (`aiGenerated`); send `false` to keep such a post unlabeled"
           }
         }
       },
@@ -6700,7 +6784,7 @@
     },
     "responses": {
       "Unauthorized": {
-        "description": "`No API Key found`, `Invalid API key`, `Invalid OAuth token`, or `No subscription found` when the workspace has no subscription",
+        "description": "`No API Key found`, `Invalid API key`, `Invalid OAuth token`, `A workspace admin needs to approve this app again` when the person who approved the app is no longer an admin, or `No subscription found` when the workspace has no subscription",
         "content": {
           "application/json": {
             "schema": {

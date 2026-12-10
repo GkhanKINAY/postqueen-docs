@@ -14,8 +14,8 @@ The source is at [GkhanKINAY/postqueen-app](https://github.com/GkhanKINAY/postqu
 
     | Tool | Version |
     |---|---|
-    | Node.js | 26, the version in `.nvmrc` (26.14.0). The repository refuses anything outside 26. |
-    | pnpm | 10.6.1. Node 26 no longer ships Corepack, so install it with `npm install --global pnpm@10.6.1` |
+    | Node.js | 26, the version in `.nvmrc` (26.15.0). The repository refuses anything outside 26. |
+    | pnpm | 10.34.9. Node 26 no longer ships Corepack, so install it with `npm install --global pnpm@10.34.9` |
     | Docker | Any recent version, for PostgreSQL, Redis and Temporal |
 
     macOS and Linux are tested. Windows and WSL are not.
@@ -61,7 +61,7 @@ The source is at [GkhanKINAY/postqueen-app](https://github.com/GkhanKINAY/postqu
         RUN_CRON=true
         ```
 
-        And **delete** the line `POSTQUEEN_GENERIC_OAUTH="false"`. Any value turns single sign-on on, which replaces the Google button with an unconfigured one.
+        If your copy has the line `POSTQUEEN_GENERIC_OAUTH="false"`, as older copies do, **delete** it. Any value turns single sign-on on, which replaces the Google button with an unconfigured one. The current file keeps it commented out.
 
         Add a network's keys only when you work on that network: [Channel developer apps](/installation/providers/overview).
       </Step>
@@ -98,8 +98,8 @@ The source is at [GkhanKINAY/postqueen-app](https://github.com/GkhanKINAY/postqu
 
         The first start installs the dependencies and creates the schema. When there is no `.env`, it writes one from `.env.example` with the database, Redis and Temporal addresses pointed at the container's services and `NOT_SECURED=true` added. An existing `.env` is left alone, and the container's own settings take priority over it.
       </Step>
-      <Step title="Fix the two .env traps">
-        Add `UPLOAD_DIRECTORY=/workspaces/postqueen-app/uploads` and delete `POSTQUEEN_GENERIC_OAUTH="false"`, as on your own machine.
+      <Step title="Fix the .env traps">
+        Add `UPLOAD_DIRECTORY=/workspaces/postqueen-app/uploads` and, if your copy has it, delete `POSTQUEEN_GENERIC_OAUTH="false"`, as on your own machine.
       </Step>
       <Step title="Run it">
         ```bash

@@ -124,7 +124,7 @@ Runs one of a network's helpers to look up a value a setting needs, such as a li
 | `methodName` | string | Yes | A `methodName` from the `tools` that `integrationSchema` returned |
 | `dataSchema` | list | Yes | The helper's inputs as `key` and `value` pairs. An empty list when it takes none |
 
-**Returns** `output`, whatever the network answered: usually a list of `id` and `name` pairs. If the channel's sign-in has expired, the tool tries to renew it. When that fails, the channel is marked to be reconnected and the tool says so. A channel that was deleted answers `Integration not found, use integrationList to get a valid integration id`.
+**Returns** `output`, whatever the network answered: usually a list of `id` and `name` pairs. If the channel's sign-in has expired, the tool renews it once where the network allows it. A failed renewal marks the channel to be reconnected, and the tool says so. When the network does not answer the renewal, the channel stays as it is and the tool says to try again shortly. When the network still refuses the channel, the tool says it has to be reconnected. A channel that was deleted answers `Integration not found, use integrationList to get a valid integration id`.
 
 ## Posts
 
@@ -136,15 +136,16 @@ Creates posts: a draft, a post scheduled for a time, or a post that goes out now
 |---|---|---|---|
 | `socialPost` | list | Yes | One entry per post, each with the fields below |
 | `integrationId` | string | Yes | The channel's `id` |
-| `isPremium` | boolean | Yes | Whether the X account has Premium. `false` for other networks |
+| `isPremium` | boolean | No | Ignored. Whether an X account has Premium comes from the channel's X Verified status, stored when it was connected |
 | `date` | string | Yes | When to publish, in UTC |
 | `type` | string | Yes | `draft`, `schedule` or `now` |
 | `shortLink` | boolean | Yes | Whether to shorten the links in the text. PostQueen has no link shortener set up today, so links stay as written either way |
 | `postsAndComments` | list | Yes | The post, then its comments or thread items. Each has `content` (HTML: `p`, `h1` to `h3`, `strong`, `u`, `ul`, `li`, and `img` where the network's rules say pictures go inside the content), `attachments` (a list of media, each a `path` or an object, see below) and an optional `delay`, the minutes to wait after the item before it |
 | `settings` | list | Yes | The network's settings as `key` and `value` pairs, from `integrationSchema`. An empty list when it needs none |
 
-**Returns** `output`, a list of `postId` and `integration` for each post it created. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A post to a channel that is switched off, needs a reconnect or was never finished connecting is saved. At its time it fails, and PostQueen sends the notice that says how to fix the channel. `integrationList` flags such channels.
+**Returns** `output`, a list of `postId`, `integration` and `previewUrl` for each post it created. `previewUrl` is the post's public preview page, the one **Preview Post** in the calendar opens, to share with the user. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A post to a channel that is switched off, needs a reconnect or was never finished connecting is saved. At its time it fails, and PostQueen sends the notice that says how to fix the channel. `integrationList` flags such channels.
 
+- Every entry of `socialPost` is checked before any is saved, and then each is saved on its own, in order. If saving one still fails after the checks, the entries before it stay created and the call ends with an error. List your posts with `postsListTool` before you try again, so they are not created twice.
 - Settings and length are checked for scheduled posts and posts that go out now. Over MCP, a draft is saved even when a required setting is missing, so add it before the draft is scheduled. The CLI and the API check a draft's settings too.
 - The `content` of each item is at most 1,000,000 characters.
 - A workspace can schedule 300 posts an hour this way, each channel and time one post, drafts included. A call bigger than what is left creates nothing and says how many are left: see [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp).
@@ -165,7 +166,7 @@ Lists your posts between two dates, whatever their state.
 | `endDate` | string | Yes | End of the window, in UTC |
 | `customer` | string | No | A customer ID, to list only posts on that customer's channels |
 
-**Returns** `output.posts`, each with `id`, `publishDate` (UTC), `state` (`QUEUE`, `DRAFT`, `PUBLISHED` or `ERROR`), `error` (why a post with the `ERROR` state failed, `null` otherwise), `content`, `settings`, `group`, `integrationId`, `platform` and `integrationName`.
+**Returns** `output.posts`, each with `id`, `publishDate` (UTC), `state` (`QUEUE`, `DRAFT`, `PUBLISHED` or `ERROR`), `error` (why a post with the `ERROR` state failed, as a sentence that names the network and the channel when the channel stopped it, `null` otherwise), `content`, `settings`, `group`, `integrationId`, `platform` and `integrationName`.
 
 ### `postReadTool`
 
@@ -244,7 +245,7 @@ Totals for the posts you published in the window.
 | `integrationId` | string | No | One channel's `id` |
 | `platform` | string | No | One network, such as `instagram` |
 
-**Returns** `output` with `syncing`, `date`, `posts` (how many), `reactions`, `comments`, `impressions` and `notes`.
+**Returns** `output` with `syncing`, `date`, `posts` (how many), `reactions`, `comments`, `impressions`, `channels` (posts and impressions per channel), `weekdays` (posts by UTC publish weekday, Monday first), `engagementMix` (reactions and comments of the posts that report them, `null` when none does) and `notes`.
 
 ### `analyticsPostsTool`
 

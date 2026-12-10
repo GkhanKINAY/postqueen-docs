@@ -140,7 +140,9 @@ Setup and trade-offs: [Uploads and storage](/configuration/uploads) and [Cloudfl
 | `OAUTH_REGISTER_LIMIT` | OAuth client registrations (`POST /oauth/register`, which MCP clients use to register themselves) per client address per hour. Default 60. |
 | `RESTRICT_UPLOAD_DOMAINS` | One piece of text that every media URL in a public API post must contain, usually your media host. A plain text match, not a list. |
 | `DISABLE_SSRF_PROTECTION` | `true` lets the server fetch private and local addresses: a WordPress, Mastodon, Lemmy, Listmonk or Bluesky server on your own network, webhooks and media downloads. Refused requests fail as `fetch failed` with `Blocked IP` in the log. It applies to the whole install, so set it only when everyone who can add a channel or a webhook is trusted. |
-| `GUARD_*`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | Sign-in rate limits and an optional captcha: see [Abuse protection and rate limits](/configuration/rate-limits). |
+| `GUARD_WINDOW_MS` | The window the sign-in limits count over, in milliseconds. `900000` (15 minutes) when unset. |
+| `GUARD_OTP_REQUEST_EMAIL`, `GUARD_OTP_REQUEST_IP`, `GUARD_OTP_VERIFY_EMAIL`, `GUARD_OTP_VERIFY_IP`, `GUARD_LOGIN_EMAIL`, `GUARD_LOGIN_IP`, `GUARD_REGISTER_EMAIL`, `GUARD_REGISTER_IP`, `GUARD_FORGOT_EMAIL`, `GUARD_FORGOT_IP`, `GUARD_RESEND_ACTIVATION_EMAIL`, `GUARD_RESEND_ACTIVATION_IP`, `GUARD_PASSWORD_CHANGE_EMAIL`, `GUARD_PASSWORD_CHANGE_IP`, `GUARD_EMAIL_CHANGE_EMAIL`, `GUARD_EMAIL_CHANGE_IP`, `GUARD_IDENTITY_LINK_EMAIL`, `GUARD_IDENTITY_LINK_IP` | Each sign-in action's limit per email address and per IP address within that window. `0` turns that count off. The defaults are in [Sign-in rate limits](/configuration/rate-limits#sign-in-rate-limits). |
+| `GUARD_CAPTCHA_ACTIONS`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | The optional captcha, and the actions that ask for it: see [Add a captcha](/configuration/rate-limits#add-a-captcha). |
 
 ## Email
 
@@ -173,7 +175,7 @@ Each network's developer app variables, redirect URI and setup page are on [Chan
 | TikTok Business | `TIKTOK_BUSINESS_CLIENT_ID`, `TIKTOK_BUSINESS_CLIENT_SECRET` |
 | YouTube | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` |
 | Google Business Profile | `GOOGLE_GMB_CLIENT_ID`, `GOOGLE_GMB_CLIENT_SECRET`, or the YouTube client when unset |
-| Pinterest | `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET` |
+| Pinterest | `PINTEREST_CLIENT_ID`, `PINTEREST_CLIENT_SECRET`, and optionally `PINTEREST_API_URL` |
 | Discord | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_BOT_TOKEN_ID` |
 | Slack | `SLACK_ID`, `SLACK_SECRET` |
 | Telegram | `TELEGRAM_TOKEN`, `TELEGRAM_BOT_NAME` |
@@ -189,6 +191,8 @@ Each network's developer app variables, redirect URI and setup page are on [Chan
 | Skool | `EXTENSION_ID`, and optionally `EXTENSION_STORE_URL`: see [Chrome extension](/configuration/chrome-extension) |
 
 Kick's secret is `KICK_SECRET`, and Dribbble's variables are spelled with three `b` characters.
+
+`PINTEREST_API_URL` sends every Pinterest call, the sign-in's token exchange included, to another host, such as `https://api-sandbox.pinterest.com`: an app with Trial access may create Pins only there, and a token from one host does not work on the other. Unset, calls go to `https://api.pinterest.com`.
 
 ### Farcaster
 
@@ -234,6 +238,7 @@ Details: [MCP on your server](/configuration/mcp).
 | `HUBSPOT_OAUTH_CLIENT_ID` | The client id of an OAuth app (**Settings > Developers**) for HubSpot agents. HubSpot sends no client secret, so this one app signs in with PKCE instead, gets a refresh token, and OAuth discovery is also answered at the root of the MCP address's domain. That root has to reach the backend, so it works only with the backend at the root of a host of its own (`NEXT_PUBLIC_OVERRIDE_BACKEND_URL`). Unset, nothing HubSpot-specific is served. |
 | `HUBSPOT_APP_CLIENT_ID`, `HUBSPOT_APP_CLIENT_SECRET` | The client id and secret of the HubSpot app itself (HubSpot project > app > **Auth** tab), not of the OAuth app above. Its redirect URL is `NEXT_PUBLIC_BACKEND_URL` + `/oauth/hubspot/callback`, which finishes the install. With both set, **Settings > Integrations** shows a HubSpot card with the install link. Set them on the backend. |
 | `OPENAI_APP_CHALLANGE` | The domain verification string OpenAI gives you, served at `/.well-known/openai-apps-challenge`. The misspelling is the name the code reads. |
+| `MUSE_CHALLENGE` | The challenge token Muse gives you to verify an MCP connector. PostQueen serves `muse-challenge=` + the token at `/.well-known/muse-challenge/` + the token. |
 | `MCP_ONLY` | Serves only MCP and its OAuth routes, for an instance that exists for that alone. The web app and the public API stop working on it. |
 | `AGENT_API_KEY` | Secret for `POST /public/agent`, which turns a text brief into a post. Unset, the route refuses every request. |
 | `ENTERPRISE_SECRET` | Key for a few provisioning routes used by reseller integrations. Unset, they refuse every request. If you set it, use a value of its own. |
@@ -243,7 +248,7 @@ Details: [MCP on your server](/configuration/mcp).
 | Variable | What it does |
 |---|---|
 | `OPENAI_API_KEY` | Turns on the AI Copilot, AI images, the AI rewrite in the composer and the other OpenAI-backed features. Without it the Copilot answers "AI features are not configured on this installation." |
-| `TAVILY_API_KEY` | Gives the Copilot a web search tool. Optional. |
+| `TAVILY_API_KEY` | Lets **AI post** (Write a post with AI) search the web on the topic before it writes the draft. Optional: without it the draft is written from the request alone. The AI Copilot has no web search. |
 | `COPILOTKIT_TELEMETRY_DISABLED` | `true` or `1` stops the Copilot's runtime (CopilotKit) from reporting its usage to CopilotKit. The official image sets it; set it yourself when you run from source. `DO_NOT_TRACK` works too. |
 | `EVOLINK_API_KEY` | Turns on the **Seedance 2.0 (Audio + Video)** video type, made through [EvoLink](https://evolink.ai). This key is all it needs. |
 | `ELEVENSLABS_API_KEY`, `FAL_KEY` | Together with `OPENAI_API_KEY`, they turn on the **Image Text Slides** video type: OpenAI writes the slides, [fal](https://fal.ai) draws a picture for each and [ElevenLabs](https://elevenlabs.io) reads them aloud. It also needs ffmpeg, which the image ships. Note the spelling `ELEVENSLABS`. |
@@ -281,7 +286,7 @@ A private install needs none of this: without both Stripe keys there is no billi
 
 ## Short links
 
-Setup: [Short links](/configuration/short-links). The first one configured in this order wins: `DUB_TOKEN` (with `DUB_API_ENDPOINT`, `DUB_SHORT_LINK_DOMAIN`), `SHORT_IO_SECRET_KEY` (with `SHORT_IO_SHORT_LINK_DOMAIN`), `KUTT_API_KEY` (with `KUTT_API_ENDPOINT`, `KUTT_SHORT_LINK_DOMAIN`), `LINK_DRIP_API_KEY` (with `LINK_DRIP_API_ENDPOINT`, `LINK_DRIP_SHORT_LINK_DOMAIN`).
+Setup: [Short links](/configuration/short-links). The first one configured in this order wins: `DUB_TOKEN` (with `DUB_API_ENDPOINT`, `DUB_SHORT_LINK_DOMAIN`), `SHORT_IO_SECRET_KEY` (with `SHORT_IO_SHORT_LINK_DOMAIN`, `short.io` when unset), `KUTT_API_KEY` (with `KUTT_API_ENDPOINT`, `KUTT_SHORT_LINK_DOMAIN`), `LINK_DRIP_API_KEY` (with `LINK_DRIP_API_ENDPOINT`, `LINK_DRIP_SHORT_LINK_DOMAIN`).
 
 ## Newsletter for new sign-ups
 
@@ -328,6 +333,7 @@ All optional.
 | `NEXT_PUBLIC_TRACKING_TRIAL` | The label of the Google Ads conversion for a started trial. Needs `NEXT_PUBLIC_GTM_ID` set to the Google Ads id (`AW-...`); with a container or Google Analytics id no conversion is sent. When the checkout returns to the app, the browser sends it once per person, worth the plan's listed price in USD (VAT included) when the checkout was started in the same tab, with the person's email hashed (SHA-256) for enhanced conversions, which you turn on for the conversion in Google Ads. Only relevant with billing. |
 | `NEXT_PUBLIC_TRACKING_SUBSCRIBE` | The label of the Google Ads conversion for a plan paid at once, without a trial. The same rules as `NEXT_PUBLIC_TRACKING_TRIAL`, once per person. Unset, it is not sent. |
 | `NEXT_PUBLIC_TRACKING_PURCHASE` | The label of the Google Ads conversion for a paid credits pack, worth the pack's price. The same rules as `NEXT_PUBLIC_TRACKING_TRIAL`, but once per checkout, and only when the checkout was started in the same tab. Unset, it is not sent. |
+| `SLACK_SALES_WEBHOOK_URL` | A Slack incoming webhook that gets a card for every sale, renewal, refund and dispute. Only relevant with billing. Unset, nothing is sent. |
 | `SLACK_ALERT_WEBHOOK_URL` | A Slack incoming webhook for warnings about limits that are the install's, not a channel's. Unset, nothing is sent. Once a day, with `RUN_CRON`, PostQueen counts the TikTok accounts that posted through this install in the last 24 hours, and from half of TikTok's daily cap of 300 it posts a warning there. When X refuses a post because the install's X API credit balance is empty, or its usage cap for the billing cycle is reached, it warns at once, the same warning at most once an hour. YouTube uploads are counted against the 100 a day YouTube allows a project, from midnight Pacific time, with a warning at 50 and at 80. When OpenAI, fal, ElevenLabs or EvoLink refuses the install's own account (an empty balance, a spending limit or a key it no longer takes), and when Resend's daily or monthly sending quota is used up, it warns the same way, at most once an hour. |
 
 Each ads tag stays off until its own id is set. None of them (Meta, X, LinkedIn, TikTok, Google), and not DataFast either, loads on a page whose address carries a secret: reset, activation and connect links, OAuth callbacks and consent, unsubscribe, data deletion, post previews, and any page with `?code=`, `?state=`, `?token=` and the like. A tag's script comes from the app when its id was set where the frontend was built, and from the platform's own address otherwise, as with the official image.
