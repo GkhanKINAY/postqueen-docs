@@ -65,6 +65,7 @@ Wait the number of seconds in `Retry-After` before you send the next request. Re
 | `401` | The key or token is missing or not valid, or the workspace has no subscription. See [401 messages](#401-messages). |
 | `402` | The workspace is at its plan's channel limit, when you connect a channel, or its credits do not cover the work: a video you generate, or a post to X when you schedule it or post it now. See [Error bodies](#error-bodies). |
 | `404` | The post, media or channel is not in your workspace or was deleted, or the video generator does not exist. Check the id. |
+| `406` | A feature held back until the free trial ends, where the trial holds it back: connecting X, or a Seedance video. PostQueen Cloud holds nothing back during the trial today, so it does not answer this. The message says how to end the trial. |
 | `409` | Another video request with the same `Idempotency-Key` is starting at this moment. Send it again in a few seconds. |
 | `413` | The JSON body of `POST /posts` is over about 100 kB. Upload files first and send their `id` and `path`, not file data. |
 | `422` | The AI provider's safety system refused a video prompt, and the message says why: change the prompt. Or an `Idempotency-Key` was already used with a different request. |

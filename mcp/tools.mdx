@@ -136,15 +136,16 @@ Creates posts: a draft, a post scheduled for a time, or a post that goes out now
 |---|---|---|---|
 | `socialPost` | list | Yes | One entry per post, each with the fields below |
 | `integrationId` | string | Yes | The channel's `id` |
-| `isPremium` | boolean | Yes | Whether the X account has Premium. `false` for other networks |
+| `isPremium` | boolean | No | Ignored. Whether an X account has Premium comes from the channel's X Verified status, stored when it was connected |
 | `date` | string | Yes | When to publish, in UTC |
 | `type` | string | Yes | `draft`, `schedule` or `now` |
 | `shortLink` | boolean | Yes | Whether to shorten the links in the text. PostQueen has no link shortener set up today, so links stay as written either way |
 | `postsAndComments` | list | Yes | The post, then its comments or thread items. Each has `content` (HTML: `p`, `h1` to `h3`, `strong`, `u`, `ul`, `li`, and `img` where the network's rules say pictures go inside the content), `attachments` (a list of media, each a `path` or an object, see below) and an optional `delay`, the minutes to wait after the item before it |
 | `settings` | list | Yes | The network's settings as `key` and `value` pairs, from `integrationSchema`. An empty list when it needs none |
 
-**Returns** `output`, a list of `postId` and `integration` for each post it created. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A post to a channel that is switched off, needs a reconnect or was never finished connecting is saved. At its time it fails, and PostQueen sends the notice that says how to fix the channel. `integrationList` flags such channels.
+**Returns** `output`, a list of `postId`, `integration` and `previewUrl` for each post it created. `previewUrl` is the post's public preview page, the one **Preview Post** in the calendar opens, to share with the user. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A post to a channel that is switched off, needs a reconnect or was never finished connecting is saved. At its time it fails, and PostQueen sends the notice that says how to fix the channel. `integrationList` flags such channels.
 
+- Every entry of `socialPost` is checked before any is saved, and then each is saved on its own, in order. If saving one still fails after the checks, the entries before it stay created and the call ends with an error. List your posts with `postsListTool` before you try again, so they are not created twice.
 - Settings and length are checked for scheduled posts and posts that go out now. Over MCP, a draft is saved even when a required setting is missing, so add it before the draft is scheduled. The CLI and the API check a draft's settings too.
 - The `content` of each item is at most 1,000,000 characters.
 - A workspace can schedule 300 posts an hour this way, each channel and time one post, drafts included. A call bigger than what is left creates nothing and says how many are left: see [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp).
