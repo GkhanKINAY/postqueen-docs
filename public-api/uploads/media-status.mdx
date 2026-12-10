@@ -4,12 +4,15 @@ description: "Check whether an uploaded video has finished processing and is rea
 openapi: "GET /media/{id}/status"
 ---
 
-Both upload endpoints answer a video with `"status": "processing"` while PostQueen prepares it, which takes from a few seconds to a few minutes. Ask again with the media `id` until `status` changes:
+Both upload endpoints answer a video with `"status": "processing"` while PostQueen prepares it, which takes from a few seconds to a few minutes. Ask again with the media `id` until `status` changes. Then decide by `ready`, which says whether the file can go on a post now:
 
-| Status | What to do |
-|---|---|
-| `processing` | Wait a few seconds and ask again |
-| `ready` | Put it on a post, with the `id` and `path` from **this** answer: a converted file has a new path |
-| `failed` | Read `processingError`, then upload another file |
+| `status` | `ready` | What to do |
+|---|---|---|
+| `processing` | `false` | Wait a few seconds and ask again |
+| `ready` | `true` | Put it on a post, with the `id` and `path` from **this** answer: a converted file has a new path |
+| `failed` | `true` | An MP4 whose conversion failed. The original file stays at the same `path` and is published as uploaded, so put it on a post. `warning` says so |
+| `failed` | `false` | The file cannot be used. `error` says why, from `processingError` when there is one. Upload another file |
+
+`status` is the file's processing state and `ready` whether it can be posted, so the two disagree only for that MP4.
 
 An id that is not in your workspace answers `404 Media not found`.

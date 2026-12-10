@@ -4,7 +4,7 @@ description: "The hourly limits per workspace, what a 429 means, and the status 
 icon: "gauge"
 ---
 
-Four endpoints have an hourly limit. Every other endpoint has none. The limits count per workspace: your API key, every OAuth app your workspace approved, the CLI and the SDK all draw on the same allowance. `POST /oauth/register` is the exception: it counts per client address.
+Five endpoints have an hourly limit. Every other endpoint has none. The limits count per workspace: your API key, every OAuth app your workspace approved, the CLI and the SDK all draw on the same allowance. `POST /oauth/register` and `POST /oauth/token` are the exceptions: they count per client address.
 
 ## Rate limits
 
@@ -14,6 +14,7 @@ Four endpoints have an hourly limit. Every other endpoint has none. The limits c
 | `POST /upload` | 300 |
 | `POST /upload-from-url` | 300, counted apart from `POST /upload`. An agent's uploads from a URL over MCP count here too |
 | `POST /oauth/register` | 60 from one client address, whatever the workspace |
+| `POST /oauth/token` | 120 from one client address, whatever the workspace |
 | Everything else | No limit |
 
 The posting limit counts requests, not posts. One request can carry many channels and a whole thread and counts once, so put the posts of one run in one request instead of sending them one by one. The limit does not depend on the plan, and no plan has a monthly post limit.

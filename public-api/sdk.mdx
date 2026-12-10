@@ -280,7 +280,7 @@ Every other endpoint is a plain HTTPS call with the same header. Send the key on
 ```typescript media-status.ts
 const API = '{{apiBase}}';
 
-type MediaStatus = { id: string; path: string; status: 'ready' | 'processing' | 'failed'; processingError: string | null };
+type MediaStatus = { id: string; path: string; status: 'ready' | 'processing' | 'failed'; processingError: string | null; ready: boolean; warning?: string; error?: string };
 
 async function mediaStatus(id: string): Promise<MediaStatus> {
   const res = await fetch(`${API}/media/${id}/status`, {

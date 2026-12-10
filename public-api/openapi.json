@@ -2220,7 +2220,7 @@
           "Media"
         ],
         "summary": "Get media status",
-        "description": "Whether an uploaded file is ready to put on a post. A video answers the upload endpoints with `status: \"processing\"` and is ready a few seconds to a few minutes later, possibly with a new `path`. Use the `path` this returns once `status` is `ready`. `failed` carries the reason in `processingError`. An MP4 whose conversion failed answers `failed` too, but its original file stays in the library at the same `path` and can go on a post as it is: it is published as uploaded. Any other video that failed was removed. (MCP's `mediaStatusTool` reports that MP4 as `ready`, with a warning.)",
+        "description": "Whether an uploaded file is ready to put on a post: read `ready`. A video answers the upload endpoints with `status: \"processing\"` and is ready a few seconds to a few minutes later, possibly with a new `path`. Use the `path` this returns once `ready` is `true`. An MP4 whose conversion failed answers `status: \"failed\"` with `ready: true` and a `warning`: its original file stays in the library at the same `path` and can go on a post as it is, published as uploaded. Any other file that failed answers `ready: false`, with the reason in `error`. Any other video that failed was removed. `status` and the other fields of the media row are answered as they are. (MCP's `mediaStatusTool` reports that MP4 as `ready`, with the same warning.)",
         "operationId": "getMediaStatus",
         "parameters": [
           {
@@ -2235,7 +2235,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The media row",
+            "description": "The media row, with `ready`, and `warning` or `error` for a file that failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -2281,6 +2281,18 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "ready": {
+                      "type": "boolean",
+                      "description": "Whether the file can go on a post now: `true` for a ready file and for an MP4 whose conversion failed, `false` while it is processing and for a file that cannot be used"
+                    },
+                    "warning": {
+                      "type": "string",
+                      "description": "Only for an MP4 whose conversion failed: `Converting it for the platforms failed, the original file was kept and will be used for publishing`"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Only for a failed file that cannot be used: the reason, from `processingError`, or `Processing failed and the original file cannot be used` when there is none"
                     }
                   }
                 },
@@ -2292,7 +2304,8 @@
                   "thumbnail": "https://cdn.example.com/f6g7h8i9j0.jpg",
                   "alt": null,
                   "status": "ready",
-                  "processingError": null
+                  "processingError": null,
+                  "ready": true
                 }
               }
             }
@@ -3305,7 +3318,7 @@
             }
           },
           "400": {
-            "description": "`This channel needs to be refreshed`: reconnect the channel",
+            "description": "`This channel needs to be refreshed`: the channel cannot be read until it is reconnected",
             "content": {
               "application/json": {
                 "schema": {
@@ -3332,6 +3345,20 @@
                   "statusCode": 404,
                   "message": "Channel not found",
                   "error": "Not Found"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`The network did not answer just now. Try again shortly.`: the network did not answer when PostQueen renewed the channel's sign-in. The channel stays as it was",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NestError"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "The network did not answer just now. Try again shortly."
                 }
               }
             }
@@ -4000,7 +4027,7 @@
           "OAuth"
         ],
         "summary": "Get an access token",
-        "description": "Exchanges the code from your callback for a `pos_` access token, or answers a refresh for an app made under Connections > OAuth apps. Call it from your server. Send the client secret in the body, or the id and secret as HTTP Basic in `Authorization`. The body may be JSON or form-encoded. A public client registered with `token_endpoint_auth_method: none` sends no secret and proves itself with `code_verifier`. The code works once, for 10 minutes.\n\nThe token does not expire. It stops working when the person revokes the app under **Connections > Approved Apps**, when they leave the workspace, are disabled or delete their account, or when they approve the app again in the same workspace (the old token stops at that moment, before the new code is exchanged). An app made under Connections > OAuth apps also gets a `refresh_token` and an `expires_in` of ten years, for clients that expect them. The refresh token is the access token itself: the `refresh_token` grant hands the same token back, and it stops working when the access token does. A registered client gets neither field, and its `refresh_token` grant answers `unsupported_grant_type`.\n\nOn `/public/v1`, send the token in `Authorization`, as it is or after `Bearer `. Outside `/public/v1`; takes no API key.",
+        "description": "Exchanges the code from your callback for a `pos_` access token, or answers a refresh for an app made under Connections > OAuth apps. Call it from your server. Send the client secret in the body, or the id and secret as HTTP Basic in `Authorization`. The body may be JSON or form-encoded. A public client registered with `token_endpoint_auth_method: none` sends no secret and proves itself with `code_verifier`. The code works once, for 10 minutes.\n\nThe token does not expire. It stops working when the person revokes the app under **Connections > Approved Apps**, when they leave the workspace, are disabled or delete their account, or when they approve the app again in the same workspace (the old token stops at that moment, before the new code is exchanged). An app made under Connections > OAuth apps also gets a `refresh_token` and an `expires_in` of ten years, for clients that expect them. The refresh token is the access token itself: the `refresh_token` grant hands the same token back, and it stops working when the access token does. A registered client gets neither field, and its `refresh_token` grant answers `unsupported_grant_type`.\n\nOn `/public/v1`, send the token in `Authorization`, as it is or after `Bearer `. Outside `/public/v1`; takes no API key. Limited to 120 requests an hour from one client address.",
         "operationId": "oauthToken",
         "security": [],
         "servers": [
@@ -4196,6 +4223,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }

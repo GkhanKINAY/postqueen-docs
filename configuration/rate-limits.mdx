@@ -1,6 +1,6 @@
 ---
 title: "Abuse protection and rate limits"
-description: "The sign-in rate limits a self-hosted PostQueen applies by default, how to change them, the Cloudflare Turnstile captcha, passwordless sign-in, the public API and upload caps, and the Farcaster signer routes."
+description: "The sign-in rate limits a self-hosted PostQueen applies by default, how to change them, the Cloudflare Turnstile captcha, passwordless sign-in, the public API and upload caps, and the per-address limits on the OAuth, password reset, activation, provider sign-in and Farcaster routes."
 icon: "gauge"
 ---
 
@@ -22,6 +22,8 @@ Each protected action is counted twice over a rolling 15-minute window: once per
 | Changing the email address | `email_change` | 5 | 20 |
 | Linking another sign-in method to an account | `identity_link` | 5 | 20 |
 
+Entering a one-time code has one more count: 20 codes a day for one email address from one IP address. It counts over a rolling 24 hours, and a right code starts it again, so it counts wrong codes, not sign-ins. It is keyed by the email address and the IP address together, so nobody else's attempts can use up the allowance of the person whose address it is. It is checked before the per-email count, so requests from a sender past its day no longer add to that count, and a refused attempt is not counted, so going on does not make the day longer.
+
 The sign-in limits are loose on purpose: they stop credential stuffing and mail bombing, and an office behind one shared address should never reach them.
 
 With `REDIS_URL` set, as in every standard install, the counters live in Redis and are shared by every backend. Without Redis, each process counts on its own. The backend logs which at start, for example `Abuse guard using Redis counters (shared across instances)`. If Redis becomes unreachable, requests are let through rather than locking everyone out.
@@ -41,6 +43,8 @@ GUARD_IDENTITY_LINK_IP=20
 ```
 
 `GUARD_WINDOW_MS` is the window in milliseconds. `0` turns off that count, so `GUARD_LOGIN_IP=0` stops counting sign-ins per IP while still counting them per email.
+
+The daily count of codes has its own variable, `GUARD_OTP_VERIFY_EMAIL_IP_DAILY`, 20 by default. Its window is always 24 hours, whatever `GUARD_WINDOW_MS` says, and `0` turns it off.
 
 <Warning>
 A value that is not a whole number falls back to the default without a warning, so a typo keeps the old limit. Test a change rather than assume it took.
@@ -91,15 +95,28 @@ Separate from the sign-in limits, three hourly caps apply per workspace:
 
 They are counted separately, so a folder of files added to the media library never uses up the posting cap, and an agent planning a month at once does not use up the API's. The other public API routes and posts made in the app are not counted. With Redis, the counts are shared by every backend. A request over the cap is answered with `429`: see [Limits and errors](/public-api/limits-and-errors).
 
-## OAuth client registration
+## OAuth registration and tokens
 
-MCP clients such as Claude.ai and Cursor register themselves as OAuth apps at `POST /oauth/register`, which anyone can reach. It is limited per client address, not per workspace:
+MCP clients such as Claude.ai and Cursor register themselves as OAuth apps at `POST /oauth/register`, and every OAuth app exchanges its code for a token at `POST /oauth/token`. Anyone can reach both, so each is limited per client address, not per workspace:
 
 | Variable | What it counts | Default |
 |---|---|---|
 | `OAUTH_REGISTER_LIMIT` | Registrations from one client address | 60 per hour |
+| `OAUTH_TOKEN_LIMIT` | Token requests from one client address: code exchanges and refreshes | 120 per hour |
 
-Over it, the route answers `429`. Web clients register all their users from a few addresses, so raise it if many people connect the same web client at once. `0` or an empty value means the default.
+Over either, the route answers `429`. Web clients register and sign in all their users from a few addresses, so raise them if many people connect the same web client at once. `0`, an empty value or anything that is not a whole number means the default.
+
+## Password reset, activation and provider sign-in
+
+Three more routes anyone can reach are limited per client address, with numbers fixed in the code:
+
+| Route | Limit |
+|---|---|
+| `POST /auth/forgot-return`, which sets the new password from a reset link | 30 per hour |
+| `POST /auth/activate`, which confirms a new account from its activation link | 30 per hour |
+| `POST /auth/oauth/:provider/exists`, which every sign-in with Google or another provider passes once, as does linking one under **Settings > Account** | 120 per hour |
+
+Over the limit, the route answers `429`.
 
 ## Farcaster signer routes
 
@@ -110,7 +127,9 @@ Connecting Farcaster uses two public routes: one creates a Neynar managed signer
 | `POST /auth/farcaster/signer`, which creates a signer at Neynar | 30 per hour |
 | `GET /auth/farcaster/signer`, which the approval window checks every two seconds | 1,000 per hour |
 
-The client address is the **last** entry of the `X-Forwarded-For` header, the one added by the nginx inside the container, so a client cannot choose its own count by sending the header. Behind a reverse proxy of your own, that last entry is the proxy's address as the container sees it. Everyone then shares one count, which allows 30 new Farcaster connections per hour across the whole install.
+## Which address counts
+
+The per-IP sign-in counts and every limit per client address on this page count the same address. The backend reads `X-Forwarded-For` from the right and skips loopback, link-local and private addresses, such as the nginx inside the container and a reverse proxy on your own network, so it counts the first public address, the one your outermost proxy saw. A client cannot choose its own count by writing the header. A proxy or CDN on a public address counts as the client itself, so everyone arriving through it shares one count: for Farcaster, 30 new connections per hour across the whole install.
 
 ## Related
 

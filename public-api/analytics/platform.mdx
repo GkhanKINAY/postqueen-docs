@@ -41,5 +41,6 @@ Instagram splits some metrics by content type and by followers and non-followers
 | Answer | What it means |
 |---|---|
 | `404 Channel not found` | No channel with that id in your workspace. A network name or a display name lands here too |
-| `400 This channel needs to be refreshed` | The token expired and could not be renewed, or a permission is missing. Reconnect the channel |
+| `400 This channel needs to be refreshed` | The channel cannot be read until it is reconnected. When its sign-in has expired, or the network refuses the read, PostQueen first renews the sign-in once where the network allows it. A renewal the network refuses marks the channel to be reconnected (`refreshNeeded` in [List channels](/public-api/integrations/list)) and sends the reconnect notice. A missing permission answers this too. Reconnect the channel |
+| `503 The network did not answer just now. Try again shortly.` | The network did not answer when PostQueen renewed the channel's sign-in. The channel stays as it was. Ask again in a few minutes |
 | `200` with `[]` | The network has no channel metrics in PostQueen, or it answered with nothing PostQueen could read |
