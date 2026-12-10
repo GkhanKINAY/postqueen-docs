@@ -28,5 +28,5 @@ curl -X POST "{{apiBase}}/integration-trigger/YOUR_CHANNEL_ID" \
 The tools of every network, and what each returns, are on [Provider tools](/public-api/integrations/provider-tools).
 
 <Note>
-When the network refuses the call, the answer is a plain `500 Unexpected error`, without the network's own message. Check `data` against the tool's `dataSchema` first. `401 Channel disconnected due to expired token` means the channel has to be connected again.
+When the network refuses the call, the answer is a plain `500 Unexpected error`, without the network's own message. Check `data` against the tool's `dataSchema` first. When the channel's sign-in has expired, PostQueen renews it once where the network allows it and runs the tool again. `401 Channel disconnected due to expired token` means the renewal failed and the channel has to be connected again, as does a `401` that says the network refused the channel. `503 The network did not answer just now. Try again shortly.` means the network did not answer the renewal: the channel needs no reconnect.
 </Note>

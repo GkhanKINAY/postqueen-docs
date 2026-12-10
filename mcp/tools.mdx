@@ -124,7 +124,7 @@ Runs one of a network's helpers to look up a value a setting needs, such as a li
 | `methodName` | string | Yes | A `methodName` from the `tools` that `integrationSchema` returned |
 | `dataSchema` | list | Yes | The helper's inputs as `key` and `value` pairs. An empty list when it takes none |
 
-**Returns** `output`, whatever the network answered: usually a list of `id` and `name` pairs. If the channel's sign-in has expired, the tool tries to renew it. When that fails, the channel is marked to be reconnected and the tool says so. A channel that was deleted answers `Integration not found, use integrationList to get a valid integration id`.
+**Returns** `output`, whatever the network answered: usually a list of `id` and `name` pairs. If the channel's sign-in has expired, the tool renews it once where the network allows it. A failed renewal marks the channel to be reconnected, and the tool says so. When the network does not answer the renewal, the channel stays as it is and the tool says to try again shortly. When the network still refuses the channel, the tool says it has to be reconnected. A channel that was deleted answers `Integration not found, use integrationList to get a valid integration id`.
 
 ## Posts
 
@@ -166,7 +166,7 @@ Lists your posts between two dates, whatever their state.
 | `endDate` | string | Yes | End of the window, in UTC |
 | `customer` | string | No | A customer ID, to list only posts on that customer's channels |
 
-**Returns** `output.posts`, each with `id`, `publishDate` (UTC), `state` (`QUEUE`, `DRAFT`, `PUBLISHED` or `ERROR`), `error` (why a post with the `ERROR` state failed, `null` otherwise), `content`, `settings`, `group`, `integrationId`, `platform` and `integrationName`.
+**Returns** `output.posts`, each with `id`, `publishDate` (UTC), `state` (`QUEUE`, `DRAFT`, `PUBLISHED` or `ERROR`), `error` (why a post with the `ERROR` state failed, as a sentence that names the network and the channel when the channel stopped it, `null` otherwise), `content`, `settings`, `group`, `integrationId`, `platform` and `integrationName`.
 
 ### `postReadTool`
 
@@ -245,7 +245,7 @@ Totals for the posts you published in the window.
 | `integrationId` | string | No | One channel's `id` |
 | `platform` | string | No | One network, such as `instagram` |
 
-**Returns** `output` with `syncing`, `date`, `posts` (how many), `reactions`, `comments`, `impressions` and `notes`.
+**Returns** `output` with `syncing`, `date`, `posts` (how many), `reactions`, `comments`, `impressions`, `channels` (posts and impressions per channel), `weekdays` (posts by UTC publish weekday, Monday first), `engagementMix` (reactions and comments of the posts that report them, `null` when none does) and `notes`.
 
 ### `analyticsPostsTool`
 
