@@ -101,7 +101,7 @@ At start, after `Backend started successfully on port 3000`, the backend checks 
     Publishing runs in the orchestrator, through Temporal. Check that the `temporal` container is healthy (`docker compose ps`) and that `TEMPORAL_ADDRESS` points at it. Both the backend and the orchestrator must reach it. Running from source, `pnpm run dev-backend` starts no orchestrator: use `pnpm run dev`.
   </Accordion>
   <Accordion title="Posts that failed to schedule are never picked up">
-    `RUN_CRON` is not set, so the recurring recovery workflow never started. Set `RUN_CRON=true` on one backend. The Helm chart does not set it.
+    `RUN_CRON` is not set, so the recurring recovery workflow never started. Set `RUN_CRON=true` on one backend. Helm chart 1.1.17 and newer set it; older charts do not.
   </Accordion>
   <Accordion title="A post failed">
     Open the post in the calendar: the error the network returned is on the post. See [A post did not go out](/troubleshooting/post-failed).
