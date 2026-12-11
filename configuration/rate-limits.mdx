@@ -21,6 +21,7 @@ Each protected action is counted twice over a rolling 15-minute window: once per
 | Changing the password | `password_change` | 5 | 20 |
 | Changing the email address | `email_change` | 5 | 20 |
 | Linking another sign-in method to an account | `identity_link` | 5 | 20 |
+| Signing out of all devices | `sign_out_all` | 5 | 20 |
 
 Entering a one-time code has one more count: 20 codes a day for one email address from one IP address. It counts over a rolling 24 hours, and a right code starts it again, so it counts wrong codes, not sign-ins. It is keyed by the email address and the IP address together, so nobody else's attempts can use up the allowance of the person whose address it is. It is checked before the per-email count, so requests from a sender past its day no longer add to that count, and a refused attempt is not counted, so going on does not make the day longer.
 

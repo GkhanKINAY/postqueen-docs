@@ -13,6 +13,12 @@ keywords:
 
 Each release below lists what you notice: new features, changed behavior and fixes. Security fixes are named without the details. A line that starts with **Self-hosting:** concerns only PostQueen on your own server. Subscribe to this page's RSS feed to hear about the next one.
 
+<Update label="v3.6.196" description="11 December 2026">
+- **Account:** **Settings > Account** has a **Sign out of all devices** card. It signs you out on every other browser and device, and you stay signed in where you chose it. Apps you approved through sign-in, the API key and the PostQueen extension in Chrome keep working: revoke apps under **Approved Apps** and rotate the key under **API Keys**. Changing your password now keeps the browser you changed it in signed in, as "Password updated. Other sessions were signed out." says, instead of signing it out right after. See [Settings](/using/settings#sign-out-of-all-devices).
+- **MCP:** when `integrationSchedulePostTool` or one of eleven other tools fails for a reason inside PostQueen, such as its database, the agent gets a fixed sentence instead of the internal error text, for example "PostQueen could not save this post." Refusals still carry their own message. See [MCP tools](/mcp/tools#when-a-tool-fails).
+- **Self-hosting:** new optional settings `GUARD_SIGN_OUT_ALL_EMAIL` (default 5) and `GUARD_SIGN_OUT_ALL_IP` (default 20) limit **Sign out of all devices** per account email and per IP address in the 15-minute window of the sign-in limits: see [Abuse protection and rate limits](/configuration/rate-limits). No migration runs.
+</Update>
+
 <Update label="v3.6.195" description="10 December 2026">
 - **Teams:** a copied invite link opened while signed out now asks before you join, once you have signed in or created an account, just as a link opened while signed in does. The question names the workspace and the member who invited you: "Join *workspace*?" and "*Inviter* invited you to the *workspace* workspace on PostQueen. Join it only if you expected this invitation." An emailed invite opened while signed out still joins when its address signs in. See [Team](/using/team).
 - **Sign-in:** one email address takes at most 20 wrong sign-in codes a day from one IP address, and a right code starts the count again. Linking a Google account in **Settings > Account** no longer shows "Invalid link session" right after "Account connected", and confirming a new email address sends the confirmation once. See [Sign-in troubleshooting](/troubleshooting/sign-in).
