@@ -101,7 +101,7 @@ Temporal runs the schedule, and the orchestrator runs its workers. See [Self-hos
 | `TEMPORAL_NAMESPACE` | Temporal namespace. Default `default`. |
 | `TEMPORAL_TLS` | `true` for a server behind TLS, such as Temporal Cloud. |
 | `TEMPORAL_API_KEY` | API key for Temporal Cloud. |
-| `RUN_CRON` | Set on **one** backend: at start it launches the recurring workflows, which recover posts that failed to schedule, sync analytics, settle billing and, every six hours, start the sign-in renewal again for any Threads or Instagram (Standalone) channel that is still connected and whose renewal has stopped. Unset, none of them runs. The Compose file sets it; the Helm chart does not. |
+| `RUN_CRON` | Set on **one** backend: at start it launches the recurring workflows, which recover posts that failed to schedule, sync analytics, settle billing and, every six hours, start the sign-in renewal again for any Threads or Instagram (Standalone) channel that is still connected and whose renewal has stopped. Unset, none of them runs. The Compose file and Helm chart 1.1.17 and newer set it; older charts do not. |
 | `ACCOUNT_PURGE_MODE` | The daily purge of what deleted workspaces and users leave behind, three days after deletion. `dry-run` logs what it would remove, `on` removes it, anything else (the default) is off. Independent of `RUN_CRON`. |
 | `ACCOUNT_PURGE_HOLD` | Workspace or user ids the purge leaves alone, separated by commas. |
 | `PRISMA_MIGRATE` | How the schema is applied at start. Unset, empty, `false`, `False`, `FALSE` or `0` runs `prisma db push --accept-data-loss`; any other value runs `prisma migrate deploy`. See [Backups and upgrades](/installation/backups-and-upgrades#where-the-schema-changes). |
