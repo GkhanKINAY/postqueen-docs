@@ -271,6 +271,8 @@ async function main() {
 main();
 ```
 
+An answer that is not JSON, such as a gateway's error page, makes every method but `deletePost()` reject with a `SyntaxError`, and a network failure makes any call reject with a `FetchError`. Catch those as well.
+
 `post()` counts against the 30 `POST /posts` requests a workspace can send in an hour, refused calls included, and `upload()` against 300 uploads an hour. Put several channels in one `post()` call rather than one call per channel. What each status code means is on [Limits and errors](/public-api/limits-and-errors).
 
 ## Calls the SDK does not wrap

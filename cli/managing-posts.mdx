@@ -100,7 +100,7 @@ Pass a helper's inputs with `-d` as JSON, for example `-d '{"word":"baking"}'` f
 ```bash
 postqueen posts:create \
   -c "Our spring menu is live. Come by this weekend." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   -i "cmf1abc2d0001"
 ```
 
@@ -111,7 +111,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
 <AccordionGroup>
   <Accordion title="Save a draft" icon="notebook-pen">
     ```bash
-    postqueen posts:create -c "Draft for review" -s "2026-10-01T09:00:00Z" -t draft -i "cmf1abc2d0001"
+    postqueen posts:create -c "Draft for review" -s "2027-06-01T09:00:00Z" -t draft -i "cmf1abc2d0001"
     ```
 
     A draft keeps its date and waits on your calendar until you schedule it with `posts:status`. PostQueen checks a draft's required settings too, so pass them now. The network's rules on length and media are checked only when you schedule it, so a draft that was accepted can still be refused then.
@@ -121,7 +121,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
 
     ```bash
     IMG=$(postqueen upload spring-menu.jpg | tail -n +2 | jq -r '.path')
-    postqueen posts:create -c "Spring menu" -m "$IMG" -s "2026-10-01T09:00:00Z" -i "cmf1abc2d0001"
+    postqueen posts:create -c "Spring menu" -m "$IMG" -s "2027-06-01T09:00:00Z" -i "cmf1abc2d0001"
     ```
 
     A file you uploaded before is in your media library: find its `path` with `postqueen media:list` instead of uploading it again. A video has to finish processing first: see [upload media](/cli/media-upload).
@@ -134,7 +134,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
       -c "Three things we changed in the spring menu." \
       -c "First: every dish now has a smaller size." -m "$IMG" \
       -d 5 \
-      -s "2026-10-01T09:00:00Z" \
+      -s "2027-06-01T09:00:00Z" \
       -i "cmf1abc2d0001"
     ```
 
@@ -148,7 +148,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
     postqueen posts:create \
       -c "Three things we changed in the spring menu." -m "" \
       -c "First: every dish now has a smaller size." -m "$IMG" \
-      -s "2026-10-01T09:00:00Z" \
+      -s "2027-06-01T09:00:00Z" \
       -i "cmf1abc2d0001"
     ```
   </Accordion>
@@ -156,7 +156,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
     List the IDs with commas. Each channel gets its own post:
 
     ```bash
-    postqueen posts:create -c "Open on Sunday this week." -s "2026-10-01T09:00:00Z" -i "bluesky-id,nostr-id"
+    postqueen posts:create -c "Open on Sunday this week." -s "2027-06-01T09:00:00Z" -i "bluesky-id,nostr-id"
     ```
 
     An empty ID, such as the one after a trailing comma in `-i "bluesky-id,"`, is refused before anything is sent.
@@ -167,7 +167,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
     ```bash
     postqueen posts:create \
       -c "<p>Every dish now comes in a smaller size.</p>" \
-      -s "2026-10-01T09:00:00Z" \
+      -s "2027-06-01T09:00:00Z" \
       --settings '{"title":"Our spring menu","type":"posts"}' \
       -i "wordpress-id"
     ```
@@ -184,7 +184,7 @@ To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the c
     ```json campaign.json
     {
       "type": "schedule",
-      "date": "2026-10-01T09:00:00Z",
+      "date": "2027-06-01T09:00:00Z",
       "shortLink": true,
       "tags": [],
       "posts": [
@@ -221,7 +221,7 @@ postqueen posts:list
 Without dates it lists 30 days back to 30 days ahead. Narrow it with `--startDate` and `--endDate` in ISO 8601, and to one customer with `--customer`. The answer is an object with a `posts` list:
 
 ```bash
-postqueen posts:list --startDate "2026-10-01T00:00:00Z" --endDate "2026-10-31T23:59:59Z" \
+postqueen posts:list --startDate "2027-06-01T00:00:00Z" --endDate "2027-06-30T23:59:59Z" \
   | tail -n +2 | jq '.posts[] | {id, state, publishDate, channel: .integration.name}'
 ```
 

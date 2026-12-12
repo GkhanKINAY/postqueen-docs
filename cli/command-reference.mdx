@@ -63,7 +63,7 @@ A login saved in `~/.postqueen/credentials.json` takes priority over both `POSTQ
 | Flag | Default | What it does |
 |---|---|---|
 | `-c, --content` | | The text. Repeat it: the first is the post, each one after it a comment or thread item. Required unless you use `--json`. Text that starts with `-`, such as `-c "-5% off today"`, is taken as text |
-| `-s, --date` | | The publish time in ISO 8601, such as `2026-10-01T09:00:00Z`. Required unless you use `--json` or `-t now`. A time that has already passed publishes at once |
+| `-s, --date` | | The publish time in ISO 8601, such as `2027-06-01T09:00:00Z`. Required unless you use `--json` or `-t now`. A time that has already passed publishes at once |
 | `-i, --integrations` | | Channel IDs from `integrations:list`, separated by commas. Required unless you use `--json`. An empty ID, such as the one after a trailing comma, is refused before anything is sent |
 | `-m, --media` | | Media paths from `postqueen upload` or `media:list`, separated by commas, for the `-c` in the same position. Repeat it along with `-c`, with `-m ""` for an item that has no media |
 | `-t, --type` | `schedule` | `schedule`, `draft` or `now`. `now` publishes at once and needs no `-s`: the CLI sends the current time |
@@ -74,17 +74,17 @@ A login saved in `~/.postqueen/credentials.json` takes priority over both `POSTQ
 
 ```bash
 # A scheduled Bluesky post
-postqueen posts:create -c "Open on Sunday this week." -s "2026-10-01T09:00:00Z" -i "bluesky-id"
+postqueen posts:create -c "Open on Sunday this week." -s "2027-06-01T09:00:00Z" -i "bluesky-id"
 
 # A Bluesky post that goes out now
 postqueen posts:create -c "We are open until 8 tonight." -t now -i "bluesky-id"
 
 # A Bluesky thread, five minutes between the parts
-postqueen posts:create -c "Part one." -c "Part two." -d 5 -s "2026-10-01T09:00:00Z" -i "bluesky-id"
+postqueen posts:create -c "Part one." -c "Part two." -d 5 -s "2027-06-01T09:00:00Z" -i "bluesky-id"
 
 # A WordPress draft with its required settings
 postqueen posts:create -c "<p>Every dish now comes in a smaller size.</p>" -t draft \
-  -s "2026-10-02T08:00:00Z" --settings '{"title":"Our spring menu","type":"posts"}' -i "wordpress-id"
+  -s "2027-06-02T08:00:00Z" --settings '{"title":"Our spring menu","type":"posts"}' -i "wordpress-id"
 ```
 
 The `--json` file format is in [posts and channels](/cli/managing-posts#create-a-post), and the settings each network needs are in [examples by network](/cli/platform-examples).

@@ -30,7 +30,7 @@ Name the channel, the day and the time, and say whether you want a draft. "Draft
 ## Schedule a post
 
 ```text Prompt wrap
-Schedule a Bluesky post for Thursday October 1 at 9:00 UTC: "Our spring menu is live. Come by this weekend."
+Schedule a Bluesky post for Tuesday June 1 at 9:00 UTC: "Our spring menu is live. Come by this weekend."
 ```
 
 <Accordion title="The tool calls" icon="code">
@@ -52,7 +52,7 @@ Bluesky answers with a 300-character limit and `No additional settings required`
     {
       "integrationId": "your-bluesky-channel-id",
       "isPremium": false,
-      "date": "2026-10-01T09:00:00Z",
+      "date": "2027-06-01T09:00:00Z",
       "type": "schedule",
       "shortLink": false,
       "postsAndComments": [
@@ -70,7 +70,7 @@ It returns the new post's `postId`.
 ## Post a thread
 
 ```text Prompt wrap
-Post this as a Bluesky thread on Friday October 2 at 10:00 UTC, with the second part five minutes after the first.
+Post this as a Bluesky thread on Friday June 4 at 10:00 UTC, with the second part five minutes after the first.
 ```
 
 <Accordion title="The tool calls" icon="code">
@@ -82,7 +82,7 @@ Each item after the first in `postsAndComments` becomes a reply in the thread. `
     {
       "integrationId": "your-bluesky-channel-id",
       "isPremium": false,
-      "date": "2026-10-02T10:00:00Z",
+      "date": "2027-06-04T10:00:00Z",
       "type": "schedule",
       "shortLink": false,
       "postsAndComments": [
@@ -123,7 +123,7 @@ Then it saves the draft with the `id` it picked:
     {
       "integrationId": "your-wordpress-channel-id",
       "isPremium": false,
-      "date": "2026-10-02T08:00:00Z",
+      "date": "2027-06-04T08:00:00Z",
       "type": "draft",
       "shortLink": false,
       "postsAndComments": [
@@ -162,7 +162,7 @@ Each tag comes back as a `value` and a `label`, and goes into `settings` the sam
     {
       "integrationId": "your-dev-channel-id",
       "isPremium": false,
-      "date": "2026-09-23T12:00:00Z",
+      "date": "2027-05-26T12:00:00Z",
       "type": "now",
       "shortLink": false,
       "postsAndComments": [
@@ -270,7 +270,7 @@ What do I have scheduled next week? Put the WordPress draft up for review instea
 `postsListTool` lists the posts in the window:
 
 ```json postsListTool
-{ "startDate": "2026-09-28T00:00:00Z", "endDate": "2026-10-05T00:00:00Z" }
+{ "startDate": "2027-05-31T00:00:00Z", "endDate": "2027-06-07T00:00:00Z" }
 ```
 
 `postReadTool` reads the draft in full, then `postSettingsTool` changes one setting. WordPress's `status` is the state the article gets on your WordPress site when PostQueen publishes it: `publish`, `draft`, `pending` or `private`. In PostQueen the post stays a draft until you schedule it.
