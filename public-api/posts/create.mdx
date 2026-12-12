@@ -30,12 +30,12 @@ A post to a channel that is turned off, needs reconnecting or never finished con
 ## Two fields that are easy to miss
 
 - **`image` is required on every item of `value`.** Send `[]` for text only. Leaving it out answers `400` with `posts.0.value.0.image must be an array`.
-- **`group` deletes.** Leave it out for a new post. When it names an existing group, every post of that group that the request does not resend is deleted.
+- **`group` deletes.** Leave it out for a new post. When it names an existing group, every post of that group that the request does not resend is deleted. When `value[0].id` names an existing main post and `group` is left out, PostQueen uses that post's group, so the comments and thread items the request leaves out are deleted too.
 - **`shortLink` changes nothing today.** It is required, but PostQueen has no link shortener set up, so links stay as written with `true` too.
 
 Every field, with its type, is in the body schema on this page.
 
-Media must be uploaded first. A post's media path must end in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.mp4`, and a video must be `ready`: see [Upload a file](/public-api/uploads/upload-file). Each media item can also carry `alt`, its alt text of up to 1000 characters, and `thumbnail`, the URL of a cover picture for a video. A longer `alt` answers `400`.
+Media must be uploaded first. A post's media path must end in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp` or `.mp4`, and a video must be `ready`: see [Upload a file](/public-api/uploads/upload-file). Each media item can also carry `alt`, its alt text of up to 1000 characters, `thumbnail`, the URL of a cover picture for a video, and `thumbnailTimestamp`, the frame of a video to use as its cover, in milliseconds from the start. A longer `alt` answers `400`. A video on TikTok, and on Instagram outside a story, takes its cover from `thumbnailTimestamp`. On an Instagram Reel and on TikTok Business, a `thumbnail` on the same item is used instead.
 
 ## Link to another post
 
@@ -100,7 +100,8 @@ Every status the endpoint returns, and what to do about it, is on [Limits and er
 
 ## Changing or copying a post
 
-- **Change a scheduled post.** Send it again with `value[].id` set to the id of each part you keep, and its `group` from [List posts](/public-api/posts/list) so the parts you leave out are deleted. Use `update` with the post's current `date` to change its text or media without touching the schedule. An `update` with a new `date` moves a scheduled post, and it then publishes at the new time. A date that already passed is refused with `400`: `A scheduled post cannot be moved to a date that already passed. To publish it now, use type 'now', or 'schedule' with that date.` `schedule` with a new `date` moves it too. To change only its settings or only its media, [Update post settings](/public-api/posts/settings) or [Update post attachments](/public-api/posts/attachments) is simpler.
+- **Change a scheduled post.** Send it again with `value[].id` set to the id of each part you keep. The comments and thread items you leave out are deleted, whether you send the post's `group` from [List posts](/public-api/posts/list) or leave it out. Use `update` with the post's current `date` to change its text or media without touching the schedule. An `update` with a new `date` moves a scheduled post, and it then publishes at the new time. A date that already passed is refused with `400`: `A scheduled post cannot be moved to a date that already passed. To publish it now, use type 'now', or 'schedule' with that date.` `schedule` with a new `date` moves it too. To change only its settings or only its media, [Update post settings](/public-api/posts/settings) or [Update post attachments](/public-api/posts/attachments) is simpler.
+- **Send `tags` and `inter` again.** A change gives the post the `tags` the request sends, and a repeating post stops repeating unless the request sends its `inter` again. [List posts](/public-api/posts/list) shows a post's repeat as `intervalInDays`.
 - **`update` needs the id of the main post.** In each entry of `posts`, `value[0].id` must be the id of a post in your workspace, and of the post itself, not of one of its comments. A missing, mistyped or deleted id is refused with `400` before anything is saved:
 
   ```text

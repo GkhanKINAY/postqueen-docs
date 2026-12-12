@@ -43,7 +43,7 @@ How to connect: [MCP server](/mcp/introduction).
     `integrationList` gives the channel's `id` and its network (`platform`). If the channel is not connected yet, `integrationConnectTool` gives you a link to connect it.
   </Step>
   <Step title="Read the network's rules">
-    `integrationSchema` returns the rules, the character limit and the settings a post needs. If a setting needs a value only the network knows, such as a WordPress post type, `triggerTool` looks it up.
+    `integrationSchema` with the channel's `id` returns the network's rules, the channel's character limit and the settings a post needs. If a setting needs a value only the network knows, such as a WordPress post type, `triggerTool` looks it up.
   </Step>
   <Step title="Bring in media, if the post has any">
     A file already in your media library is found with `mediaListTool`. `uploadFromUrlTool`, the upload panel (`uploadWidgetTool`), the upload link (`uploadLinkTool`) or `generateImageTool` puts a new file there and returns its `path`. A video from a link or the API is converted first, and `mediaStatusTool` says when it is `ready`. A video made with `generateVideoTool` takes minutes: `videoStatusTool` returns its `url` when it is done.
@@ -102,8 +102,9 @@ Returns a network's rules and the settings a post to it needs. The agent calls i
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
-| `platform` | string | Yes | The network, as `platform` in `integrationList` shows it |
-| `isPremium` | boolean | Yes | Whether the X account has Premium, which allows longer posts. `false` for every other network |
+| `platform` | string | Yes | The network, as `platform` in `integrationList` shows it. With `integrationId`, the channel's own network is used |
+| `integrationId` | string | No | The channel's `id` from `integrationList`. With it, the channel decides the network and `maxLength`, the limit `integrationSchedulePostTool` holds its posts to: on X, the longer limit when the channel's X Verified status says the account has Premium. An id that is not a channel of your workspace, or a channel that was deleted, is refused with "Channel not found, use integrationList to get a valid integrationId" |
+| `isPremium` | boolean | No | Only used without `integrationId`: whether the X account has Premium, which allows longer posts. With `integrationId` it is ignored |
 
 **Returns** `output` with:
 
@@ -134,18 +135,19 @@ Creates posts: a draft, a post scheduled for a time, or a post that goes out now
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
-| `socialPost` | list | Yes | One entry per post, each with the fields below |
+| `socialPost` | list | Yes | One entry per post, each with the fields below. At least one |
 | `integrationId` | string | Yes | The channel's `id` |
 | `isPremium` | boolean | No | Ignored. Whether an X account has Premium comes from the channel's X Verified status, stored when it was connected |
-| `date` | string | Yes | When to publish, in UTC |
+| `date` | string | Yes | When to publish, in UTC, as an ISO 8601 date and time such as `2027-06-01T09:00:00`. Not checked for type `now`, which publishes at once |
 | `type` | string | Yes | `draft`, `schedule` or `now` |
 | `shortLink` | boolean | Yes | Whether to shorten the links in the text. PostQueen has no link shortener set up today, so links stay as written either way |
-| `postsAndComments` | list | Yes | The post, then its comments or thread items. Each has `content` (HTML: `p`, `h1` to `h3`, `strong`, `u`, `ul`, `li`, and `img` where the network's rules say pictures go inside the content), `attachments` (a list of media, each a `path` or an object, see below) and an optional `delay`, the minutes to wait after the item before it |
+| `postsAndComments` | list | Yes | The post, then its comments or thread items. Each has `content` (HTML: `p`, `h1` to `h3`, `strong`, `u`, `ul`, `li`, and `img` where the network's rules say pictures go inside the content), `attachments` (a list of media, each a `path` or an object, see below) and an optional `delay`, the minutes to wait after the item before it. At least one item: the post |
 | `settings` | list | Yes | The network's settings as `key` and `value` pairs, from `integrationSchema`. An empty list when it needs none |
 
 **Returns** `output`, a list of `postId`, `integration` and `previewUrl` for each post it created. `previewUrl` is the post's public preview page, the one **Preview Post** in the calendar opens, to share with the user. When a post fails the checks, `output` is `errors` with the reason, and nothing is created. The agent fixes the post and calls the tool again. An `integrationId` that is not a channel of your workspace, or a channel that was deleted, returns `errors`: `Integration not found`. A post to a channel that is switched off, needs a reconnect or was never finished connecting is saved. At its time it fails, and PostQueen sends the notice that says how to fix the channel. `integrationList` flags such channels.
 
 - Every entry of `socialPost` is checked before any is saved, and then each is saved on its own, in order. If saving one still fails after the checks, the others are saved anyway, and `output` carries `errors`, `created` and `failed`. `created` lists the posts that exist, each with `postId`, `integration` and `previewUrl`, so the agent does not send them again. `failed` lists each entry that was not saved, with `index` (its position in `socialPost`, from 0), `integration`, `date` and `error`, and the agent sends only those again. `error` is PostQueen's refusal as it was written, or "PostQueen could not save this post." when saving failed for a reason inside PostQueen. When nothing was saved because PostQueen refused every failed entry, `errors` ends with "Nothing was created." When an error came while a post was being written, part of that post may exist, and `errors` asks the agent to look for it with `postsListTool` before sending it again.
+- A `date` that is not ISO 8601, on a post that is not `now`, is refused with "The date must be an ISO 8601 date and time in UTC, such as 2026-11-01T10:00:00". An empty `socialPost` or `postsAndComments` is refused too. Both are refused before anything is checked or counted.
 - Settings and length are checked for scheduled posts and posts that go out now. Over MCP, a draft is saved even when a required setting is missing, so add it before the draft is scheduled. The CLI and the API check a draft's settings too.
 - The `content` of each item is at most 1,000,000 characters.
 - A workspace can schedule 300 posts an hour this way, each channel and time one post, drafts included. A call bigger than what is left creates nothing and says how many are left: see [Agents over MCP](/public-api/limits-and-errors#agents-over-mcp).
@@ -176,7 +178,7 @@ Reads one post in full.
 |---|---|---|---|
 | `id` | string | Yes | The post's `id` from `postsListTool` |
 
-**Returns** `output` with the post's `id`, `group`, `integrationId`, `platform`, `integrationName`, `state`, `publishDate` and `settings`, and `posts`: the post and each comment or thread item, with its `id`, `content`, `delay` and `attachments`. An unknown ID returns `error`.
+**Returns** `output` with the post's `id`, `group`, `integrationId`, `platform`, `integrationName`, `state`, `publishDate` and `settings`, and `posts`: the post and each comment or thread item, with its `id`, `content`, `delay` and `attachments`. Each attachment has its `id` and `path`, and `alt`, `thumbnail` and `thumbnailTimestamp` when the file has them, in the shape `postAttachmentsTool` takes. An unknown ID returns `error`.
 
 ### `postSettingsTool`
 
@@ -199,12 +201,15 @@ Replaces the media of a post that has not gone out. The text, the settings and t
 | Input | Type | Required | What it is |
 |---|---|---|---|
 | `id` | string | Yes | The post's `id`. Use the post itself, not one of its comments |
-| `attachments` | list | Yes | Every file the post should have, each a `path` or `{ path, alt, thumbnail, thumbnailTimestamp }` as in `integrationSchedulePostTool`. Anything left out is removed, and an empty list removes all of the post's media |
+| `attachments` | list | Yes | The full new list of files the post should have, each a `path` or `{ path, alt, thumbnail, thumbnailTimestamp }` as in `integrationSchedulePostTool`. A file left out is removed, and an empty list removes all of the post's media |
 
 **Returns** `output` with `postId` and `publishDate`, or `errors`. It works on drafts and on scheduled posts whose time has not passed.
 
+- The agent reads the post with `postReadTool` first: the `attachments` of its first item are the post's current files. `postsListTool` returns no attachments.
+- A file that stays keeps its alt text and cover unless new values are passed, so it can be passed as its `path` alone, or as `postReadTool` returned it. A passed `alt` wins, and `""` removes the alt text. A passed `thumbnail` or `thumbnailTimestamp` is a new cover and replaces both old values.
+- A cover set through the API that is not an uploaded JPEG or PNG is refused when it is passed back. Leave out that file's `thumbnail` and `thumbnailTimestamp`, and it keeps its cover.
 - Only the post's own media change. The media of its comments or thread items stay.
-- A new file must be in your media library: bring it in with an upload tool or find it with `mediaListTool`, and pass its `path`. The post's current files can be passed back as they are. Any other file is refused with `Media not found: ... Upload it to the media library first.`
+- A new file must be in your media library: bring it in with an upload tool or find it with `mediaListTool`, and pass its `path`. Any other file is refused with `Media not found: ... Upload it to the media library first.`
 - A scheduled post is checked again with its new media, the way the app checks it. A draft is only checked for being empty.
 - A repeating post keeps repeating.
 - The tool tells MCP clients that it changes data that is already saved, so a client that asks before such changes asks you to approve it.
@@ -243,7 +248,7 @@ Totals for the posts you published in the window.
 |---|---|---|---|
 | `date` | number | No | `7`, `30` or `90` days. Default `30` |
 | `integrationId` | string | No | One channel's `id` |
-| `platform` | string | No | One network, such as `instagram` |
+| `platform` | string | No | One network, such as `instagram`, in any case |
 
 **Returns** `output` with `syncing`, `date`, `posts` (how many), `reactions`, `comments`, `impressions`, `channels` (posts and impressions per channel), `weekdays` (posts by UTC publish weekday, Monday first), `engagementMix` (reactions and comments of the posts that report them, `null` when none does) and `notes`.
 
@@ -259,7 +264,7 @@ Ranks your posts, or searches them, by how they did.
 | `page` | number | No | The page, from `0` |
 | `limit` | number | No | Posts per page, 1 to 20. Default `5` |
 | `integrationId` | string | No | One channel's `id` |
-| `platform` | string | No | One network |
+| `platform` | string | No | One network, in any case |
 | `q` | string | No | Search the text, the channel name, the network or the post ID |
 
 **Returns** `output` with `total`, `page`, `limit`, `posts`, and `topReactions` and `topComments` (the five strongest in the window, whatever the sort). Each post has `id`, `content`, `publishDate`, `releaseURL`, `integrationId`, `platform`, `channelName`, `impressions`, `reactions`, `comments`, `shares` and `engagementRate`.
@@ -272,7 +277,7 @@ The numbers for one published post.
 |---|---|---|---|
 | `postId` | string | Yes | A post ID from `postsListTool` or `analyticsPostsTool` |
 
-**Returns** `output.post` with the same fields as a post in `analyticsPostsTool`, or `output.error`: `not_found`, `not_published`, `unsupported`, or `missing_release` when PostQueen does not know the post's ID on the network yet. Connect the post to its published copy in the app, or with [`postqueen posts:connect`](/cli/analytics#fix-a-missing-release-id).
+**Returns** `output.post` with the same fields as a post in `analyticsPostsTool`, or `output.error`: `not_found`, `not_published` for a scheduled, draft or failed post, `unsupported`, or `missing_release` when the post is published but PostQueen does not know its ID on the network. Connect the post to its published copy in the app, or with [`postqueen posts:connect`](/cli/analytics#fix-a-missing-release-id).
 
 ### `postAnalyticsTool`
 
@@ -325,7 +330,7 @@ Brings an image or video in from a public `http` or `https` link.
 |---|---|---|---|
 | `url` | string | Yes | A public link to the image or video |
 
-**Returns** the file's `id`, `path` and `status`, or `error`. An image is ready at once. An MP4 comes back as `processing` while PostQueen prepares it, and its `path` can change when it is done: `mediaStatusTool` with the `id` says when it is `ready`. A MOV is converted to MP4 first, and the tool waits for that, up to about four minutes.
+**Returns** the file's `id`, `path` and `status`, or `error`. An image is ready at once. An MP4 comes back as `processing` while PostQueen prepares it, and its `path` can change when it is done: `mediaStatusTool` with the `id` says when it is `ready`. A MOV is converted to MP4 first, and the tool waits for that, up to about four minutes. A MOV still converting after that answers `error` with its media id: the agent asks `mediaStatusTool` about that id and does not upload the file again.
 
 Uploads from a link count in the same hourly allowance as the API's [Upload from a URL](/public-api/uploads/upload-from-url): 300 an hour per workspace. Over it, the tool returns `error`: "This workspace has used its 300 uploads through the PostQueen API and MCP for this hour. Nothing was uploaded." and the minutes to wait.
 
@@ -337,7 +342,7 @@ Lists what is already in your media library, newest first, 18 to a page. The age
 
 | Input | Type | Required | What it is |
 |---|---|---|---|
-| `search` | string | No | Part of the file name, up to 200 characters: the original name, or the stored name of a file that has none. A file PostQueen's AI made has no original name, and a file uploaded through the API or from a link may have none either. Upper and lower case match alike |
+| `search` | string | No | Part of the file name, up to 200 characters: the original name, or the stored name of a file that has none. A file PostQueen's AI made has no original name, and neither has a file uploaded from a link, or through the API before v3.6.200. Upper and lower case match alike |
 | `page` | number | No | The page, from `1`. Default `1` |
 
 **Returns** `pages`, the number of pages, and `output`, each file with `id`, `name`, `originalName`, `path`, `createdAt` and `aiGenerated`, which is `true` for a file PostQueen's AI made. The `id` and `path` go into a post as they are.
@@ -354,7 +359,7 @@ Says whether a file uploaded with `uploadFromUrlTool` or through the API is read
 
 - `processing`: still being converted. The agent waits about 10 seconds and asks again. An MP4 can already go into a post by its `path`, and the converted file is the one published. Any other video has to be `ready` first.
 - `ready`: it can go into a post with its `id` and `path`. With a `warning`, converting it failed and the original file is kept and published as it is.
-- `failed`: the file cannot be used, and `error` says why.
+- `failed`: the file cannot be used, and `error` says why. An MP4 that is no readable video, such as a file cut short or one with sound only, is `failed` and leaves the media library.
 
 An unknown ID returns `error`: `Media status lookup failed: Media not found`.
 
@@ -362,7 +367,7 @@ An unknown ID returns `error`: `Media status lookup failed: Media not found`.
 
 Opens an **Upload Media** panel in the chat, where you add photos or videos from your device. It works in apps that can show MCP panels, such as Claude, Claude Cowork and ChatGPT. Elsewhere no panel appears. An agent that runs commands on your computer uploads the file itself with `uploadLinkTool`, or with the CLI. Any other agent gives you the link to PostQueen's **Media** page: upload the files there, and the agent finds them by name with `mediaListTool`. `uploadFromUrlTool` is only for public links. Takes no input.
 
-**Returns** a `sessionId` and `mediaPageUrl`, the link to the **Media** page. What you upload through the panel is reported in the chat, and `uploadWidgetStatusTool` lists it.
+**Returns** a `sessionId` and `mediaPageUrl`, the link to the **Media** page. What you upload through the panel is reported in the chat, and `uploadWidgetStatusTool` lists it. An MP4 that could not be converted counts as uploaded, and its tile reads "The video could not be optimized and was kept as it came." An MP4 that is no readable video is marked as failed, with the reason.
 
 ### `uploadWidgetTicketTool`
 
@@ -549,6 +554,7 @@ A refusal comes back with its own message, such as `Post not found` or `The publ
 
 | Tool | What the agent gets |
 |---|---|
+| `integrationSchema` | `Failed to load the channel, try again later`, when it is given an `integrationId` |
 | `integrationSchedulePostTool` | "PostQueen could not save this post." as the `error` of that entry in `failed` |
 | `postReadTool` | `Failed to read the post` |
 | `postSettingsTool` | `Failed to update the post settings` |

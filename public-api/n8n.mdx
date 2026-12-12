@@ -16,7 +16,7 @@ import NextStepsApi from '/snippets/next-steps-api.mdx';
 
 [`n8n-nodes-postqueen`](https://www.npmjs.com/package/n8n-nodes-postqueen) is a community node for n8n. It creates, lists and deletes posts, uploads files, makes AI videos and lists your channels, through the PostQueen API with your API key. Everything it creates lands on the same calendar as the posts you write in the app.
 
-This page describes version 1.0.7 of the node.
+This page describes version 1.0.8 of the node. Before 1.0.8, n8n could not load the node and showed only its credential, so if you installed an earlier version, update the community node.
 
 ## Before you start
 
@@ -42,7 +42,7 @@ This page describes version 1.0.7 of the node.
     | Field | What to enter |
     |---|---|
     | **API Key** | Your PostQueen API key, as it is. The field's hint says where it is: **Connections > API key**, which only workspace admins can see. The node sends it in the `Authorization` header for you. |
-    | **Host** | Leave it at `https://api.postqueen.ai`. The node adds `/public/v1` itself. |
+    | **Host** | Leave it at `https://api.postqueen.ai`. The node adds `/public/v1` itself, and a Host that ends in `/` works too. |
 
     When you save, n8n tests the credential against the API's key check (`GET /public/v1/is-connected`). The documentation links of the credential and the node open this page.
   </Step>
@@ -103,8 +103,8 @@ What each network needs is on [Posting settings by network](/public-api/provider
 ### Other fields
 
 - **Get Posts:** **Start Date (UTC)**, **End Date (UTC)** and an optional **Customer** id.
-- **Upload File:** **Binary Property**, the name of the binary field that holds the file. Most nodes that read files call it `data`. The node returns the stored file with its `id`, `path` and `status`. A video comes back `processing`: wait until it is `ready` before you post it (see [Get media status](/public-api/uploads/media-status)).
-- **Generate Video:** **Video Type** is `image-text-slides` (the default, narrated slides) or `seedance` (Seedance 2.0, video with audio). **Output Format** is **Vertical** or **Horizontal**. Under **Custom Parameters**, add one **Parameter** per input the video type expects, with its **Key** and **Value**: `prompt` and `voice` for `image-text-slides`, with a voice ID from **Video Function**, and `prompt` and `images` for `seedance`. Seedance needs `images` even for a video from the prompt alone: set it to `[]`. A **Value** that is valid JSON, such as an array, is sent parsed, so `images` can be `[]` or up to three uploaded files as `[{"id": "...", "path": "https://..."}]`, with a lowercase `id`. The node waits while the video is made, which takes minutes, and returns the stored file: its `id` and `path` go into **Images** on Create Post. Each video is paid from your workspace's credits. The inputs are on [Generate a video](/public-api/videos/generate).
+- **Upload File:** **Binary Property**, the name of the binary field that holds the file. Most nodes that read files call it `data`. The node returns the stored file with its `id`, `path` and `status`, and the file keeps the name it has in n8n, so the media library finds it by that name. A video comes back `processing`: wait until it is `ready` before you post it (see [Get media status](/public-api/uploads/media-status)).
+- **Generate Video:** **Video Type** is `image-text-slides` (the default, narrated slides) or `seedance` (Seedance 2.0, video with audio). **Output Format** is **Vertical** or **Horizontal**. Under **Custom Parameters**, add one **Parameter** per input the video type expects, with its **Key** and **Value**: `prompt` and `voice` for `image-text-slides`, with a voice ID from **Video Function**, and `prompt` and `images` for `seedance`. Seedance needs `images` even for a video from the prompt alone: set it to `[]`. A **Value** that is valid JSON, such as an array, is sent parsed, so `images` can be `[]` or up to three uploaded files as `[{"id": "...", "path": "https://..."}]`, with a lowercase `id`. The node waits while the video is made, which takes minutes, and returns the stored file: its `id` and `path` go into **Images** on Create Post. Each video is paid from your workspace's credits. The node sends an `Idempotency-Key`, so when **Retry On Fail** runs it again after a cut connection, the retry gets the video the first try started instead of making and charging a second one. The inputs are on [Generate a video](/public-api/videos/generate).
 - **Video Function:** set **Function Name** to `loadVoices` and **Identifier** to `image-text-slides` to list the voices, each with the `id` that `voice` takes. **Additional Parameters** go to the function under `params`, parsed when a value is valid JSON. `loadVoices` takes none, so leave them empty.
 - **Delete Post:** **Post ID**. When it works, the node outputs `{ "id": "..." }`, the id of the deleted post. A post that does not exist stops the node with a 404.
 
@@ -162,7 +162,7 @@ This also works on n8n Cloud, where the community node cannot be installed.
     Check that the key is pasted in full and that **Host** is `https://api.postqueen.ai`. A workspace with no plan answers `No subscription found`.
   </Accordion>
   <Accordion title="PostQueen is missing from the node list after the install">
-    Restart n8n, then look again. Installing from npm needs the Owner or an Admin of the instance.
+    Restart n8n, then look again. Installing from npm needs the Owner or an Admin of the instance. If only the **PostQueen API** credential is there, the node is older than 1.0.8: update the community node under **Settings** > **Community Nodes**.
   </Accordion>
   <Accordion title="A test run published a post">
     **Type** starts at **Now**. Choose **Draft** while you build the workflow.

@@ -41,6 +41,10 @@ Then, in the post:
 ]
 ```
 
+## The file's name and size
+
+PostQueen saves the name the file was sent with as `originalName`, with letters such as ç, ğ or é as they are, and the file's size. [List media](/public-api/uploads/list-media) finds the file by that name with `search`, and the media library's list view shows its size. The name is cut to 100 characters, and its extension is the one of the type PostQueen read from the file. Files uploaded here before v3.6.200 have no `originalName`.
+
 ## What it accepts
 
 PostQueen reads the type from the file's bytes, not its name, and stores images up to 10 MB and videos up to 1 GB. An image over 10 MB answers `400` with `This image is too large. Images can be up to 10 MB.`, and a file over 1 GB answers `413` with `File too large`. Each network then has its own, much smaller limits when it publishes.
@@ -54,7 +58,7 @@ PostQueen reads the type from the file's bytes, not its name, and stores images 
 
 ## Videos are processed first
 
-A video answers with `"status": "processing"` while PostQueen prepares it for the networks. Poll [Get media status](/public-api/uploads/media-status) until it is `ready`, then use the `path` that call returns: a converted file has a new one. Images are `ready` at once.
+A video answers with `"status": "processing"` while PostQueen prepares it for the networks. Poll [Get media status](/public-api/uploads/media-status) until it is `ready`, then use the `path` that call returns: a converted file has a new one. Images are `ready` at once. An MP4 whose conversion failed is still `ready: true`, with a `warning`. An MP4 that is no readable video, such as a file cut short or one with sound only, answers `ready: false` with an `error` and leaves the media library.
 
 <Note>
 `POST /upload` allows 300 requests an hour per workspace, counted apart from Upload from a URL and from the posting limit. See [Limits and errors](/public-api/limits-and-errors).
