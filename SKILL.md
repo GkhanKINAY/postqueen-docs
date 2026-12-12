@@ -75,7 +75,7 @@ The command waits up to 10 minutes for the approval, so run it in the background
 
 PostQueen supports 30+ networks: X, LinkedIn and LinkedIn Page, Instagram, Facebook Page, Threads, YouTube, TikTok and TikTok Business, Pinterest, Google Business Profile, Bluesky, Mastodon, Tumblr, VK, Farcaster, Nostr, Lemmy, MeWe, Twitch, Kick, Dribbble, Telegram, Discord, Slack, Skool, Whop, Moltbook, WordPress, DEV, Hashnode and Listmonk. `postqueen integrations:list` shows which of them the workspace has connected.
 
-One condition comes from the product itself: Hashnode needs Hashnode Pro on the publication you connect.
+Two conditions come from the product itself: on PostQueen Cloud, posts to X are paid from the workspace's credits, during the 7-day trial too, and Hashnode needs Hashnode Pro on the publication you connect.
 
 ---
 
@@ -160,7 +160,8 @@ postqueen integrations:list | tail -n +2 | jq -r '.[].id'
 ### Integration Discovery
 
 ```bash
-# List all connected integrations (each has id, name, identifier, disabled, customer)
+# List all connected integrations (each has id, name, identifier, disabled, customer,
+# and from PostQueen v3.6.192 refreshNeeded and inBetweenSteps)
 postqueen integrations:list
 
 # List integrations belonging to a specific group (customer)
@@ -177,6 +178,8 @@ postqueen integrations:trigger <integration-id> <method-name>
 postqueen integrations:trigger <integration-id> <method-name> -d '{"param":"value"}'
 ```
 
+A channel with `disabled` (switched off), `refreshNeeded` (has to be reconnected) or `inBetweenSteps` (its connection was never finished) set to `true` cannot publish: a post to it is saved but fails at its time. Ask the user to fix the channel on PostQueen's Channels page first.
+
 ### Creating Posts
 
 ```bash
@@ -185,6 +188,9 @@ postqueen posts:create -c "Content" -s "2026-12-31T12:00:00Z" -i "integration-id
 
 # Draft post
 postqueen posts:create -c "Content" -s "2026-12-31T12:00:00Z" -t draft -i "integration-id"
+
+# Publish right away (no date needed)
+postqueen posts:create -c "Content" -t now -i "integration-id"
 
 # Post with media (upload each file FIRST, see Rule 2)
 IMG1=$(postqueen upload img1.jpg | tail -n +2 | jq -r '.path')
@@ -242,6 +248,12 @@ postqueen posts:status <post-id> --status schedule  # Promote a draft into the p
 # Do NOT include __type: the backend adds it automatically from the integration.
 postqueen posts:settings <post-id> --settings '{"content_posting_method":"DIRECT_POST"}'   # Switch a TikTok draft to direct publishing
 postqueen posts:settings <post-id> --settings '{"type":"unlisted"}'                       # Make a YouTube draft unlisted
+
+# Replace the media of a post that has not been published (main post only; content, settings and date stay).
+# -m is the FULL new list: anything you leave out is removed. Every new file goes through postqueen upload first (Rule 2),
+# or comes from media:list. --clear removes every attachment; an empty -m is refused.
+postqueen posts:attachments <post-id> -m "$IMG1,$IMG2"
+postqueen posts:attachments <post-id> --clear
 ```
 
 ### Analytics
@@ -305,6 +317,17 @@ postqueen upload image.jpg
 
 # Accepted: JPEG, PNG, GIF, WebP, AVIF, BMP, TIFF images and MP4 or MOV video.
 # PostQueen checks the file's real type; anything else is refused as "Unsupported file type."
+# Images can be up to 10 MB and videos up to 1 GB; a larger file is refused ("This image is too large. Images can be up to 10 MB.").
+
+# A video comes back with "status": "processing" while PostQueen prepares it (seconds to minutes).
+# Ask again until it is "ready", then post the path from THAT answer: a converted file has a new path.
+# "failed" carries processingError: upload another file.
+postqueen media:status <media-id>
+
+# Reuse a file uploaded before instead of uploading it again (newest first, 18 to a page)
+postqueen media:list
+postqueen media:list --search launch --page 2
+postqueen media:list --type video    # or image, or image-static (JPEG and PNG only)
 
 # Workflow: Upload, extract the path, use it in a post
 VIDEO_PATH=$(postqueen upload video.mp4 | tail -n +2 | jq -r '.path')
@@ -750,8 +773,8 @@ postqueen posts:create \
 # Upload image first (Instagram requires verified URLs!)
 IMAGE_URL=$(postqueen upload image.jpg | tail -n +2 | jq -r '.path')
 
-# post_type is required: post or story. A post with one video is published as a Reel
-# ("reel" is still accepted for one video and publishes the same way as "post").
+# post_type is required: post or story. A post with one video goes out as a Reel
+# ("reel" is still accepted and publishes the same way). made_with_ai labels posts and stories.
 postqueen posts:create \
   -c "Caption #hashtag" \
   -s "2026-12-31T12:00:00Z" \

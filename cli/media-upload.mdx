@@ -5,13 +5,15 @@ description: "Upload images and videos with postqueen upload, attach them to a p
 icon: "cloud-upload"
 keywords:
   - postqueen upload
+  - media:list
+  - media:status
   - media
   - video processing
   - media status
   - file types
 ---
 
-A post takes media only from your PostQueen media library. A file on your disk or a link to another site is refused, so every image and video goes through `postqueen upload` first. The upload returns a `path`, and that path is what `-m` takes.
+A post takes media only from your PostQueen media library. A file on your disk or a link to another site is refused, so every new image and video goes through `postqueen upload` first. The upload returns a `path`, and that path is what `-m` takes.
 
 ## Upload a file
 
@@ -49,6 +51,18 @@ postqueen posts:create \
 
 `tail -n +2` drops the status line so `jq` gets JSON. For several files, separate the paths with commas: `-m "$IMG1,$IMG2"`. In a `--json` file, each image is an object with the `id` and `path` from the upload.
 
+To change the media of a post you already made, use [`posts:attachments`](/cli/managing-posts#change-a-post).
+
+## Use a file from your library
+
+A file already in your media library can go on another post without a new upload. `postqueen media:list` lists the library, newest first, 18 files to a page:
+
+```bash
+postqueen media:list --type image | tail -n +2 | jq -r '.results[] | "\(.originalName // .name)\t\(.path)"'
+```
+
+`--search` matches part of a file's `originalName`, in any case. A file from `postqueen upload` has no `originalName`, so it is matched by its stored `name`, the last part of its `path`. `--type` keeps `image`, `image-static` (JPEG and PNG only) or `video`. `--page 2` shows the next page, and `pages` in the answer says how many there are. Put the file's `path` in `-m`. A video that is still being converted is not listed until it is ready.
+
 ## What you can upload
 
 | What | Limit |
@@ -67,7 +81,7 @@ An image is ready as soon as the upload returns. A video comes back with `"statu
 - **An MP4** can go into a post right away, with the `path` from the upload answer. When the post publishes, PostQueen uses the converted file.
 - **A MOV** is converted to MP4 first, and a post takes no MOV, so wait until it is ready and use the new `path`.
 
-The CLI has no command for the wait. Ask the API's [media status](/public-api/uploads/media-status) route until the status changes, then take the `path` from its answer:
+Run `postqueen media:status` with the `id` from the upload until the status changes, then take the `path` from its answer:
 
 ```bash
 VIDEO_ID=$(postqueen upload launch.mov | tail -n +2 | jq -r '.id')
@@ -75,8 +89,7 @@ VIDEO_ID=$(postqueen upload launch.mov | tail -n +2 | jq -r '.id')
 STATUS=processing
 while [ "$STATUS" = "processing" ]; do
   sleep 5
-  MEDIA=$(curl -s "https://api.postqueen.ai/public/v1/media/$VIDEO_ID/status" \
-    -H "Authorization: $POSTQUEEN_API_KEY")
+  MEDIA=$(postqueen media:status "$VIDEO_ID" | tail -n +2)
   STATUS=$(echo "$MEDIA" | jq -r '.status')
 done
 
@@ -88,7 +101,7 @@ fi
 VIDEO=$(echo "$MEDIA" | jq -r '.path')
 ```
 
-The API takes the key as it is in the `Authorization` header, and `Bearer YOUR_API_KEY` works too. `ready` says whether the file can go on a post. An MP4 whose conversion failed answers `status: "failed"` with `ready: true` and a `warning`, and is published as uploaded. Any other file that failed answers `ready: false`, and `error` says why. A MOV that fails is removed from the library.
+`media:status` prints the answer of the API's [media status](/public-api/uploads/media-status) route. `ready` says whether the file can go on a post. An MP4 whose conversion failed answers `status: "failed"` with `ready: true` and a `warning`, and is published as uploaded. Any other file that failed answers `ready: false`, and `error` says why. A MOV that fails is removed from the library.
 
 ## Upload from a link
 
