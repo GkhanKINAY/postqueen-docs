@@ -831,7 +831,7 @@
                   }
                 },
                 "example": {
-                  "date": "2026-10-02T06:40:00"
+                  "date": "2027-06-02T06:40:00"
                 }
               }
             }
@@ -860,7 +860,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "example": "2026-10-01T00:00:00.000Z"
+            "example": "2027-06-01T00:00:00.000Z"
           },
           {
             "name": "endDate",
@@ -871,7 +871,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "example": "2026-10-31T23:59:59.000Z"
+            "example": "2027-06-30T23:59:59.000Z"
           },
           {
             "name": "customer",
@@ -896,7 +896,7 @@
                     {
                       "id": "cmg1p0s7k0001qz0h4yq2a8r1",
                       "content": "Shipping the new calendar today.",
-                      "publishDate": "2026-10-01T09:00:00.000Z",
+                      "publishDate": "2027-06-01T09:00:00.000Z",
                       "releaseURL": null,
                       "releaseId": null,
                       "state": "QUEUE",
@@ -946,7 +946,7 @@
                   "summary": "A text post (Bluesky)",
                   "value": {
                     "type": "schedule",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -968,7 +968,7 @@
                   "summary": "A thread with an image (Bluesky)",
                   "value": {
                     "type": "schedule",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -1000,7 +1000,7 @@
                   "summary": "One post on two channels (Bluesky and Nostr)",
                   "value": {
                     "type": "schedule",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -1033,7 +1033,7 @@
                   "summary": "A blog post (WordPress)",
                   "value": {
                     "type": "schedule",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -1061,7 +1061,7 @@
                   "summary": "An article (DEV)",
                   "value": {
                     "type": "schedule",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -1087,7 +1087,7 @@
                   "summary": "A draft",
                   "value": {
                     "type": "draft",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -1109,7 +1109,7 @@
                   "summary": "Publish now",
                   "value": {
                     "type": "now",
-                    "date": "2026-10-01T09:00:00.000Z",
+                    "date": "2027-06-01T09:00:00.000Z",
                     "shortLink": false,
                     "tags": [],
                     "posts": [
@@ -1730,7 +1730,7 @@
                 },
                 "example": {
                   "postId": "cmg1p0s7k0001qz0h4yq2a8r1",
-                  "publishDate": "2026-10-01T09:00:00"
+                  "publishDate": "2027-06-01T09:00:00"
                 }
               }
             }
@@ -1839,7 +1839,7 @@
                 },
                 "example": {
                   "postId": "cmg1p0s7k0001qz0h4yq2a8r1",
-                  "publishDate": "2026-12-01T09:00:00"
+                  "publishDate": "2027-06-01T09:00:00"
                 }
               }
             }
@@ -2106,7 +2106,7 @@
             "name": "search",
             "in": "query",
             "required": false,
-            "description": "Only files whose original name contains this text. Upper and lower case match alike. Up to 200 characters",
+            "description": "Only files whose `originalName` contains this text, or whose stored `name` does when `originalName` is `null`. Upper and lower case match alike. Up to 200 characters",
             "schema": {
               "type": "string",
               "maxLength": 200
@@ -2156,7 +2156,7 @@
                               "string",
                               "null"
                             ],
-                            "description": "The file name it was uploaded with"
+                            "description": "The file name it was uploaded with, or `null` when PostQueen has none for it. A file PostQueen's AI made has none, and so may a file uploaded through the API or from a link"
                           },
                           "path": {
                             "type": "string",
@@ -4545,7 +4545,7 @@
               "string",
               "null"
             ],
-            "description": "The name the file was uploaded under"
+            "description": "The name the file was uploaded under, or `null` when PostQueen has none for it"
           },
           "path": {
             "type": "string",
@@ -4967,7 +4967,7 @@
         ],
         "properties": {
           "value": {
-            "type": "number"
+            "type": "string"
           },
           "label": {
             "type": "string",

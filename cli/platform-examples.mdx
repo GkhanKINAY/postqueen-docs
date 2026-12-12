@@ -35,7 +35,7 @@ No settings. A post has up to 300 characters, and extra `-c` items become a thre
 postqueen posts:create \
   -c "Our spring menu is live. Come by this weekend." \
   -c "Every dish now comes in a smaller size too." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   -i "bluesky-id"
 ```
 
@@ -46,7 +46,7 @@ No settings. Extra `-c` items become a thread of replies.
 ```bash
 postqueen posts:create \
   -c "Open on Sunday this week." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   -i "nostr-id"
 ```
 
@@ -62,7 +62,7 @@ postqueen integrations:trigger wordpress-id categoriesList
 
 postqueen posts:create \
   -c "<h2>What is new</h2><p>Every dish now comes in a smaller size.</p>" \
-  -s "2026-10-02T08:00:00Z" \
+  -s "2027-06-02T08:00:00Z" \
   --settings '{"title":"Our spring menu","type":"posts","categories":[4],"status":"publish"}' \
   -i "wordpress-id"
 ```
@@ -79,7 +79,7 @@ postqueen integrations:trigger devto-id tags
 
 postqueen posts:create \
   -c "Version 2.4 adds offline mode and fixes the login loop." \
-  -s "2026-10-01T15:00:00Z" \
+  -s "2027-06-01T15:00:00Z" \
   --settings '{"title":"Version 2.4 is out","tags":[{"value":8,"label":"webdev"}]}' \
   -i "devto-id"
 ```
@@ -96,7 +96,7 @@ postqueen integrations:trigger hashnode-id publications
 
 postqueen posts:create \
   -c "Version 2.4 adds offline mode and fixes the login loop." \
-  -s "2026-10-01T15:00:00Z" \
+  -s "2027-06-01T15:00:00Z" \
   --settings '{"title":"Version 2.4 is out","publication":"PUBLICATION_ID","tags":[{"value":"56744721958ef13879b94cad","label":"JavaScript"}]}' \
   -i "hashnode-id"
 ```
@@ -111,7 +111,7 @@ postqueen integrations:trigger lemmy-id subreddits -d '{"word":"baking"}'
 
 postqueen posts:create \
   -c "Our sourdough starter guide, three weeks in." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"subreddit":[{"value":{"subreddit":"Baking","id":"123","title":"Sourdough starter, three weeks in"}}]}' \
   -i "lemmy-id"
 ```
@@ -126,7 +126,7 @@ postqueen integrations:trigger listmonk-id list
 
 postqueen posts:create \
   -c "<p>This month: the spring menu, and a new Sunday brunch.</p>" \
-  -s "2026-10-01T07:00:00Z" \
+  -s "2027-06-01T07:00:00Z" \
   --settings '{"subject":"Spring at the bakery","preview":"The spring menu is here","list":"3"}' \
   -i "listmonk-id"
 ```
@@ -138,7 +138,7 @@ Needs a `submolt`, the name of the community to post in. `integrations:settings`
 ```bash
 postqueen posts:create \
   -c "Notes from our first week of letting an agent run our bakery's posts." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"submolt":"SUBMOLT_NAME"}' \
   -i "moltbook-id"
 ```
@@ -154,7 +154,7 @@ postqueen posts:create \
   -c "Our spring menu is live." \
   -c "Every dish now comes in a smaller size too." \
   -d 2 \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"who_can_reply_post":"everyone"}' \
   -i "x-id"
 ```
@@ -171,7 +171,7 @@ IMG=$(postqueen upload spring-menu.jpg | tail -n +2 | jq -r '.path')
 postqueen posts:create \
   -c "Spring menu, out now." \
   -m "$IMG" \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"post_type":"post"}' \
   -i "instagram-id"
 ```
@@ -185,7 +185,7 @@ No required settings. `post_type` (`post` or `story`), `url` (a link card, sent 
 ```bash
 postqueen posts:create \
   -c "Open on Sunday this week." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   -i "facebook-id"
 ```
 
@@ -196,7 +196,7 @@ No required settings. `made_with_ai` is optional. Extra `-c` items become a thre
 ```bash
 postqueen posts:create \
   -c "Our spring menu is live." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   -i "threads-id"
 ```
 
@@ -223,7 +223,7 @@ Upload the video and use its `path` as `$VIDEO`. An MP4 can go in right away; a 
 postqueen posts:create \
   -c "How we shape a sourdough loaf #baking" \
   -m "$VIDEO" \
-  -s "2026-10-01T17:00:00Z" \
+  -s "2027-06-01T17:00:00Z" \
   --settings '{"privacy_level":"PUBLIC_TO_EVERYONE","duet":false,"stitch":false,"comment":true,"autoAddMusic":"no","brand_content_toggle":false,"brand_organic_toggle":false,"content_posting_method":"DIRECT_POST"}' \
   -i "tiktok-id"
 ```
@@ -236,7 +236,7 @@ Needs a `title` of 1 to 100 characters, without `<` or `>`, and a `type`: `publi
 postqueen posts:create \
   -c "Shaping a sourdough loaf, start to finish." \
   -m "$VIDEO" \
-  -s "2026-10-01T17:00:00Z" \
+  -s "2027-06-01T17:00:00Z" \
   --settings '{"title":"How we shape sourdough","type":"public","selfDeclaredMadeForKids":"no"}' \
   -i "youtube-id"
 ```
@@ -252,7 +252,7 @@ B=$(postqueen upload slide-2.png | tail -n +2 | jq -r '.path')
 postqueen posts:create \
   -c "Three things we changed in the spring menu." \
   -m "$A,$B" \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"post_as_images_carousel":true,"carousel_name":"Spring menu"}' \
   -i "linkedin-id"
 ```
@@ -269,7 +269,7 @@ postqueen integrations:trigger pinterest-id boards
 postqueen posts:create \
   -c "Spring salad with herbs from the market." \
   -m "$IMG" \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"board":"BOARD_ID","title":"Spring salad","link":"https://example.com/menu"}' \
   -i "pinterest-id"
 ```
@@ -285,7 +285,7 @@ postqueen integrations:trigger discord-id channels
 
 postqueen posts:create \
   -c "**Spring menu** is live. Come by this weekend." \
-  -s "2026-10-01T09:00:00Z" \
+  -s "2027-06-01T09:00:00Z" \
   --settings '{"channel":"CHANNEL_ID"}' \
   -i "discord-id"
 ```
@@ -303,7 +303,7 @@ A `--json` file gives each channel its own text and settings:
 ```json campaign.json
 {
   "type": "schedule",
-  "date": "2026-10-01T09:00:00Z",
+  "date": "2027-06-01T09:00:00Z",
   "shortLink": true,
   "tags": [],
   "posts": [
@@ -334,7 +334,7 @@ postqueen posts:create --json campaign.json
 A shell loop schedules one post a day on two channels:
 
 ```bash
-DATES=("2026-10-05T09:00:00Z" "2026-10-06T09:00:00Z" "2026-10-07T09:00:00Z")
+DATES=("2027-06-07T09:00:00Z" "2027-06-08T09:00:00Z" "2027-06-09T09:00:00Z")
 TEXTS=("Monday: fresh rye." "Tuesday: cinnamon rolls." "Wednesday: sourdough day.")
 
 for i in "${!DATES[@]}"; do
