@@ -103,7 +103,7 @@ The `--json` file format is in [posts and channels](/cli/managing-posts#create-a
 | Command | Flags | What it does |
 |---|---|---|
 | `upload <file>` | | Uploads a file from your disk and returns its `id`, `path` and `status`. A video starts as `processing`: see [upload media](/cli/media-upload) |
-| `media:list` | `-p, --page <n>` (default `1`), `--search <text>`, `--type image\|image-static\|video` | Lists your media library, newest first, 18 files to a page. The answer has `pages` and `results`, and each file its `id`, `name`, `originalName`, `path`, `createdAt` and `aiGenerated`. `--search` matches part of a file's `originalName`, or of its stored `name` when it has none, as a file from `postqueen upload` does. `--type image-static` keeps JPEG and PNG only |
+| `media:list` | `-p, --page <n>` (default `1`), `--search <text>`, `--type image\|image-static\|video` | Lists your media library, newest first, 18 files to a page. The answer has `pages` and `results`, and each file its `id`, `name`, `originalName`, `path`, `createdAt` and `aiGenerated`. `--search` matches part of a file's `originalName`, or of its stored `name` when it has none, as a file from `postqueen upload` before v3.6.200 does. `--type image-static` keeps JPEG and PNG only |
 | `media:status <id>` | | Says whether an uploaded video is ready to post. `status` is `processing`, `ready` or `failed`, and `ready` says whether the file can go on a post. A converted video has a new `path`, and this answer carries it |
 | `analytics:platform <id>` | `-d, --date <days>` (default `7`) | A channel's numbers per day, with the change over the window |
 | `analytics:post <id>` | `-d, --date <days>` (default `7`) | One published post's numbers, or `{"missing": true}` |

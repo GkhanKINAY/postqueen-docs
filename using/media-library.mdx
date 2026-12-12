@@ -45,12 +45,14 @@ While a video shows **Processing**, PostQueen checks it. A video that already me
 
 Any other video is converted to an MP4 that meets them: it is scaled down without changing its shape, capped at 60 frames per second, turned upright, and HDR is converted to standard color. A video that already fits keeps its encoding, and is only repackaged when needed as an MP4 that starts playing at once. To keep your own encoding, export the video with these settings before you upload it.
 
+An MP4 that PostQueen cannot convert is kept and published as you uploaded it: "The video could not be optimized and was kept as it came." An MP4 that is no readable video, such as a file cut short or one with sound only, could not be published either, so it is taken out of the library with "The video could not be converted." and the reason. A MOV that cannot be converted is taken out the same way.
+
 ## Find and preview a file
 
 - **All**, **Images** and **Video** filter the whole library, not only the page you are on. **Grid** and **List** switch the view; the list shows each file's alt text, format, upload date and size.
 - Click a file to preview it.
 - Each file has a ⋯ button with **Preview**, **Download**, **Change alt text** and **Delete**.
-- **Search by file name** finds files by the name they were uploaded with, across the whole library, upper and lower case alike. Images and videos made with PostQueen's AI have no upload name, and a file added through the API or from a link may have none either. Those are found by the name the library shows for them. **Clear search** shows everything again.
+- **Search by file name** finds files by the name they were uploaded with, across the whole library, upper and lower case alike. Images and videos made with PostQueen's AI have no upload name, and neither do files added from a link, or through the API before v3.6.200. Those are found by the name the library shows for them. A name with letters such as ç, ğ or é is saved as it is. Before v3.6.200 such a name was saved garbled, and it stays that way. **Clear search** shows everything again.
 - Files are listed newest first, 18 to a page.
 
 ## Add alt text and a video thumbnail
@@ -72,7 +74,7 @@ Any other video is converted to an MP4 that meets them: it is scaled down withou
 
 ## Import from Reel.Farm
 
-Choose **Import** next to **Upload**, then **Browse** on Reel.Farm. Select the videos you want and choose **Import Selected**. PostQueen imports finished UGC and green-screen videos, not slideshows, and each page shows up to 10 of each kind. Reel.Farm makes these videos with AI, so they are saved as made with AI, and Create Post ticks the network's [Made with AI](/using/ai-images-and-video#made-with-ai) label when you attach one. The **Import** window lists only services you have connected under **Settings > Integrations**: [AI images and media integrations](/using/ai-images-and-video) shows how to connect one.
+Choose **Import** next to **Upload**, then **Browse** on Reel.Farm. Select the videos you want and choose **Import Selected**. PostQueen imports finished UGC and green-screen videos, not slideshows, and each page shows up to 10 of each kind. Reel.Farm makes these videos with AI, so they are saved as made with AI, and Create Post ticks the network's [Made with AI](/using/ai-images-and-video#made-with-ai) label when you attach one. An imported video is prepared like an uploaded one, so PostQueen says "Media imported. Videos appear in the library once they are ready.", and the library shows each video as soon as it is ready. A video that cannot be used is left out, with "The video could not be converted." and the reason. The **Import** window lists only services you have connected under **Settings > Integrations**: [AI images and media integrations](/using/ai-images-and-video) shows how to connect one.
 
 ## Delete a file
 
@@ -93,7 +95,7 @@ To delete several files, choose **Select**, tick the files and choose **Delete s
 | “This image is too large. Images can be up to 30 MB.” (or 10 MB) | Make the image smaller. A JPG, PNG or WebP can be larger than a GIF, because the app compresses it before uploading. |
 | “File is too large. Maximum size allowed is 1GB.” | Upload a smaller file, or compress the video first. |
 | “Upload size limit exceeded. Maximum 1 GB per upload session.” | Add fewer files at once. |
-| “The video could not be converted.” | Convert the video to MP4 yourself and upload it again. |
+| “The video could not be converted.” | Convert the video to MP4 yourself and upload it again. For an MP4, the reason after the message says what is wrong with the file, such as "The file has no video stream": export it again from the original. |
 | “Failed to import media” | Check the service's key under **Settings > Integrations**, then import again. |
 
 ## Next steps

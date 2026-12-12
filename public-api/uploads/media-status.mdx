@@ -10,9 +10,13 @@ Both upload endpoints answer a video with `"status": "processing"` while PostQue
 |---|---|---|
 | `processing` | `false` | Wait a few seconds and ask again |
 | `ready` | `true` | Put it on a post, with the `id` and `path` from **this** answer: a converted file has a new path |
-| `failed` | `true` | An MP4 whose conversion failed. The original file stays at the same `path` and is published as uploaded, so put it on a post. `warning` says so |
+| `failed` | `true` | An MP4 whose conversion failed, but that is a readable video. The original file stays at the same `path` and is published as uploaded, so put it on a post. `warning` says so |
 | `failed` | `false` | The file cannot be used. `error` says why, from `processingError` when there is one. Upload another file |
 
 `status` is the file's processing state and `ready` whether it can be posted, so the two disagree only for that MP4.
+
+An MP4 that is no readable video, such as a file cut short or one with sound only, cannot be published as it is either. It answers `failed` with `ready: false` and an `error` that says why, and it leaves your media library. An MP4 whose conversion only failed is still `ready: true`, with a `warning`.
+
+The answer also carries `originalName`, the name the file was uploaded with. A file sent to [Upload a file](/public-api/uploads/upload-file) has one from v3.6.200 on.
 
 An id that is not in your workspace answers `404 Media not found`.

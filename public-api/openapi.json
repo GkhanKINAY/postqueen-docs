@@ -1635,7 +1635,7 @@
             }
           },
           "400": {
-            "description": "`Post not found`, `Cannot change status of a published post`, `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.`, `This post may be live on <network> already. …`, a `status` that is not `draft` or `schedule`, or `<channel name>: <reason>` when a post moved to `schedule` fails its checks",
+            "description": "`Post not found`, `This id belongs to a comment, pass the id of the main post`, `Cannot change status of a published post`, `This post is still being sent: PostQueen is trying again. Wait for it to finish before you change it.`, `This post may be live on <network> already. …`, a `status` that is not `draft` or `schedule`, or `<channel name>: <reason>` when a post moved to `schedule` fails its checks",
             "content": {
               "application/json": {
                 "schema": {
@@ -1777,7 +1777,7 @@
           "Posts"
         ],
         "summary": "Update post attachments",
-        "description": "Replaces the media of a post that has not been published yet. The list you pass becomes the post's media: anything you leave out is removed, and an empty list removes all of it. The content, the settings, the publish date and the post ids stay as they are, and a repeating post keeps repeating.\n\nWorks on a draft, or on a scheduled post (`QUEUE`) whose publish time is still ahead. Only the main post's media change: the media of its comments or thread items stay. Pass the id of the main post, not of a comment in its thread.\n\nNew media must be in your workspace's media library, so upload it first and pass its `id` and `path`. The post's current media can be passed back as they are. The post then goes through the same validation as creating one, except on a draft, where only the empty-content check runs.",
+        "description": "Replaces the media of a post that has not been published yet. The list you pass becomes the post's media: anything you leave out is removed, and an empty list removes all of it. The content, the settings, the publish date and the post ids stay as they are, and a repeating post keeps repeating.\n\nWorks on a draft, or on a scheduled post (`QUEUE`) whose publish time is still ahead. Only the main post's media change: the media of its comments or thread items stay. Pass the id of the main post, not of a comment in its thread.\n\nNew media must be in your workspace's media library, so upload it first and pass its `id` and `path`. The post's current media can be passed back as they are. A file the post already carries keeps its `alt`, `thumbnail` and `thumbnailTimestamp` when you leave them out: an `alt` you send replaces the alt text, `\"\"` removes it, and a `thumbnail` or `thumbnailTimestamp` you send replaces both old cover values. The post then goes through the same validation as creating one, except on a draft, where only the empty-content check runs.",
         "operationId": "updatePostAttachments",
         "parameters": [
           {
@@ -2156,7 +2156,7 @@
                               "string",
                               "null"
                             ],
-                            "description": "The file name it was uploaded with, or `null` when PostQueen has none for it. A file PostQueen's AI made has none, and so may a file uploaded through the API or from a link"
+                            "description": "The file name it was uploaded with, or `null` when PostQueen has none for it. A file PostQueen's AI made has none, and neither has a file uploaded from a link, or through `POST /upload` before v3.6.200"
                           },
                           "path": {
                             "type": "string",
@@ -2220,7 +2220,7 @@
           "Media"
         ],
         "summary": "Get media status",
-        "description": "Whether an uploaded file is ready to put on a post: read `ready`. A video answers the upload endpoints with `status: \"processing\"` and is ready a few seconds to a few minutes later, possibly with a new `path`. Use the `path` this returns once `ready` is `true`. An MP4 whose conversion failed answers `status: \"failed\"` with `ready: true` and a `warning`: its original file stays in the library at the same `path` and can go on a post as it is, published as uploaded. Any other file that failed answers `ready: false`, with the reason in `error`. Any other video that failed was removed. `status` and the other fields of the media row are answered as they are. (MCP's `mediaStatusTool` reports that MP4 as `ready`, with the same warning.)",
+        "description": "Whether an uploaded file is ready to put on a post: read `ready`. A video answers the upload endpoints with `status: \"processing\"` and is ready a few seconds to a few minutes later, possibly with a new `path`. Use the `path` this returns once `ready` is `true`. An MP4 whose conversion failed, but that is a readable video, answers `status: \"failed\"` with `ready: true` and a `warning`: its original file stays in the library at the same `path` and can go on a post as it is, published as uploaded. Any other file that failed answers `ready: false`, with the reason in `error`, and was taken out of the library. That includes an MP4 that is no readable video, such as a file cut short or one with sound only. `status` and the other fields of the media row are answered as they are. (MCP's `mediaStatusTool` reports that MP4 as `ready`, with the same warning.)",
         "operationId": "getMediaStatus",
         "parameters": [
           {
@@ -2284,7 +2284,7 @@
                     },
                     "ready": {
                       "type": "boolean",
-                      "description": "Whether the file can go on a post now: `true` for a ready file and for an MP4 whose conversion failed, `false` while it is processing and for a file that cannot be used"
+                      "description": "Whether the file can go on a post now: `true` for a ready file and for a readable MP4 whose conversion failed, `false` while it is processing and for a file that cannot be used"
                     },
                     "warning": {
                       "type": "string",
@@ -4767,14 +4767,14 @@
           "inter": {
             "type": "integer",
             "minimum": 1,
-            "description": "Repeat the post every this many days. Leave it out for a post that goes out once"
+            "description": "Repeat the post every this many days. Leave it out for a post that goes out once. On a change to an existing post, send it again: a repeating post saved without it stops repeating"
           },
           "tags": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Tag"
             },
-            "description": "Tags to attach. Required: send `[]` for none"
+            "description": "Tags to attach. Required: send `[]` for none. On a change to an existing post, these replace its tags"
           },
           "posts": {
             "type": "array",
@@ -4819,7 +4819,7 @@
           },
           "group": {
             "type": "string",
-            "description": "Leave it out for a new post. When set, every post in that group that this request does not resend is deleted, and the entry is saved under a new group id. Use it with `value[].id` to change a post and drop the thread parts you leave out"
+            "description": "Leave it out for a new post. Left out on a change whose `value[0].id` is an existing main post, that post's group is used. When set, every post in that group that this request does not resend is deleted, and the entry is saved under a new group id. Use it with `value[].id` to change a post and drop the thread parts you leave out"
           },
           "settings": {
             "description": "The network's settings. `__type` is always set from the channel, so what matters is the shape. May be left out for networks with no required settings, such as Bluesky and Nostr. Its required fields are checked for drafts too.",
@@ -4956,6 +4956,10 @@
             "type": "string",
             "format": "uri",
             "description": "Cover image URL for a video, on networks that take one"
+          },
+          "thumbnailTimestamp": {
+            "type": "integer",
+            "description": "The frame of a video to use as its cover, in milliseconds from the start. Used by TikTok, and by Instagram outside a story. On an Instagram Reel and on TikTok Business, a `thumbnail` on the same item is used instead"
           }
         }
       },

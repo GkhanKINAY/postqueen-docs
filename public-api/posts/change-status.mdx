@@ -12,6 +12,10 @@ A post on a channel that is turned off, needs reconnecting or never finished con
 `schedule` keeps the post's stored date. If that date has already passed, the post publishes at once. Check the date in [List posts](/public-api/posts/list) first, and change it in the app when it is in the past.
 </Warning>
 
+Pass the id of the main post. A comment goes out with its main post, so its id is refused with `400`: `This id belongs to a comment, pass the id of the main post`.
+
+`schedule` on a post that is already scheduled and is being published at that moment answers `"state": "QUEUE"` and lets the publish finish, instead of starting it again.
+
 A published post cannot change status: `Cannot change status of a published post`. A failed post can:
 
 - `draft` moves it to drafts. It keeps its link and its error.

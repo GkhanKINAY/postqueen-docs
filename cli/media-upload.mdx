@@ -26,7 +26,7 @@ postqueen upload spring-menu.jpg
 {
   "id": "cmf2med0a0007",
   "name": "a1b2c3d4e5.jpg",
-  "originalName": null,
+  "originalName": "spring-menu.jpg",
   "path": "https://.../a1b2c3d4e5.jpg",
   "thumbnail": null,
   "alt": null,
@@ -61,7 +61,7 @@ A file already in your media library can go on another post without a new upload
 postqueen media:list --type image | tail -n +2 | jq -r '.results[] | "\(.originalName // .name)\t\(.path)"'
 ```
 
-`--search` matches part of a file's `originalName`, in any case. A file from `postqueen upload` has no `originalName`, so it is matched by its stored `name`, the last part of its `path`. `--type` keeps `image`, `image-static` (JPEG and PNG only) or `video`. `--page 2` shows the next page, and `pages` in the answer says how many there are. Put the file's `path` in `-m`. A video that is still being converted is not listed until it is ready.
+`--search` matches part of a file's `originalName`, in any case. A file from `postqueen upload` is saved with the name of the file you uploaded as its `originalName`. One uploaded before v3.6.200 has none, so it is matched by its stored `name`, the last part of its `path`. `--type` keeps `image`, `image-static` (JPEG and PNG only) or `video`. `--page 2` shows the next page, and `pages` in the answer says how many there are. Put the file's `path` in `-m`. A video that is still being converted is not listed until it is ready.
 
 ## What you can upload
 

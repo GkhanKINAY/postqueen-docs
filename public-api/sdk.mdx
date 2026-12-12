@@ -183,7 +183,7 @@ async function main() {
 main();
 ```
 
-`upload()` sends the file with a content type taken from the extension you pass: `png`, `jpg`, `jpeg`, `gif`, `webp`, `mp4` and `mov` are mapped, anything else is sent as JPEG. PostQueen reads the real type from the file itself either way. A video comes back with `status: "processing"`. An MP4 can go into a post right away; a MOV has to reach `ready` in [Get media status](/public-api/uploads/media-status) first, since a post takes no MOV.
+`upload()` sends the file with a content type taken from the extension you pass: `png`, `jpg`, `jpeg`, `gif`, `webp`, `mp4` and `mov` are mapped, anything else is sent as JPEG. PostQueen reads the real type from the file itself either way. Every file goes up named `upload`, so from app v3.6.200 its `originalName` is `upload` with the extension of its type, such as `upload.png`. A video comes back with `status: "processing"`. An MP4 can go into a post right away; a MOV has to reach `ready` in [Get media status](/public-api/uploads/media-status) first, since a post takes no MOV.
 
 ### One post on two networks with settings
 
