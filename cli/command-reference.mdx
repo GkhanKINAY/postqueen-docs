@@ -1,6 +1,6 @@
 ---
 title: "Command reference"
-description: "All 17 postqueen commands with their flags and defaults, what each prints, the API route it calls, and how to run them from scripts and scheduled jobs."
+description: "All 20 postqueen commands with their flags and defaults, what each prints, the API route it calls, and how to run them from scripts and scheduled jobs."
 icon: "square-terminal"
 keywords:
   - postqueen
@@ -11,7 +11,7 @@ keywords:
   - cron
 ---
 
-`postqueen` 2.0.33 has 17 commands. Every one takes `-h, --help` for its own flags and examples, and `-v, --version` prints the installed version.
+`postqueen` 2.0.34 has 20 commands. Every one takes `-h, --help` for its own flags and examples, and `-v, --version` prints the installed version.
 
 ```bash
 postqueen <command> [options]
@@ -54,6 +54,7 @@ A login saved in `~/.postqueen/credentials.json` takes priority over both `POSTQ
 | `posts:delete <id>` | | Deletes the post and its comments or thread items on that channel, and stops it from going out. Other channels' posts stay |
 | `posts:status <id>` | `-s, --status draft\|schedule` (required) | Moves a post between draft and scheduled, keeping its date. A draft whose date has already passed publishes at once when you schedule it. A failed post can go to either. Refused for a published post |
 | `posts:settings <id>` | `--settings <json>` (required) | Changes the network settings of a draft or of a scheduled post whose time has not passed. Only the keys you pass change. If you copy settings from `posts:list`, leave out `__type` |
+| `posts:attachments <id>` | `-m, --media <paths>` or `--clear` | Replaces the media of a draft or of a scheduled post whose time has not passed. `-m` is the full new list, in order: paths from `postqueen upload` or `media:list`, separated by commas, and it can repeat. Files you leave out are removed, and `--clear` removes them all. An empty `-m`, such as an unset shell variable, is refused. Only the main post's media change: its text, settings, date and comments stay |
 | `posts:missing <id>` | | For a published post whose network ID is missing, lists the channel's recent posts. TikTok only; other networks answer `[]` |
 | `posts:connect <id>` | `--release-id <id>` (required) | Connects the post to its published copy, so its analytics work |
 
@@ -62,10 +63,10 @@ A login saved in `~/.postqueen/credentials.json` takes priority over both `POSTQ
 | Flag | Default | What it does |
 |---|---|---|
 | `-c, --content` | | The text. Repeat it: the first is the post, each one after it a comment or thread item. Required unless you use `--json`. Text that starts with `-`, such as `-c "-5% off today"`, is taken as text |
-| `-s, --date` | | The publish time in ISO 8601, such as `2026-10-01T09:00:00Z`. Required unless you use `--json`. A time that has already passed publishes at once |
+| `-s, --date` | | The publish time in ISO 8601, such as `2026-10-01T09:00:00Z`. Required unless you use `--json` or `-t now`. A time that has already passed publishes at once |
 | `-i, --integrations` | | Channel IDs from `integrations:list`, separated by commas. Required unless you use `--json`. An empty ID, such as the one after a trailing comma, is refused before anything is sent |
-| `-m, --media` | | Media paths from `postqueen upload`, separated by commas, for the `-c` in the same position. Repeat it along with `-c`, with `-m ""` for an item that has no media |
-| `-t, --type` | `schedule` | `schedule` or `draft` |
+| `-m, --media` | | Media paths from `postqueen upload` or `media:list`, separated by commas, for the `-c` in the same position. Repeat it along with `-c`, with `-m ""` for an item that has no media |
+| `-t, --type` | `schedule` | `schedule`, `draft` or `now`. `now` publishes at once and needs no `-s`: the CLI sends the current time |
 | `-d, --delay` | `0` | Minutes to wait between the items of a thread or comments |
 | `--settings` | | The network's settings as a JSON string. The same object goes to every channel in `-i` |
 | `-j, --json` | | A file with the whole request body. The other flags are then ignored |
@@ -74,6 +75,9 @@ A login saved in `~/.postqueen/credentials.json` takes priority over both `POSTQ
 ```bash
 # A scheduled Bluesky post
 postqueen posts:create -c "Open on Sunday this week." -s "2026-10-01T09:00:00Z" -i "bluesky-id"
+
+# A Bluesky post that goes out now
+postqueen posts:create -c "We are open until 8 tonight." -t now -i "bluesky-id"
 
 # A Bluesky thread, five minutes between the parts
 postqueen posts:create -c "Part one." -c "Part two." -d 5 -s "2026-10-01T09:00:00Z" -i "bluesky-id"
@@ -99,20 +103,36 @@ The `--json` file format is in [posts and channels](/cli/managing-posts#create-a
 | Command | Flags | What it does |
 |---|---|---|
 | `upload <file>` | | Uploads a file from your disk and returns its `id`, `path` and `status`. A video starts as `processing`: see [upload media](/cli/media-upload) |
+| `media:list` | `-p, --page <n>` (default `1`), `--search <text>`, `--type image\|image-static\|video` | Lists your media library, newest first, 18 files to a page. The answer has `pages` and `results`, and each file its `id`, `name`, `originalName`, `path`, `createdAt` and `aiGenerated`. `--search` matches part of a file's `originalName`, or of its stored `name` when it has none, as a file from `postqueen upload` does. `--type image-static` keeps JPEG and PNG only |
+| `media:status <id>` | | Says whether an uploaded video is ready to post. `status` is `processing`, `ready` or `failed`, and `ready` says whether the file can go on a post. A converted video has a new `path`, and this answer carries it |
 | `analytics:platform <id>` | `-d, --date <days>` (default `7`) | A channel's numbers per day, with the change over the window |
 | `analytics:post <id>` | `-d, --date <days>` (default `7`) | One published post's numbers, or `{"missing": true}` |
 
 <Warning>
-Two letters mean different things in different commands. `-s` is `--date` on `posts:create` and `--status` on `posts:status`. `-d` is minutes (`--delay`) on `posts:create`, days (`--date`) on the analytics commands, and JSON input (`--data`) on `integrations:trigger`.
+Two letters mean different things in different commands. `-s` is `--date` on `posts:create` and `--status` on `posts:status`. `-d` is minutes (`--delay`) on `posts:create`, days (`--date`) on the analytics commands, and JSON input (`--data`) on `integrations:trigger`. `--type` on `media:list` has no short form: `-t` is an unknown argument there.
 </Warning>
 
 ## Key and login
 
 | Command | Flags | What it does | Exit code |
 |---|---|---|---|
-| `auth:status` | | Shows which credentials the CLI uses and checks them against the API | `0` when they work. `1` when none are set, when the API refuses them, or when it could not be reached |
+| `auth:status` | | Shows which credentials the CLI uses and checks them against the API. When the API refuses them, it prints the reason and the step that fits it: see [below](#when-the-api-refuses-the-credentials) | `0` when they work. `1` when none are set, when the API refuses them, or when it could not be reached |
 | `auth:login` | `--no-browser`, `--auth-server <url>` | Signs you in through the browser and saves a token. `--no-browser` prints the link without opening it: see below | `0` once you approve. `1` when the sign-in is refused, times out after 10 minutes, or the server offers no browser sign-in |
 | `auth:logout` | | Removes a login saved in `~/.postqueen/credentials.json`, which would otherwise take priority over the key. It does not revoke the login in PostQueen | `0`, also when there was nothing to remove |
+
+### When the API refuses the credentials
+
+When the API answers `401` or `403`, `auth:status` prints `❌ PostQueen refused these credentials: <reason>` with the reason the API gave, then one line with the step that fits it:
+
+| Reason | The step it prints |
+|---|---|
+| `Invalid API key` or `No API Key found` | Update `POSTQUEEN_API_KEY` with the key from **Connections > API key**, which only workspace admins can see |
+| `Invalid OAuth token` | `Run: postqueen auth:login` |
+| `A workspace admin needs to approve this app again` | Ask a workspace admin to approve the PostQueen CLI again. Running `auth:login` yourself does not help, because only an admin can approve it |
+| `No subscription found` | The workspace has no active plan, and a workspace admin can choose one on the **Billing** page |
+| No reason, or another one | `Run: postqueen auth:login` when a login is saved, otherwise update `POSTQUEEN_API_KEY` |
+
+Any other answer prints `⚠️  Could not verify credentials (HTTP <code>): <body>`. Each of these exits `1`.
 
 ### How auth:login signs in
 
@@ -139,12 +159,15 @@ Most commands print one status line, then the JSON result. Drop the first line w
 | `posts:list` | `📋 Posts:` |
 | `posts:status` | `✅ Post <id> status changed to <status>` |
 | `posts:settings` | `✅ Post <id> settings updated` |
+| `posts:attachments` | `✅ Post <id> now has <n> attachment(s)`, or `✅ Post <id> has no attachments now` after `--clear` |
 | `posts:connect` | `✅ Post <id> connected to release <release-id>` |
 | `integrations:list` | `🔌 Connected Integrations:` |
 | `integrations:groups` | `👥 Groups (Customers):` |
 | `integrations:settings` | `⚙️  Settings for integration: <id>` |
 | `integrations:trigger` | `🔧 Tool result for <method>:` |
 | `upload` | `✅ File uploaded successfully!` |
+| `media:list` | `🖼️  Media library, page <page>:` |
+| `media:status` | `🎞️  Media <id>:` |
 | `analytics:platform` | `📊 Analytics for integration: <id>` |
 | `analytics:post` | `📊 Analytics for post: <id>` |
 
@@ -162,6 +185,10 @@ A command that fails exits `1` and prints its message to stderr. Only `auth:stat
 | A flag that takes one value was given twice | `❌ --integrations was given more than once, but takes one value. Run "postqueen posts:create --help" for usage.` Only `-c` and `-m` repeat |
 | A required flag or ID is missing, or a value is not one the flag takes | One line with the reason, such as `❌ Either --content or --json is required. Run "postqueen posts:create --help" for usage.` |
 | `-i` has an empty ID, such as `-i "int-1,"` | `❌ Empty integration ID in --integrations "int-1,"`, then two lines on using `-i` and `integrations:list`. Nothing is sent |
+| `posts:attachments` has neither `-m` nor `--clear` | `❌ Either --media or --clear is required. Run "postqueen posts:attachments --help" for usage.` |
+| `-m` on `posts:attachments` holds no path, such as `-m "$UNSET"` | `❌ --media has no paths. To remove every attachment, pass --clear instead`. Nothing is sent, so the post keeps its media |
+| `posts:attachments` has both `-m` and `--clear` | `❌ Pass either --media or --clear, not both`. Nothing is sent |
+| `--page` on `media:list` is `0`, negative or not a whole number | `❌ --page must be a whole number from 1`. Nothing is sent |
 
 Flag names are case-sensitive: `--startDate` and `--start-date` both work, `--startdate` is an unknown argument.
 
@@ -178,6 +205,7 @@ The CLI sends your key in the `Authorization` header exactly as it is, with noth
 | `posts:delete` | `DELETE /public/v1/posts/{id}` |
 | `posts:status` | `PUT /public/v1/posts/{id}/status` |
 | `posts:settings` | `PUT /public/v1/posts/{id}/settings` |
+| `posts:attachments` | `PUT /public/v1/posts/{id}/attachments` |
 | `posts:missing` | `GET /public/v1/posts/{id}/missing` |
 | `posts:connect` | `PUT /public/v1/posts/{id}/release-id` |
 | `integrations:list`, `auth:status` | `GET /public/v1/integrations` |
@@ -185,12 +213,14 @@ The CLI sends your key in the `Authorization` header exactly as it is, with noth
 | `integrations:settings` | `GET /public/v1/integration-settings/{id}` |
 | `integrations:trigger` | `POST /public/v1/integration-trigger/{id}` |
 | `upload` | `POST /public/v1/upload` |
+| `media:list` | `GET /public/v1/media` |
+| `media:status` | `GET /public/v1/media/{id}/status` |
 | `analytics:platform` | `GET /public/v1/analytics/{integration}` |
 | `analytics:post` | `GET /public/v1/analytics/post/{postId}` |
 
 `auth:login` calls none of these. It calls the sign-in routes above, or only the server you give it with `--auth-server`.
 
-A workspace can run `posts:create` 30 times an hour, shared with every other script and app that uses its API. A run the API refuses, such as one with a missing setting, counts too. `upload` has its own allowance of 300 an hour. One `posts:create` can carry many channels, so list several IDs in `-i` rather than running it once per channel. The limits are on [limits and errors](/public-api/limits-and-errors).
+A workspace can run `posts:create` 30 times an hour, shared with every other script and app that uses its API. A run the API refuses, such as one with a missing setting, counts too. `upload` has its own allowance of 300 an hour, and the other commands have no limit. One `posts:create` can carry many channels, so list several IDs in `-i` rather than running it once per channel. The limits are on [limits and errors](/public-api/limits-and-errors).
 
 ## Scripts and scheduled jobs
 

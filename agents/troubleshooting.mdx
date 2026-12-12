@@ -107,7 +107,7 @@ When the API refuses a command, the CLI prints one line to stderr and exits with
 | `❌ Error: No authentication found.` | The CLI is not signed in, and `POSTQUEEN_API_KEY` is not set where the command runs. Run `postqueen auth:login`, or set the key there. A scheduled job or an agent on another machine needs the key in its own environment |
 | `❌ Not authenticated.` | The same, reported by `auth:status` |
 | `API Error (401): {"msg":"Invalid API key"}` | The key is wrong or was rotated. Copy it again from **Connections > API key** |
-| `❌ Credentials are expired or invalid. Please re-authenticate.` | `auth:status` checked the key and the API refused it. Same fix |
+| `❌ PostQueen refused these credentials: ...` | `auth:status` checked the key or the login and the API refused it, for the reason after the colon. The line under it names the step for that reason: see [when the API refuses the credentials](/cli/command-reference#when-the-api-refuses-the-credentials) |
 | `API Error (401): {"msg":"No subscription found"}` | The workspace has no active trial or plan. Start or renew it in **Billing** |
 | `API Error (401): {"msg":"Invalid OAuth token"}` | A saved `auth:login` token, or a `pos_` token in `POSTQUEEN_API_KEY`, no longer works: it was revoked, or the person who approved it left the workspace. Run `postqueen auth:login` again |
 | `API Error (401): {"msg":"A workspace admin needs to approve this app again"}` | The person who approved a saved `auth:login` token, or a `pos_` token in `POSTQUEEN_API_KEY`, is no longer an Admin or Super Admin of the workspace. An admin runs `postqueen auth:login` |
@@ -122,7 +122,7 @@ These are caught before anything is sent. Each prints a line starting with `❌`
 |---|---|
 | `Either --content or --json is required` | Pass `-c "text"`, or `--json file.json` |
 | `--integrations is required when not using --json` | Add `-i` with channel IDs from `integrations:list` |
-| `--date is required when not using --json` | Add `-s "2026-10-01T09:00:00Z"`. There is no default date |
+| `--date is required when not using --json or -t now` | Add `-s "2026-10-01T09:00:00Z"`. There is no default date, except with `-t now`, which publishes at once |
 | `❌ Failed to parse settings JSON: ...` | The `--settings` JSON is broken, usually by shell quoting. Wrap it in single quotes |
 | `❌ JSON file not found: ...` | Check the path you gave `--json` |
 | `Invalid values: Argument: status, ...` | `posts:status` takes `draft` or `schedule` only |
@@ -168,7 +168,7 @@ Upload errors are on [upload media](/cli/media-upload#if-an-upload-fails). A pos
     From 2.0.24, `auth:status` exits `1` when no key is set, when the API refuses it, and when it could not be checked, so `postqueen auth:status > /dev/null || exit 1` works. Older versions exit `0` in every case: update with `npm install -g postqueen@latest`.
   </Accordion>
   <Accordion title="A file path or a link in -m" icon="image">
-    `-m` takes only a `path` returned by `postqueen upload`. Upload the file first. A MOV has to finish converting to MP4 before it can go into a post: see [upload media](/cli/media-upload#wait-for-a-video).
+    `-m` takes only a `path` from `postqueen upload`, or the `path` of a file already in your library from `postqueen media:list`. Upload the file first. A MOV has to finish converting to MP4 before it can go into a post: check it with `postqueen media:status`, as [upload media](/cli/media-upload#wait-for-a-video) shows.
   </Accordion>
 </AccordionGroup>
 

@@ -15,11 +15,11 @@ import NextStepsApi from '/snippets/next-steps-api.mdx';
 
 [`@postqueen/node`](https://www.npmjs.com/package/@postqueen/node) is a small typed client for the [PostQueen API](/public-api/introduction). It sends your API key and calls five endpoints for you: list channels, create a post, list posts, upload a file and delete a post. Everything else in the API is a plain HTTPS call, shown [below](#calls-the-sdk-does-not-wrap).
 
-This page describes version 1.0.8. Run `npm ls @postqueen/node` to see yours.
+This page describes version 1.0.9. Run `npm ls @postqueen/node` to see yours.
 
 ## Before you start
 
-- **Node.js 20.19 or newer.** On Node.js 22, use 22.12 or newer. The package loads its HTTP library with `require`, which older versions refuse.
+- **Node.js 20.19 or a later 20, or 22.12 or newer.** The package declares `"node": "^20.19.0 || >=22.12.0"` in `engines`. It loads its HTTP library, an ES module, with `require`, which other versions refuse.
 - **A PostQueen workspace on a trial or a paid plan**, with at least one connected channel.
 - **The API key**, from the box below.
 
@@ -67,7 +67,7 @@ This page describes version 1.0.8. Run `npm ls @postqueen/node` to see yours.
       // Schedule a text post
       const created = await postqueen.post({
         type: 'schedule',
-        date: '2026-10-01T09:00:00.000Z',
+        date: '2027-06-01T09:00:00.000Z',
         posts: [
           {
             integration: { id: bluesky.id },
@@ -87,7 +87,7 @@ This page describes version 1.0.8. Run `npm ls @postqueen/node` to see yours.
 </Steps>
 
 <Note>
-The SDK fills in `shortLink`, `tags` and each part's `image` when you leave them out. [Fields you can leave out](#fields-you-can-leave-out) lists the rest.
+The SDK fills in `shortLink`, `tags`, each part's `image` and each picture's `id` when you leave them out. [Fields you can leave out](#fields-you-can-leave-out) lists the rest.
 </Note>
 
 ### In an ES module
@@ -128,12 +128,13 @@ From 1.0.5 the types follow what the API needs, so the smallest post is a channe
 |---|---|
 | `shortLink`, `tags` | The SDK sends `false` and `[]`. PostQueen has no link shortener set up today, so `shortLink: true` would change nothing either. |
 | `posts[].value[].image` | The SDK sends `[]`. |
+| `posts[].value[].image[].id` | The SDK makes one up, so `{ path }` alone is enough for a picture. PostQueen then uses the id of the file in your media library with that path. |
 | `posts[].group` | PostQueen creates new posts. A group id that already exists replaces the posts that have it, so never reuse an old one by accident. |
 | `posts[].settings` | Fine for a network with no required settings. PostQueen sets `__type` from the channel. |
 | `posts[].value[].id` | PostQueen creates a new post. The id of an existing post changes that post instead. |
 | `posts[].value[].delay` | No wait after the previous entry of a thread. The value is in minutes. |
 
-`postList()` still takes the API's filter type, which asks for `customer`: send `''` to list the posts of every channel. Version 1.0.4 also asked for `group: ''`, `id: ''` and `delay: 0`; update with `npm install @postqueen/node@latest`.
+`postList()` takes `PostListInput`: `startDate` and `endDate`, and `customer` only when you want one customer's posts. Before 1.0.9 its type asked for `customer`, so a call without it did not compile, and version 1.0.4 also asked for `group: ''`, `id: ''` and `delay: 0`; update with `npm install @postqueen/node@latest`.
 
 Which settings each network takes is on [Posting settings by network](/public-api/providers/overview).
 
@@ -166,7 +167,7 @@ async function main() {
 
   await postqueen.post({
     type: 'schedule',
-    date: '2026-10-01T09:00:00.000Z',
+    date: '2027-06-01T09:00:00.000Z',
     posts: [
       {
         integration: { id: 'YOUR_CHANNEL_ID' },
@@ -196,7 +197,7 @@ async function main() {
 
   await postqueen.post({
     type: 'schedule',
-    date: '2026-10-01T09:00:00.000Z',
+    date: '2027-06-01T09:00:00.000Z',
     posts: [
       {
         integration: { id: 'YOUR_WORDPRESS_CHANNEL_ID' },
@@ -226,9 +227,8 @@ async function main() {
   const postqueen = new PostQueen(process.env.POSTQUEEN_API_KEY!);
 
   const { posts } = (await postqueen.postList({
-    startDate: '2026-10-01T00:00:00.000Z',
-    endDate: '2026-10-31T23:59:59.000Z',
-    customer: '',
+    startDate: '2027-06-01T00:00:00.000Z',
+    endDate: '2027-06-30T23:59:59.000Z',
   })) as { posts: ListedPost[] };
 
   const res = await postqueen.deletePost(posts[0].id);
@@ -253,7 +253,7 @@ async function main() {
 
   const result = await postqueen.post({
     type: 'schedule',
-    date: '2026-10-01T09:00:00.000Z',
+    date: '2027-06-01T09:00:00.000Z',
     posts: [
       {
         integration: { id: 'YOUR_CHANNEL_ID' },

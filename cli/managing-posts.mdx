@@ -8,6 +8,7 @@ keywords:
   - posts:delete
   - posts:status
   - posts:settings
+  - posts:attachments
   - integrations:list
   - integrations:settings
   - integrations:trigger
@@ -105,6 +106,8 @@ postqueen posts:create \
 
 `-s` is required: the publish time in ISO 8601. The post is scheduled for that time. The answer lists one `postId` for each channel.
 
+To publish at once instead, use `-t now` and leave out `-s`: the CLI sends the current time.
+
 <AccordionGroup>
   <Accordion title="Save a draft" icon="notebook-pen">
     ```bash
@@ -121,7 +124,7 @@ postqueen posts:create \
     postqueen posts:create -c "Spring menu" -m "$IMG" -s "2026-10-01T09:00:00Z" -i "cmf1abc2d0001"
     ```
 
-    A video has to finish processing first: see [upload media](/cli/media-upload).
+    A file you uploaded before is in your media library: find its `path` with `postqueen media:list` instead of uploading it again. A video has to finish processing first: see [upload media](/cli/media-upload).
   </Accordion>
   <Accordion title="Post a thread or add comments" icon="messages-square">
     Repeat `-c`. The first is the post, and each one after it is a reply or a comment. `-m` pairs with the `-c` in the same position, and `-d` sets the minutes to wait between items:
@@ -198,7 +201,7 @@ postqueen posts:create \
     }
     ```
 
-    `type` also takes `now`, which publishes at once. The flags only offer `schedule` and `draft`.
+    `type` also takes `now`, which publishes at once, as `-t now` does.
   </Accordion>
 </AccordionGroup>
 
@@ -206,7 +209,7 @@ postqueen posts:create \
 
 - Before it saves anything, PostQueen checks each post the way the app does: the settings, the length and the media. A draft gets only the settings check and the check that each item has text or media. A refused post names the channel and the reason; see [troubleshooting](/agents/troubleshooting#a-cli-command-fails).
 - `--shortLink` is on by default, which lets PostQueen swap links in the text for short links. PostQueen has no link shortener set up today, so links stay as written either way. Pass `--no-shortLink` to keep every link exactly as written.
-- The date is required even for a draft: it is the time the post goes out once you schedule it. A date that has already passed publishes the post at once.
+- The date is required even for a draft: it is the time the post goes out once you schedule it. A date that has already passed publishes the post at once. Only `-t now` needs no date.
 - `(post:ID)` in the text, with the ID of another post of your workspace, becomes that post's address on its network when this post is published. If that post has no address yet, the placeholder is removed.
 
 ## List posts
@@ -241,6 +244,14 @@ Each post has its `id`, `content`, `publishDate`, `state` (`QUEUE`, `DRAFT`, `PU
     ```
 
     The date does not change. Scheduling a draft runs the length and media checks it skipped, and a draft whose date has already passed publishes at once. A failed post can be kept as a draft unless PostQueen is still trying it again, and scheduled again unless it is still being tried or may already be live: see [Send the post again](/troubleshooting/post-failed#send-the-post-again). A published post cannot change status: `Cannot change status of a published post`.
+  </Tab>
+  <Tab title="Its media">
+    ```bash
+    postqueen posts:attachments <post-id> -m "$IMG1,$IMG2"   # these two files, in this order
+    postqueen posts:attachments <post-id> --clear            # no media
+    ```
+
+    `-m` is the full new list, in order: separate the paths with commas, or repeat `-m`. A file you leave out is removed. Each path comes from `postqueen upload` or `media:list`. An empty `-m`, such as an unset variable, is refused, so the post keeps its media. Only the main post's media change: its text, settings, date and comments stay. It works on drafts and on scheduled posts whose time has not passed. The CLI sends each file's path only, so a cover or alt text set on the post's media is dropped. To set those, use [Update post attachments](/public-api/posts/attachments) in the API.
   </Tab>
 </Tabs>
 
