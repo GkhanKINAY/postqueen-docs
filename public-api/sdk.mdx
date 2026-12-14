@@ -15,7 +15,7 @@ import NextStepsApi from '/snippets/next-steps-api.mdx';
 
 [`@postqueen/node`](https://www.npmjs.com/package/@postqueen/node) is a small typed client for the [PostQueen API](/public-api/introduction). It sends your API key and calls five endpoints for you: list channels, create a post, list posts, upload a file and delete a post. Everything else in the API is a plain HTTPS call, shown [below](#calls-the-sdk-does-not-wrap).
 
-This page describes version 1.0.9. Run `npm ls @postqueen/node` to see yours.
+This page describes version 1.0.10. Run `npm ls @postqueen/node` to see yours.
 
 ## Before you start
 
@@ -118,7 +118,7 @@ On PostQueen Cloud, leave `baseUrl` out. If you run PostQueen on your own server
 const postqueen = new PostQueen(process.env.POSTQUEEN_API_KEY!, 'https://postqueen.example.com/api');
 ```
 
-The default is read when you create the client, so set `POSTQUEEN_API_URL` before that. An empty string is used as it is, not replaced by the default, and every call then fails.
+The default is read when you create the client, so set `POSTQUEEN_API_URL` before that. An empty string passed as `baseUrl` is used as it is, not replaced by the default, and every call then fails. From 1.0.10 a `/` at the end of the address is removed; before, it sent every request to `//public/v1/...`.
 
 ## Fields you can leave out
 
@@ -129,6 +129,7 @@ From 1.0.5 the types follow what the API needs, so the smallest post is a channe
 | `shortLink`, `tags` | The SDK sends `false` and `[]`. PostQueen has no link shortener set up today, so `shortLink: true` would change nothing either. |
 | `posts[].value[].image` | The SDK sends `[]`. |
 | `posts[].value[].image[].id` | The SDK makes one up, so `{ path }` alone is enough for a picture. PostQueen then uses the id of the file in your media library with that path. |
+| `posts[].value[].image[].alt`, `.thumbnail`, `.thumbnailTimestamp` | No alt text, and the network picks a video's cover itself. What each one is, and which networks read it, is on [Create a post](/public-api/posts/create). Before 1.0.10 the type had no room for them, so `{ path, alt }` did not compile. |
 | `posts[].group` | PostQueen creates new posts. A group id that already exists replaces the posts that have it, so never reuse an old one by accident. |
 | `posts[].settings` | Fine for a network with no required settings. PostQueen sets `__type` from the channel. |
 | `posts[].value[].id` | PostQueen creates a new post. The id of an existing post changes that post instead. |
@@ -142,13 +143,15 @@ Which settings each network takes is on [Posting settings by network](/public-ap
 
 | Method | Endpoint | Returns |
 |---|---|---|
-| `integrations()` | [`GET /integrations`](/public-api/integrations/list) | The parsed JSON body |
+| `integrations(filters?)` | [`GET /integrations`](/public-api/integrations/list) | The parsed JSON body |
 | `post(body)` | [`POST /posts`](/public-api/posts/create) | The parsed JSON body |
 | `postList(filters)` | [`GET /posts`](/public-api/posts/list) | The parsed JSON body |
-| `upload(file, extension)` | [`POST /upload`](/public-api/uploads/upload-file) | The parsed JSON body |
+| `upload(file, extension, fileName?)` | [`POST /upload`](/public-api/uploads/upload-file) | The parsed JSON body |
 | `deletePost(id)` | [`DELETE /posts/{id}`](/public-api/posts/delete) | The raw `Response`, not parsed |
 
 Every method but `deletePost()` is typed as returning `unknown`. Cast the result to the shape you expect, as the examples do.
+
+From 1.0.10 `integrations({ group })` lists only one customer's channels. The `group` is a customer's `id` from [List groups](/public-api/integrations/groups), and the type is exported as `IntegrationListInput`. Without it every channel of the workspace comes back.
 
 ### Post with an image and a thread
 
@@ -163,7 +166,7 @@ type Media = { id: string; path: string; status: 'ready' | 'processing' | 'faile
 async function main() {
   const postqueen = new PostQueen(process.env.POSTQUEEN_API_KEY!);
 
-  const media = (await postqueen.upload(await readFile('launch.png'), 'png')) as Media;
+  const media = (await postqueen.upload(await readFile('launch.png'), 'png', 'launch.png')) as Media;
 
   await postqueen.post({
     type: 'schedule',
@@ -183,7 +186,7 @@ async function main() {
 main();
 ```
 
-`upload()` sends the file with a content type taken from the extension you pass: `png`, `jpg`, `jpeg`, `gif`, `webp`, `mp4` and `mov` are mapped, anything else is sent as JPEG. PostQueen reads the real type from the file itself either way. Every file goes up named `upload`, so from app v3.6.200 its `originalName` is `upload` with the extension of its type, such as `upload.png`. A video comes back with `status: "processing"`. An MP4 can go into a post right away; a MOV has to reach `ready` in [Get media status](/public-api/uploads/media-status) first, since a post takes no MOV.
+`upload()` sends the file with a content type taken from the extension you pass: `png`, `jpg`, `jpeg`, `gif`, `webp`, `mp4` and `mov` are mapped, anything else is sent as JPEG. PostQueen reads the real type from the file itself either way. From 1.0.10 the third argument names the file: only its last part is sent, so `'assets/launch.png'` goes up as `launch.png`, and from app v3.6.200 PostQueen keeps it as the file's `originalName`, which the media library shows and searches. Without a name, and in versions before 1.0.10, the file goes up as `upload` with the extension you passed, such as `upload.png`. A video comes back with `status: "processing"`. An MP4 can go into a post right away; a MOV has to reach `ready` in [Get media status](/public-api/uploads/media-status) first, since a post takes no MOV.
 
 ### One post on two networks with settings
 
