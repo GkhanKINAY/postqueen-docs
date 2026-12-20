@@ -13,6 +13,11 @@ keywords:
 
 Each release below lists what you notice: new features, changed behavior and fixes. Security fixes are named without the details. A line that starts with **Self-hosting:** concerns only PostQueen on your own server. Subscribe to this page's RSS feed to hear about the next one.
 
+<Update label="v3.6.201" description="20 December 2026">
+- **TikTok:** when a video does not reach TikTok in full, for example because the connection dropped while PostQueen was sending it, the post now fails within about five minutes with "PostQueen could not complete the request to the network, so the post was not published. Try again in a few minutes." Nothing was posted, so you can schedule it again. Before, PostQueen waited about half an hour and marked the post sent but not confirmed, although it could not appear on TikTok. See [TikTok](/channels/tiktok#good-to-know).
+- No migration runs and no settings are new.
+</Update>
+
 <Update label="v3.6.200" description="12 December 2026">
 - **AI Copilot:** saving a post from the **Update Existing Post** card keeps the post's tags, its repeat and the settings the card does not change. Before, the card took the tags off, and a repeating post stopped repeating. See [AI Copilot](/using/ai-copilot#change-a-post-you-already-have).
 - **API, MCP and CLI:** replacing a post's media keeps the alt text and cover of each file that stays, when the request leaves them out. The CLI sends paths only, so its files keep theirs too. An `alt` you send, `""` included, replaces the alt text, and a `thumbnail` or `thumbnailTimestamp` you send replaces the cover. See [Update post attachments](/public-api/posts/attachments) and [`postAttachmentsTool`](/mcp/tools#postattachmentstool).
